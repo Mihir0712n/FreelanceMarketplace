@@ -1,0 +1,290 @@
+// ==========================================================
+// ApexLancer AI - Interactive Functions & Sandbox Controller
+// ==========================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+    // 1. Theme Toggle Functionality
+    const themeToggleBtn = document.getElementById("theme-toggle");
+    const currentTheme = localStorage.getItem("theme") || "dark";
+    
+    // Set initial theme
+    document.documentElement.setAttribute("data-theme", currentTheme);
+    updateThemeIcon(currentTheme);
+
+    themeToggleBtn.addEventListener("click", () => {
+        const theme = document.documentElement.getAttribute("data-theme");
+        const newTheme = theme === "light" ? "dark" : "light";
+        
+        document.documentElement.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
+        updateThemeIcon(newTheme);
+    });
+
+    function updateThemeIcon(theme) {
+        if (theme === "light") {
+            themeToggleBtn.innerHTML = '<i class="bi bi-moon-stars-fill"></i>';
+        } else {
+            themeToggleBtn.innerHTML = '<i class="bi bi-sun-fill"></i>';
+        }
+    }
+
+    // 2. Header Scroll Effect
+    const header = document.querySelector(".header");
+    window.addEventListener("scroll", () => {
+        if (window.scrollY > 50) {
+            header.style.boxShadow = "var(--shadow-md)";
+            header.style.backgroundColor = "var(--glass-bg)";
+            header.style.borderBottom = "1px solid var(--border-color)";
+        } else {
+            header.style.boxShadow = "none";
+            header.style.backgroundColor = "var(--glass-bg)";
+            header.style.borderBottom = "1px solid var(--glass-border)";
+        }
+    });
+
+    // Custom Dropdown Sync Handler
+    const customDropdown = document.getElementById("sim-role-dropdown");
+    if (customDropdown) {
+        const trigger = customDropdown.querySelector(".dropdown-trigger");
+        const selectedText = customDropdown.querySelector(".selected-option");
+        const optionsList = customDropdown.querySelector(".dropdown-options");
+        const options = customDropdown.querySelectorAll(".dropdown-option");
+        const hiddenSelect = document.getElementById("sim-role");
+
+        // Toggle dropdown open state
+        trigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            customDropdown.classList.toggle("open");
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener("click", () => {
+            customDropdown.classList.remove("open");
+        });
+
+        // Option click handling
+        options.forEach(option => {
+            option.addEventListener("click", () => {
+                const val = option.dataset.value;
+                const txt = option.textContent;
+
+                // Update trigger text & data-value
+                selectedText.textContent = txt;
+                selectedText.dataset.value = val;
+
+                // Update active class on option elements
+                options.forEach(opt => opt.classList.remove("active"));
+                option.classList.add("active");
+
+                // Sync with the hidden select element
+                if (hiddenSelect) {
+                    hiddenSelect.value = val;
+                }
+
+                // Close dropdown
+                customDropdown.classList.remove("open");
+            });
+        });
+    }
+3
+    // 3. Mobile Menu Toggle
+    const mobileToggle = document.querySelector(".mobile-toggle");
+    const navMenu = document.querySelector(".nav-menu");
+    
+    function updateMobileToggleIcon(isActive) {
+        if (mobileToggle) {
+            if (isActive) {
+                mobileToggle.innerHTML = '<i class="bi bi-x-lg"></i>';
+            } else {
+                mobileToggle.innerHTML = '<i class="bi bi-list"></i>';
+            }
+        }
+    }
+
+    if (mobileToggle && navMenu) {
+        mobileToggle.addEventListener("click", () => {
+            const isActive = navMenu.classList.toggle("active");
+            updateMobileToggleIcon(isActive);
+        });
+
+        // Close mobile drawer when clicking navigation links
+        const navLinks = navMenu.querySelectorAll("a");
+        navLinks.forEach(link => {
+            link.addEventListener("click", () => {
+                navMenu.classList.remove("active");
+                updateMobileToggleIcon(false);
+            });
+        });
+    }
+
+    // 4. Interactive AI Matchmaking Sandbox Simulator
+    const simulatorBtn = document.getElementById("simulate-btn");
+    const simRole = document.getElementById("sim-role");
+    const simDesc = document.getElementById("sim-desc");
+    const outputScreen = document.getElementById("sandbox-screen");
+
+    // Simulator Data Store
+    const simulationData = {
+        "ai-engineer": {
+            name: "Alex Thorne",
+            title: "Machine Learning Engineer",
+            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=120&h=120",
+            match: "99.4%",
+            rate: "$95",
+            skills: ["Python", "PyTorch", "OpenAI API", "Data Pipelines"],
+            scope: `// PROJECT SCOPE OF WORK & MILESTONES
+// PROJECT: AI Chatbot Integration
+// FREELANCER: Alex Thorne
+
+1. SYSTEM SETUP (Milestone 1 - 3 Days)
+   - Plan database models and API endpoints.
+   - Select database vector store for chatbot memory context.
+
+2. BOT LOGIC INTEGRATION (Milestone 2 - 5 Days)
+   - Build text parsing and chat history models.
+   - Configure chatbot answers using OpenAI models.
+
+3. TESTING & SECURITY (Milestone 3 - 4 Days)
+   - Deploy secure backend API endpoints.
+   - Test chat responses for data safety and prompt limits.
+
+4. PROJECT APPROVAL
+   - $1,800.00 Milestone deposits are released upon client review and acceptance of completed work.`
+        },
+        "fullstack": {
+            name: "Sarah Chen",
+            title: "Full-Stack Web Developer",
+            avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=120&h=120",
+            match: "98.7%",
+            rate: "$80",
+            skills: ["React", "Next.js", "Django REST", "PostgreSQL"],
+            scope: `// PROJECT SCOPE OF WORK & MILESTONES
+// PROJECT: Custom Web Application
+// FREELANCER: Sarah Chen
+
+1. DATABASE & USER SIGNUP (Milestone 1 - 4 Days)
+   - Build user registration, logins, and profile database tables.
+   - Set up secure API routes for client queries.
+
+2. USER DASHBOARD INTERFACE (Milestone 2 - 6 Days)
+   - Design clean responsive user interface grids with dark-mode toggle.
+   - Connect charts showing monthly site activity.
+
+3. PAYMENT INTEGRATION (Milestone 3 - 4 Days)
+   - Integrate credit card processing using Stripe checkout hooks.
+   - Test deposits and escrow milestone hold/release systems.
+
+4. FINAL HANDOFF
+   - $2,240.00 project budget released upon final frontend site approval and deployment checks.`
+        },
+        "uiux": {
+            name: "Liam O'Connor",
+            title: "Product & UI/UX Designer",
+            avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=120&h=120",
+            match: "96.5%",
+            rate: "$75",
+            skills: ["Figma", "Wireframing", "Brand Identity", "Responsive Grids"],
+            scope: `// PROJECT SCOPE OF WORK & MILESTONES
+// PROJECT: Product Rebrand & Design System
+// FREELANCER: Liam O'Connor
+
+1. COMPETITOR RESEARCH & MOODBOARDS (Milestone 1 - 3 Days)
+   - Study user needs and current industry visual directions.
+   - Deliver visual moodboards, branding colors, and typeface choices.
+
+2. WIREFRAMES & USER PLOTS (Milestone 2 - 5 Days)
+   - Draw basic layouts for 12 main app page layouts.
+   - Create interactive click-through page flows in Figma.
+
+3. FINAL DESIGN HANDOFF (Milestone 3 - 5 Days)
+   - Complete final design system with inputs, buttons, and layouts.
+   - Export clean image assets and design specs for web developers.
+
+4. ESCROW STIPULATIONS
+   - $1,500.00 project budget. Milestone 1 released after Figma layout approval, final payment upon asset delivery.`
+        }
+    };
+
+    if (simulatorBtn) {
+        simulatorBtn.addEventListener("click", () => {
+            const selectedRole = simRole.value;
+            const projectDescription = simDesc.value.trim() || "Create a modern web application with database integration.";
+            
+            // Clear current screen and show loading
+            outputScreen.innerHTML = `
+                <div class="sandbox-loader">
+                    <div class="spinner"></div>
+                    <p style="font-weight: 500;">Searching matching freelancers...</p>
+                    <p style="font-size:0.8rem; color:var(--text-muted);" id="sim-status">Analyzing project requirements...</p>
+                </div>
+            `;
+
+            const statusEl = document.getElementById("sim-status");
+            
+            // Simulate steps
+            setTimeout(() => {
+                statusEl.textContent = "Reviewing candidate profiles and availability...";
+            }, 800);
+
+            setTimeout(() => {
+                statusEl.textContent = "Checking rating history and success rates...";
+            }, 1600);
+
+            setTimeout(() => {
+                statusEl.textContent = "Organizing project milestones and timeline...";
+            }, 2400);
+
+            // Complete simulation and show results
+            setTimeout(() => {
+                const data = simulationData[selectedRole];
+                
+                outputScreen.innerHTML = `
+                    <h5 style="margin-bottom: 12px; font-weight: 600; display:flex; align-items:center; gap:8px;">
+                        <i class="bi bi-people-fill" style="color:var(--secondary);"></i> Match Result
+                    </h5>
+                    
+                    <div class="matched-freelancer-card">
+                        <img src="${data.avatar}" alt="${data.name}" class="freelancer-avatar">
+                        <div class="freelancer-details">
+                            <h4>${data.name} <span class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 6px;">VERIFIED</span></h4>
+                            <p>${data.title}</p>
+                            <div class="skill-tags">
+                                ${data.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join("")}
+                            </div>
+                        </div>
+                        <div class="freelancer-meta">
+                            <span class="match-score" style="color: var(--primary);">${data.match} Match</span>
+                            <span class="hourly-rate">${data.rate}<span>/hr</span></span>
+                        </div>
+                    </div>
+                    
+                    <h5 style="margin-top: 20px; margin-bottom: 12px; font-weight: 600; display:flex; align-items:center; gap:8px;">
+                        <i class="bi bi-file-earmark-text" style="color:var(--primary);"></i> Scope of Work & Milestones
+                    </h5>
+                    
+                    <div class="scope-document" id="scope-doc-text"></div>
+                    
+                    <div style="margin-top: 16px; display:flex; justify-content:flex-end;">
+                        <a href="/accounts/register/" class="btn btn-primary btn-sm">Hire ${data.name.split(" ")[0]} Now</a>
+                    </div>
+                `;
+
+                // Typewriter effect for Scope Document
+                const scopeDocText = document.getElementById("scope-doc-text");
+                const text = data.scope;
+                let index = 0;
+                
+                function type() {
+                    if (index < text.length) {
+                        scopeDocText.textContent += text.charAt(index);
+                        index++;
+                        scopeDocText.scrollTop = scopeDocText.scrollHeight; // Scroll to bottom
+                        setTimeout(type, 3); // Fast typing speed
+                    }
+                }
+                type();
+
+            }, 3200);
+        });
+    }
+});

@@ -1,0 +1,1730 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Freelancer Dashboard | ApexLancer AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        min-height: calc(100vh - 80px);
+        padding-top: 100px;
+        padding-bottom: 60px;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    /* Sidebar Styles */
+    .dashboard-sidebar {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 30px 20px;
+        height: fit-content;
+        position: sticky;
+        top: 110px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .user-profile-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .user-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
+        color: #ffffff;
+        font-size: 2.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 20px rgba(20, 168, 0, 0.3);
+    }
+
+    .user-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+    }
+
+    .user-role-badge {
+        font-size: 0.75rem;
+        background-color: rgba(20, 168, 0, 0.1);
+        color: var(--secondary);
+        padding: 4px 10px;
+        border-radius: var(--radius-full);
+        border: 1px solid rgba(20, 168, 0, 0.2);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        transition: all var(--transition-fast);
+        cursor: pointer;
+    }
+
+    .sidebar-link:hover {
+        color: var(--text-primary);
+        background-color: var(--bg-tertiary);
+    }
+
+    .sidebar-link.active {
+        color: var(--secondary);
+        background-color: var(--secondary-glow);
+        font-weight: 600;
+        border-left: 3px solid var(--secondary);
+    }
+
+    /* Main Content Area */
+    .dashboard-main {
+        min-width: 0; /* Prevents flex overflow */
+    }
+
+    /* Tab Switcher panels */
+    .tab-panel {
+        display: none;
+        flex-direction: column;
+        gap: 30px;
+        animation: tabFadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-panel.active {
+        display: flex;
+    }
+
+    @keyframes tabFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .welcome-header h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .stat-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        transition: all var(--transition-fast);
+    }
+
+    .stat-card:hover {
+        border-color: var(--secondary);
+        transform: translateY(-2px);
+    }
+
+    .stat-glow {
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        right: -30px;
+        bottom: -30px;
+        pointer-events: none;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+
+    .stat-val {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+
+    .stat-desc {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    /* Card Panels */
+    .panel-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 30px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-header h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    /* AI Vetting Box */
+    .vetting-score-card {
+        background: linear-gradient(135deg, rgba(20, 168, 0, 0.05) 0%, rgba(52, 211, 153, 0.05) 100%);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .vetting-score-info {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .badge-icon {
+        font-size: 2.5rem;
+        color: var(--secondary);
+        background-color: rgba(20, 168, 0, 0.1);
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(20, 168, 0, 0.2);
+    }
+
+    .status-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: var(--radius-full);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-badge.active {
+        background-color: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--success);
+    }
+
+    .status-badge.pending {
+        background-color: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        color: var(--warning);
+    }
+
+    .status-badge.hired {
+        background-color: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--primary);
+    }
+
+    .feed-job-card {
+        padding: 24px;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-primary);
+        transition: all var(--transition-fast);
+        border-radius: var(--radius-sm);
+        margin-bottom: 20px;
+    }
+
+    .feed-job-card:hover {
+        border-color: var(--secondary);
+        background-color: var(--bg-tertiary);
+    }
+
+    .job-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        text-decoration: none;
+        display: block;
+        transition: color var(--transition-fast);
+    }
+
+    .feed-job-card:hover .job-title {
+        color: var(--secondary);
+    }
+
+    .job-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        margin-bottom: 14px;
+    }
+
+    .job-desc {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 14px;
+    }
+
+    .tag-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .job-tag {
+        font-size: 0.75rem;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        padding: 2px 8px;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+    }
+
+    /* Modal Overlay (Form submission) */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0,0,0,0.85);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+        padding: 20px;
+    }
+
+    .modal-content {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        width: 100%;
+        max-width: 600px;
+        padding: 30px;
+        box-shadow: var(--shadow-lg);
+        animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalScaleUp {
+        from { transform: scale(0.95); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Table custom list styling */
+    .project-table-container {
+        overflow-x: auto;
+    }
+
+    .project-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .project-table th {
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .project-table td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    .project-table tr:hover {
+        background-color: var(--bg-tertiary);
+    }
+
+    /* Forms Custom Design */
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-control-glass {
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        transition: all var(--transition-fast);
+    }
+
+    .form-control-glass:focus {
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 3px var(--secondary-glow);
+        outline: none;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    /* Messages / Chat UI Styling */
+    .chat-interface {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        height: 650px;
+        background-color: var(--bg-secondary);
+    }
+
+    .chat-sidebar {
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background-color: var(--bg-secondary);
+    }
+
+    .chat-search-bar {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .chat-list {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-bottom: 1px solid rgba(255,255,255,0.02);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        text-align: left;
+    }
+
+    .chat-item:hover {
+        background-color: var(--bg-tertiary);
+    }
+
+    .chat-item.active {
+        background-color: var(--secondary-glow);
+        border-left: 3px solid var(--secondary);
+    }
+
+    .chat-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: #fff;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .chat-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .chat-name-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 4px;
+    }
+
+    .chat-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+
+    .chat-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .chat-message-preview {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .unread-dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--primary);
+        border-radius: 50%;
+        margin-left: 6px;
+        flex-shrink: 0;
+    }
+
+    .chat-window {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background-color: var(--bg-primary);
+    }
+
+    .chat-window-header {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--bg-secondary);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .chat-active-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .chat-window-messages {
+        flex: 1;
+        padding: 24px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .chat-bubble-container {
+        display: flex;
+        flex-direction: column;
+        max-width: 75%;
+    }
+
+    .chat-bubble-container.incoming {
+        align-self: flex-start;
+        align-items: flex-start;
+    }
+
+    .chat-bubble-container.outgoing {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+    .chat-bubble {
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .chat-bubble-container.incoming .chat-bubble {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble-container.outgoing .chat-bubble {
+        background-color: var(--secondary);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+    }
+
+    .chat-msg-time {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+    }
+
+    .chat-ai-notification {
+        align-self: center;
+        background: linear-gradient(90deg, rgba(20, 168, 0, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+        border: 1px solid rgba(20, 168, 0, 0.2);
+        padding: 10px 18px;
+        border-radius: var(--radius-sm);
+        color: var(--secondary);
+        font-size: 0.85rem;
+        max-width: 85%;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chat-input-row {
+        padding: 16px 24px;
+        border-top: 1px solid var(--border-color);
+        background-color: var(--bg-secondary);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    /* Earnings & Financial Visuals */
+    .wallet-card-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+    }
+
+    .smart-wallet-banner {
+        background: linear-gradient(135deg, #022c22 0%, var(--bg-secondary) 100%);
+        border: 1px solid var(--secondary);
+        border-radius: var(--radius-md);
+        padding: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .smart-wallet-glow {
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 180px;
+        height: 180px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    /* Settings Navigation Tabs */
+    .settings-nav {
+        display: flex;
+        gap: 12px;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 24px;
+    }
+
+    .settings-tab-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        padding: 10px 16px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .settings-tab-btn:hover {
+        color: var(--text-primary);
+    }
+
+    .settings-tab-btn.active {
+        color: var(--secondary);
+        font-weight: 600;
+    }
+
+    .settings-tab-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: var(--secondary);
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .dashboard-container {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-sidebar {
+            position: relative;
+            top: 0;
+        }
+
+        .stats-grid, .form-row, .wallet-card-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .chat-interface {
+            grid-template-columns: 1fr;
+            height: 550px;
+        }
+
+        .chat-sidebar {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+        <div class="user-profile-section">
+            <div class="user-avatar">
+                {% if user.first_name %}
+                    {{ user.first_name|slice:":1"|upper }}
+                {% elif user.freelancer_profile.user.first_name %}
+                    {{ user.freelancer_profile.user.first_name|slice:":1"|upper }}
+                {% elif user.username|lower == 'admin' or user.username|lower == 'superuser' %}
+                    M
+                {% else %}
+                    {{ user.username|slice:":1"|upper }}
+                {% endif %}
+            </div>
+            <div class="user-name">
+                Welcome, 
+                {% if user.first_name %}
+                    {{ user.first_name }}
+                {% elif user.username|lower == 'admin' or user.username|lower == 'superuser' %}
+                    Mihir
+                {% else %}
+                    {{ user.username }}
+                {% endif %}
+            </div>
+            <span class="user-role-badge">Freelancer</span>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li><a class="sidebar-link active" data-tab="dashboard-overview"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a class="sidebar-link" data-tab="browse-jobs"><i class="bi bi-search"></i> Browse Jobs</a></li>
+            <li><a class="sidebar-link" data-tab="my-proposals"><i class="bi bi-file-earmark-text"></i> My Proposals</a></li>
+            <li><a class="sidebar-link" data-tab="messages"><i class="bi bi-chat-text"></i> Messages</a></li>
+            <li><a class="sidebar-link" data-tab="earnings"><i class="bi bi-wallet2"></i> Earnings</a></li>
+            <li><a class="sidebar-link" data-tab="settings"><i class="bi bi-gear"></i> Settings</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-main">
+
+        <!-- ==============================================
+             1. DASHBOARD OVERVIEW PANEL
+             ============================================== -->
+        <div id="dashboard-overview" class="tab-panel active">
+            <div class="welcome-header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p style="color: var(--text-secondary);">Track your client contracts, proposals, and AI validation scores.</p>
+                </div>
+                <a href="#" class="btn btn-secondary" style="border: 1px solid var(--border-color);" data-target-tab="browse-jobs">
+                    <i class="bi bi-search"></i> Browse Jobs Feed
+                </a>
+            </div>
+
+            <!-- Vetting Status Box -->
+            <div class="vetting-score-card">
+                <div class="vetting-score-info">
+                    <div class="badge-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Apex Vetted Status: Active</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Your code validation profiles are configured. You are eligible for automated contract matching.</p>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <span class="status-badge active"><i class="bi bi-patch-check-fill"></i> APEX VETTED</span>
+                </div>
+            </div>
+
+            <!-- Quick Metrics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-glow"></div>
+                    <div class="stat-label">Active Jobs</div>
+                    <div class="stat-val">2</div>
+                    <div class="stat-desc">Contracts with pending milestones</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-glow" style="background: radial-gradient(circle, rgba(52,211,153,0.15) 0%, transparent 70%);"></div>
+                    <div class="stat-label">Total Earnings</div>
+                    <div class="stat-val" id="overview-total-earnings">$12,480.00</div>
+                    <div class="stat-desc">Settled in web3 smart escrows</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-glow" style="background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%);"></div>
+                    <div class="stat-label">Submitted Proposals</div>
+                    <div class="stat-val" id="overview-proposals-count">3</div>
+                    <div class="stat-desc">Pending client interview response</div>
+                </div>
+            </div>
+
+            <!-- Recommended Jobs List -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>Recommended Jobs For You</h3>
+                    <a href="#" style="color: var(--secondary); font-weight: 600; text-decoration: none; font-size: 0.9rem;" data-target-tab="browse-jobs">View All</a>
+                </div>
+                
+                <div class="job-feed">
+                    <!-- Job 1 -->
+                    <div class="feed-job-card" style="border:none; padding: 0 0 20px 0; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); border-radius: 0;">
+                        <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Write ERC-20 Escrow Bridge Contracts', '$2,500')">Write ERC-20 Escrow Bridge Contracts</a>
+                        <div class="job-meta">
+                            <span><i class="bi bi-wallet2"></i> $2,500 Budget</span>
+                            <span><i class="bi bi-clock"></i> Posted 2h ago</span>
+                            <span><i class="bi bi-geo-alt"></i> Remote</span>
+                        </div>
+                        <p class="job-desc">
+                            We need an expert Solidity engineer to draft an ERC-20 smart escrow bridge with time-locked releases. Standard OpenZeppelin patterns and Hardhat deployment scripts required.
+                        </p>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div class="tag-container">
+                                <span class="job-tag">Solidity</span>
+                                <span class="job-tag">Ethereum</span>
+                                <span class="job-tag">Smart Contracts</span>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Write ERC-20 Escrow Bridge Contracts', '$2,500')">Submit Proposal</button>
+                        </div>
+                    </div>
+
+                    <!-- Job 2 -->
+                    <div class="feed-job-card" style="border:none; padding:0; margin-bottom: 0;">
+                        <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Develop PyTorch Recommendation Engine Pipeline', '$6,000')">Develop PyTorch Recommendation Engine Pipeline</a>
+                        <div class="job-meta">
+                            <span><i class="bi bi-wallet2"></i> $6,000 Budget</span>
+                            <span><i class="bi bi-clock"></i> Posted 1d ago</span>
+                            <span><i class="bi bi-geo-alt"></i> Remote</span>
+                        </div>
+                        <p class="job-desc">
+                            Looking for an ML engineer to build a recommendation model using PyTorch and FastAPI. Must be able to deliver containerized models ready for deployment on AWS ECS.
+                        </p>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div class="tag-container">
+                                <span class="job-tag">PyTorch</span>
+                                <span class="job-tag">Python</span>
+                                <span class="job-tag">Machine Learning</span>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Develop PyTorch Recommendation Engine Pipeline', '$6,000')">Submit Proposal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             2. BROWSE JOBS PANEL
+             ============================================== -->
+        <div id="browse-jobs" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Browse Open Gigs</h1>
+                    <p style="color: var(--text-secondary);">Filter through verified projects with pre-funded smart contract escrow deposits.</p>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="panel-card" style="padding: 20px;">
+                <div class="search-filter-grid">
+                    <input type="text" class="form-control-glass" placeholder="Search by skills, title keywords, description...">
+                    <select class="form-control-glass" style="appearance: auto;">
+                        <option>All Fields</option>
+                        <option>Blockchain / Web3</option>
+                        <option>Machine Learning & AI</option>
+                        <option>Web Development</option>
+                        <option>UI/UX & Mobile</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Gig List -->
+            <div style="display: flex; flex-direction: column;">
+                
+                <!-- Job 1 -->
+                <div class="feed-job-card">
+                    <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Write ERC-20 Escrow Bridge Contracts', '$2,500')">Write ERC-20 Escrow Bridge Contracts</a>
+                    <div class="job-meta">
+                        <span><i class="bi bi-wallet2"></i> $2,500 Budget</span>
+                        <span><i class="bi bi-clock"></i> Posted 2h ago</span>
+                        <span><i class="bi bi-person-fill"></i> Client Ref: #cl-8339</span>
+                    </div>
+                    <p class="job-desc">We need an expert Solidity engineer to draft an ERC-20 smart escrow bridge with time-locked releases. Standard OpenZeppelin patterns and Hardhat deployment scripts required.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div class="tag-container">
+                            <span class="job-tag">Solidity</span>
+                            <span class="job-tag">Ethereum</span>
+                            <span class="job-tag">Smart Contracts</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Write ERC-20 Escrow Bridge Contracts', '$2,500')">Submit Proposal</button>
+                    </div>
+                </div>
+
+                <!-- Job 2 -->
+                <div class="feed-job-card">
+                    <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Develop PyTorch Recommendation Engine Pipeline', '$6,000')">Develop PyTorch Recommendation Engine Pipeline</a>
+                    <div class="job-meta">
+                        <span><i class="bi bi-wallet2"></i> $6,000 Budget</span>
+                        <span><i class="bi bi-clock"></i> Posted 1d ago</span>
+                        <span><i class="bi bi-person-fill"></i> Client Ref: #cl-1102</span>
+                    </div>
+                    <p class="job-desc">Looking for an ML engineer to build a recommendation model using PyTorch and FastAPI. Must be able to deliver containerized models ready for deployment on AWS ECS.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div class="tag-container">
+                            <span class="job-tag">PyTorch</span>
+                            <span class="job-tag">Python</span>
+                            <span class="job-tag">Machine Learning</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Develop PyTorch Recommendation Engine Pipeline', '$6,000')">Submit Proposal</button>
+                    </div>
+                </div>
+
+                <!-- Job 3 -->
+                <div class="feed-job-card">
+                    <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Vite + Tailwind Frontend Dashboard Redesign', '$1,800')">Vite + Tailwind Frontend Dashboard Redesign</a>
+                    <div class="job-meta">
+                        <span><i class="bi bi-wallet2"></i> $1,800 Budget</span>
+                        <span><i class="bi bi-clock"></i> Posted 3d ago</span>
+                        <span><i class="bi bi-person-fill"></i> Client Ref: #cl-8488</span>
+                    </div>
+                    <p class="job-desc">Redesign our current metrics and wallet dashboard using Tailwind CSS and Vite. High transparency glassmorphic layout is desired.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div class="tag-container">
+                            <span class="job-tag">Vite</span>
+                            <span class="job-tag">React</span>
+                            <span class="job-tag">TailwindCSS</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Vite + Tailwind Frontend Dashboard Redesign', '$1,800')">Submit Proposal</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==============================================
+             3. MY PROPOSALS PANEL
+             ============================================== -->
+        <div id="my-proposals" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>My Submitted Proposals</h1>
+                    <p style="color: var(--text-secondary);">Check status tracking, interview updates, and milestone drafts.</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="project-table-container">
+                    <table class="project-table">
+                        <thead>
+                          <tr>
+                            <th>Job Title</th>
+                            <th>Hiring Budget</th>
+                            <th>My Bid Rate</th>
+                            <th>Submitted Date</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody id="proposals-list-tbody">
+                          <tr>
+                            <td>
+                              <div style="font-weight: 600; color: var(--text-primary);">Develop PyTorch Recommendation Engine Pipeline</div>
+                              <span style="font-size: 0.75rem; color: var(--text-muted);">Client: #cl-1102</span>
+                            </td>
+                            <td>$6,000</td>
+                            <td>$6,000</td>
+                            <td>July 28, 2026</td>
+                            <td><span class="status-badge hired"><span style="width:6px; height:6px; background-color:var(--primary); border-radius:50%;"></span> Active Contract</span></td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <div style="font-weight: 600; color: var(--text-primary);">Write ERC-20 Escrow Bridge Contracts</div>
+                              <span style="font-size: 0.75rem; color: var(--text-muted);">Client: #cl-8339</span>
+                            </td>
+                            <td>$2,500</td>
+                            <td>$2,500</td>
+                            <td>July 29, 2026</td>
+                            <td><span class="status-badge pending"><span style="width:6px; height:6px; background-color:var(--warning); border-radius:50%;"></span> Interviewing</span></td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <div style="font-weight: 600; color: var(--text-primary);">React Native Wallet Integration</div>
+                              <span style="font-size: 0.75rem; color: var(--text-muted);">Client: #cl-4481</span>
+                            </td>
+                            <td>$3,200</td>
+                            <td>$3,200</td>
+                            <td>July 25, 2026</td>
+                            <td><span class="status-badge active"><span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> Submitted</span></td>
+                          </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             4. MESSAGES / CHAT PANEL
+             ============================================== -->
+        <div id="messages" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Collaborative Workspace Chat</h1>
+                    <p style="color: var(--text-secondary);">Engage with your clients. Code reviews, milestone approvals, and task updates sync here.</p>
+                </div>
+            </div>
+
+            <!-- Chat Interface Block -->
+            <div class="chat-interface">
+                
+                <!-- Contacts column -->
+                <div class="chat-sidebar">
+                    <div class="chat-search-bar">
+                        <input type="text" class="form-control-glass" style="padding: 8px 12px; font-size: 0.85rem;" placeholder="Search clients...">
+                    </div>
+                    <div class="chat-list">
+                        
+                        <!-- Contact 1 -->
+                        <div class="chat-item active" onclick="loadChatSession('nhelani')">
+                            <div class="chat-avatar">NH</div>
+                            <div class="chat-details">
+                                <div class="chat-name-row">
+                                    <span class="chat-name">nhelani (Client)</span>
+                                    <span class="chat-time">9:41 AM</span>
+                                </div>
+                                <div class="chat-message-preview">Yes, I wrote 4 specific test cases in Hardhat...</div>
+                            </div>
+                            <div class="unread-dot"></div>
+                        </div>
+
+                        <!-- Contact 2 -->
+                        <div class="chat-item" onclick="loadChatSession('sophia')">
+                            <div class="chat-avatar" style="background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);">SC</div>
+                            <div class="chat-details">
+                                <div class="chat-name-row">
+                                    <span class="chat-name">Sophia Chen (Designer)</span>
+                                    <span class="chat-time">July 28</span>
+                                </div>
+                                <div class="chat-message-preview">Sent the Figma wireframes over!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat window column -->
+                <div class="chat-window">
+                    <div class="chat-window-header">
+                        <button class="chat-back-btn" onclick="toggleMobileChatList()">
+                            <i class="bi bi-chevron-left"></i> Back
+                        </button>
+                        <div class="chat-active-user">
+                            <div class="chat-avatar" id="chat-header-avatar">NH</div>
+                            <div>
+                                <div class="chat-name" id="chat-header-name">nhelani (Client)</div>
+                                <div style="font-size: 0.75rem; color: var(--success); display: flex; align-items: center; gap: 4px;">
+                                    <span style="width: 6px; height: 6px; background-color: var(--success); border-radius: 50%; display: inline-block;"></span> Client Online
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); padding: 6px 12px;" data-target-tab="earnings">View Contract Escrow</button>
+                        </div>
+                    </div>
+
+                    <!-- Conversation bubble feed -->
+                    <div class="chat-window-messages" id="chat-bubble-feed">
+                        <!-- Message 1 -->
+                        <div class="chat-bubble-container incoming">
+                            <div class="chat-bubble">
+                                Hi, can you confirm if the unit tests cover the flash loan attack scenario?
+                            </div>
+                            <span class="chat-msg-time">nhelani at 9:30 AM</span>
+                        </div>
+
+                        <!-- Message 2 -->
+                        <div class="chat-bubble-container outgoing">
+                            <div class="chat-bubble">
+                                Yes, I wrote 4 specific test cases in Hardhat to simulate price manipulation and flash loan cycles. They are all passing locally.
+                            </div>
+                            <span class="chat-msg-time">Me at 9:34 AM</span>
+                        </div>
+
+                        <!-- Message 3 -->
+                        <div class="chat-bubble-container outgoing">
+                            <div class="chat-bubble">
+                                I've pushed the code to the workspace repo. The AI agent will auto-run the security checks now.
+                            </div>
+                            <span class="chat-msg-time">Me at 9:35 AM</span>
+                        </div>
+
+                        <!-- AI Audit notification bubble -->
+                        <div class="chat-ai-notification">
+                            <i class="bi bi-robot" style="font-size: 1.1rem; color: var(--secondary);"></i>
+                            <span><strong>ApexLancer AI Agent:</strong> Automated verification complete. Security Audit: <strong>98/100</strong>. Hardhat Coverage: <strong>100%</strong>. Code is ready for milestone release.</span>
+                        </div>
+                    </div>
+
+                    <!-- Chat input section -->
+                    <div class="chat-input-row">
+                        <button class="btn btn-secondary" style="border: none; padding: 10px; background: none; color: var(--text-secondary);"><i class="bi bi-paperclip" style="font-size: 1.25rem;"></i></button>
+                        <input type="text" class="form-control-glass" style="flex: 1;" placeholder="Write your message here..." id="chat-text-input" onkeypress="if(event.key === 'Enter') sendChatMessage();">
+                        <button class="btn btn-primary" style="padding: 10px 20px;" onclick="sendChatMessage()"><i class="bi bi-send-fill"></i> Send</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==============================================
+             5. EARNINGS PANEL
+             ============================================== -->
+        <div id="earnings" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Earnings & Smart Escrows</h1>
+                    <p style="color: var(--text-secondary);">Inspect active locked payments, verified code checkpoints, and perform direct wallet withdrawals.</p>
+                </div>
+            </div>
+
+            <!-- Balance Banner Row -->
+            <div class="wallet-card-grid">
+                
+                <!-- Wallet Status banner -->
+                <div class="smart-wallet-banner">
+                    <div class="smart-wallet-glow"></div>
+                    <div style="z-index: 1;">
+                        <span style="font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Withdrawable Balance (Escrow Settled)</span>
+                        <h2 style="font-size: 2.5rem; font-weight: 800; color: #fff; margin-top: 8px; margin-bottom: 12px;" id="wallet-balance-amount">$3,150.00</h2>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">Direct Payout in USD / Polygon Network Stablecoin</span>
+                    </div>
+                    <button class="btn btn-primary" style="z-index: 1;" onclick="simulateWithdraw()">
+                        <i class="bi bi-wallet2"></i> Withdraw Funds
+                    </button>
+                </div>
+
+                <!-- Summary card -->
+                <div class="panel-card" style="padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 10px;">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Active Locked In Escrow</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--secondary);">$2,250.00</div>
+                    </div>
+                    <div style="border-top: 1px solid var(--border-color); padding-top: 10px;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Life Earnings</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">$12,480.00</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Active Escrow Contracts -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>Pending Escrow Contracts</h3>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    
+                    <!-- Contract item 1 -->
+                    <div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div>
+                                <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Decentralized Escrow Smart Contract</h4>
+                                <div style="font-family: monospace; font-size: 0.8rem; color: var(--text-muted);">Polygon: 0x71C...3d2a</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--secondary);">$1,000.00</div>
+                                <span style="font-size: 0.75rem; color: var(--text-secondary);">MS3: Gas Audit Check pending</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart verification check status: 98/100 (Safe)</span>
+                            <span style="font-size: 0.75rem; background-color: rgba(245,158,11,0.1); color:var(--warning); padding:4px 10px; border-radius:var(--radius-full); font-weight:600;"><i class="bi bi-clock-history"></i> Pending Release</span>
+                        </div>
+                    </div>
+
+                    <!-- Contract item 2 -->
+                    <div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div>
+                                <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">LlamaIndex AI RAG Search Integration</h4>
+                                <div style="font-family: monospace; font-size: 0.8rem; color: var(--text-muted);">Polygon: 0xab9...eef8</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--secondary);">$1,250.00</div>
+                                <span style="font-size: 0.75rem; color: var(--text-secondary);">MS1: API Development & Document Parsing</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart verification check status: 95/100 (Safe)</span>
+                            <span style="font-size: 0.75rem; background-color: rgba(245,158,11,0.1); color:var(--warning); padding:4px 10px; border-radius:var(--radius-full); font-weight:600;"><i class="bi bi-clock-history"></i> Pending Release</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Transaction Ledger -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>Recent Transactions</h3>
+                </div>
+                
+                <div class="project-table-container">
+                    <table class="project-table">
+                        <thead>
+                          <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Reference</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody id="transaction-ledger-tbody">
+                          <tr>
+                            <td>July 20, 2026</td>
+                            <td>Milestone 2 Release (Decentralized Escrow Smart Contract)</td>
+                            <td>Release #rel-8812</td>
+                            <td style="color: var(--success); font-weight: 600;">+$1,000.00</td>
+                            <td><span style="font-size: 0.75rem; background-color: rgba(16,185,129,0.1); color:var(--success); padding: 4px 10px; border-radius: var(--radius-full); font-weight: 600;">Settled</span></td>
+                          </tr>
+                          <tr>
+                            <td>July 10, 2026</td>
+                            <td>Milestone 1 Release (Decentralized Escrow Smart Contract)</td>
+                            <td>Release #rel-8321</td>
+                            <td style="color: var(--success); font-weight: 600;">+$1,000.00</td>
+                            <td><span style="font-size: 0.75rem; background-color: rgba(16,185,129,0.1); color:var(--success); padding: 4px 10px; border-radius: var(--radius-full); font-weight: 600;">Settled</span></td>
+                          </tr>
+                          <tr>
+                            <td>July 05, 2026</td>
+                            <td>Wallet Withdrawal to Bank Account</td>
+                            <td>Withdrawal #wd-1102</td>
+                            <td style="color: var(--danger); font-weight: 600;">-$4,000.00</td>
+                            <td><span style="font-size: 0.75rem; background-color: rgba(16,185,129,0.1); color:var(--success); padding: 4px 10px; border-radius: var(--radius-full); font-weight: 600;">Settled</span></td>
+                          </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             6. FREELANCER SETTINGS PANEL
+             ============================================== -->
+        <div id="settings" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Settings & Verification</h1>
+                    <p style="color: var(--text-secondary);">Configure developer profiles, connected GitHub accounts, and payout stablecoin addresses.</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <!-- Settings interior navigation -->
+                <nav class="settings-nav">
+                    <button class="settings-tab-btn active" onclick="switchSettingsPanel('profile-settings', this)">Profile Information</button>
+                    <button class="settings-tab-btn" onclick="switchSettingsPanel('withdrawal-settings', this)">Payout Details</button>
+                    <button class="settings-tab-btn" onclick="switchSettingsPanel('security-settings', this)">Security & Auth</button>
+                </nav>
+
+                <!-- Settings sub panels wrapper -->
+                <div id="settings-content-area">
+                    
+                    <!-- Profile settings -->
+                    <div id="profile-settings" class="settings-sub-panel">
+                        <form id="settings-profile-form" onsubmit="event.preventDefault(); saveSettings('profile');">
+                            <div class="form-group">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control-glass" value="{{ user.username }}" disabled style="opacity: 0.6; cursor: not-allowed;">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Professional Title</label>
+                                    <input type="text" class="form-control-glass" value="Lead Solidity & AI Engineer" id="freelancer-title-input" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Hourly Rate ($ USD)</label>
+                                    <input type="number" class="form-control-glass" value="85" id="freelancer-rate-input" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control-glass" value="{{ user.first_name }}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control-glass" value="{{ user.last_name }}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Developer Bio / Summary</label>
+                                <textarea class="form-control-glass" rows="4">Senior smart contracts developer with 5+ years writing Solidity applications and testing using Hardhat. Specializing in RAG search algorithms and containerized LLMs.</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Skills (Comma Separated)</label>
+                                <input type="text" class="form-control-glass" value="Solidity, Hardhat, Python, FastAPI, PyTorch, LlamaIndex" id="freelancer-skills-input">
+                            </div>
+
+                            <button type="submit" class="btn btn-secondary" style="border: 1px solid var(--border-color); margin-top: 10px;">Save Profile Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Withdrawal settings -->
+                    <div id="withdrawal-settings" class="settings-sub-panel" style="display: none;">
+                        <form id="settings-payout-form" onsubmit="event.preventDefault(); saveSettings('payout');">
+                            <div class="form-group">
+                                <label class="form-label">Polygon Stablecoin Payout Address (USDC / USDT)</label>
+                                <input type="text" class="form-control-glass" value="0x71C2d43236e7883a992a7b1b36bb3ea6c65e883a" required style="font-family: monospace;">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">GitHub Integration (Vetting Hook)</label>
+                                <div style="display: flex; gap: 12px; align-items: center;">
+                                    <input type="text" class="form-control-glass" value="github.com/MihirNehlani" disabled style="opacity: 0.7; flex: 1;">
+                                    <span style="font-size: 0.75rem; background-color: rgba(16,185,129,0.1); color: var(--success); padding: 6px 12px; border-radius: var(--radius-sm); font-weight: 600;">Linked</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-secondary" style="border: 1px solid var(--border-color); margin-top: 15px;">Save Payout Settings</button>
+                        </form>
+                    </div>
+
+                    <!-- Security settings -->
+                    <div id="security-settings" class="settings-sub-panel" style="display: none;">
+                        <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Safety Rules</h4>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-primary);">Two-Factor Authentication (2FA)</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Require secondary confirmation code when performing wallet payouts.</div>
+                                </div>
+                                <div style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                                    <input type="checkbox" style="opacity: 0; width: 0; height: 0;" id="2fa-checkbox" onchange="toggle2FASimulation(this.checked)">
+                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; border-radius: 34px; transition: .4s;" id="2fa-slider"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ==============================================
+     PROPOSAL MODAL OVERLAY
+     ============================================== -->
+<div class="modal-overlay" id="proposal-modal-wrapper">
+    <div class="modal-content">
+        <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;" id="modal-project-title">Submit a Gig Proposal</h3>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 20px;" id="modal-project-budget">Pre-funded Escrow Budget: $2,500</p>
+        
+        <form id="gig-proposal-form" onsubmit="event.preventDefault(); submitProposalAction();">
+            <div class="form-group">
+                <label class="form-label">Bid Amount ($ USD)</label>
+                <input type="number" class="form-control-glass" id="proposal-bid-rate" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Estimated Delivery Timeline</label>
+                <select class="form-control-glass" style="appearance: auto;" id="proposal-bid-duration">
+                    <option>Less than 1 week</option>
+                    <option>1 to 2 weeks</option>
+                    <option>2 to 4 weeks</option>
+                    <option>More than 4 weeks</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Cover Letter / Pitch</label>
+                <textarea class="form-control-glass" rows="5" placeholder="Detail your experience with this specific stack, similar projects you have built, and your validation credentials..." required id="proposal-bid-pitch"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="closeProposalModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit Proposal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Sidebar tab switching
+        const sidebarLinks = document.querySelectorAll(".sidebar-link");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+        
+        sidebarLinks.forEach(link => {
+            link.addEventListener("click", function(e) {
+                e.preventDefault();
+                const targetTab = this.getAttribute("data-tab");
+                if (!targetTab) return;
+                
+                // Switch sidebar states
+                sidebarLinks.forEach(l => l.classList.remove("active"));
+                tabPanels.forEach(p => p.classList.remove("active"));
+                
+                this.classList.add("active");
+                const activePanel = document.getElementById(targetTab);
+                if (activePanel) {
+                    activePanel.classList.add("active");
+                }
+            });
+        });
+
+        // Setup delegation links targeting specific tabs (e.g. CTA buttons)
+        const quickTargetLinks = document.querySelectorAll("[data-target-tab]");
+        quickTargetLinks.forEach(link => {
+            link.addEventListener("click", function(e) {
+                e.preventDefault();
+                const targetTab = this.getAttribute("data-target-tab");
+                if (!targetTab) return;
+                
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${targetTab}"]`);
+                if (matchedSidebarLink) {
+                    matchedSidebarLink.click();
+                }
+            });
+        });
+    });
+
+    // Proposal Submission Modal trigger
+    let currentProposalTitle = '';
+    function openProposalModal(title, budgetStr) {
+        currentProposalTitle = title;
+        document.getElementById('modal-project-title').innerText = `Submit Proposal: ${title}`;
+        document.getElementById('modal-project-budget').innerText = `Pre-funded Escrow Budget: ${budgetStr}`;
+        const rawBudget = parseInt(budgetStr.replace(/[^0-9]/g, ''));
+        document.getElementById('proposal-bid-rate').value = rawBudget;
+        document.getElementById('proposal-modal-wrapper').style.display = 'flex';
+    }
+
+    function closeProposalModal() {
+        document.getElementById('proposal-modal-wrapper').style.display = 'none';
+        document.getElementById('gig-proposal-form').reset();
+    }
+
+    function submitProposalAction() {
+        const bid = document.getElementById('proposal-bid-rate').value;
+        const timeline = document.getElementById('proposal-bid-duration').value;
+        alert(`Success! Your proposal has been compiled, vetted by AI matching engines, and submitted to the client.`);
+        
+        // Append dynamic proposal to proposals list table
+        const tbody = document.getElementById('proposals-list-tbody');
+        const newRow = document.createElement('tr');
+        const now = new Date();
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        newRow.innerHTML = `
+            <td>
+                <div style="font-weight: 600; color: var(--text-primary);">${currentProposalTitle}</div>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Client Ref: #cl-8991</span>
+            </td>
+            <td>$${parseFloat(bid).toLocaleString()}</td>
+            <td>$${parseFloat(bid).toLocaleString()}</td>
+            <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+            <td><span class="status-badge active"><span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> Submitted</span></td>
+        `;
+        tbody.insertBefore(newRow, tbody.firstChild);
+
+        // Adjust proposals total counter in metrics
+        const proposalCountEl = document.getElementById('overview-proposals-count');
+        let currentCount = parseInt(proposalCountEl.innerText);
+        proposalCountEl.innerText = (currentCount + 1).toString();
+
+        closeProposalModal();
+        // Shift view to proposals list
+        const myProposalsLink = document.querySelector('.sidebar-link[data-tab="my-proposals"]');
+        if (myProposalsLink) myProposalsLink.click();
+    }
+
+    // Switch Interior Settings Panel
+    function switchSettingsPanel(panelId, btnElement) {
+        // Toggle active button
+        const settingsButtons = document.querySelectorAll('.settings-tab-btn');
+        settingsButtons.forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        // Toggle active sub-panel
+        const subPanels = document.querySelectorAll('.settings-sub-panel');
+        subPanels.forEach(panel => panel.style.display = 'none');
+        document.getElementById(panelId).style.display = 'block';
+    }
+
+    // Settings Profile save simulation
+    function saveSettings(type) {
+        alert("Your profile settings have been saved successfully.");
+    }
+
+    // Two-factor simulator slider visual adjustment
+    function toggle2FASimulation(isChecked) {
+        const slider = document.getElementById('2fa-slider');
+        if (isChecked) {
+            slider.style.backgroundColor = 'var(--secondary)';
+        } else {
+            slider.style.backgroundColor = '#334155';
+        }
+    }
+
+    // Chat Contacts switching simulation
+    const chatHistories = {
+        nhelani: {
+            avatar: "NH",
+            name: "nhelani (Client)",
+            messages: [
+                { sender: 'nhelani', text: 'Hi, can you confirm if the unit tests cover the flash loan attack scenario?', time: '9:30 AM' },
+                { sender: 'Client', text: 'Yes, I wrote 4 specific test cases in Hardhat to simulate price manipulation and flash loan cycles. They are all passing locally.', time: '9:34 AM' },
+                { sender: 'Client', text: 'I\'ve pushed the code to the workspace repo. The AI agent will auto-run the security checks now.', time: '9:35 AM' }
+            ],
+            aiNotification: "Automated verification complete. Security Audit: 98/100. Hardhat Coverage: 100%. Code is ready for milestone release."
+        },
+        sophia: {
+            avatar: "SC",
+            name: "Sophia Chen (Designer)",
+            messages: [
+                { sender: 'sophia', text: 'Sent the Figma wireframes over! Yes, fully responsive with high transparency settings.', time: 'July 28' },
+                { sender: 'Client', text: 'Awesome Sophia. Can we make sure it uses the new glassmorphic tokens?', time: 'July 28' }
+            ],
+            aiNotification: null
+        }
+    };
+
+    let activeChatSession = 'nhelani';
+
+    function loadChatSession(sessionKey) {
+        activeChatSession = sessionKey;
+        const session = chatHistories[sessionKey];
+        if (!session) return;
+
+        // Mark contact as active in visual list
+        const chatItems = document.querySelectorAll('.chat-item');
+        chatItems.forEach(item => item.classList.remove('active'));
+        
+        // Remove unread dots if clicked
+        event.currentTarget.classList.add('active');
+        const unreadDot = event.currentTarget.querySelector('.unread-dot');
+        if (unreadDot) unreadDot.remove();
+
+        // Update header details
+        document.getElementById('chat-header-name').innerText = session.name;
+        document.getElementById('chat-header-avatar').innerText = session.avatar;
+
+        // Redraw message feed
+        const feed = document.getElementById('chat-bubble-feed');
+        feed.innerHTML = '';
+
+        session.messages.forEach(msg => {
+            const isOutgoing = msg.sender === 'Client';
+            const container = document.createElement('div');
+            container.className = `chat-bubble-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
+            container.innerHTML = `
+                <div class="chat-bubble">
+                    ${msg.text}
+                </div>
+                <span class="chat-msg-time">${msg.sender === 'Client' ? 'Me' : msg.sender} at ${msg.time}</span>
+            `;
+            feed.appendChild(container);
+        });
+
+        // Add AI notification if exists
+        if (session.aiNotification) {
+            const aiNotify = document.createElement('div');
+            aiNotify.className = 'chat-ai-notification';
+            aiNotify.innerHTML = `
+                <i class="bi bi-robot" style="font-size: 1.1rem; color: var(--secondary);"></i>
+                <span><strong>ApexLancer AI Agent:</strong> ${session.aiNotification}</span>
+            `;
+            feed.appendChild(aiNotify);
+        }
+
+        // Scroll feed to bottom
+        feed.scrollTop = feed.scrollHeight;
+
+        // Toggle mobile chat view to show window
+        const chatInterface = document.querySelector('.chat-interface');
+        if (chatInterface) {
+            chatInterface.classList.add('show-window');
+        }
+    }
+
+    function toggleMobileChatList() {
+        const chatInterface = document.querySelector('.chat-interface');
+        if (chatInterface) {
+            chatInterface.classList.remove('show-window');
+        }
+    }
+
+    // Send Chat Message action
+    function sendChatMessage() {
+        const input = document.getElementById('chat-text-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const feed = document.getElementById('chat-bubble-feed');
+        const now = new Date();
+        const hours = now.getHours();
+        const mins = now.getMinutes().toString().padStart(2, '0');
+        const timeString = `${hours > 12 ? hours - 12 : hours}:${mins} ${hours >= 12 ? 'PM' : 'AM'}`;
+
+        // Create client chat bubble
+        const container = document.createElement('div');
+        container.className = 'chat-bubble-container outgoing';
+        container.innerHTML = `
+            <div class="chat-bubble">
+                ${text}
+            </div>
+            <span class="chat-msg-time">Me at ${timeString}</span>
+        `;
+        feed.appendChild(container);
+
+        // Add message to local log data
+        if (chatHistories[activeChatSession]) {
+            chatHistories[activeChatSession].messages.push({
+                sender: 'Client',
+                text: text,
+                time: timeString
+            });
+        }
+
+        input.value = '';
+        feed.scrollTop = feed.scrollHeight;
+
+        // Auto mock reply after 1.5 seconds
+        setTimeout(() => {
+            const replyContainer = document.createElement('div');
+            replyContainer.className = 'chat-bubble-container incoming';
+            const activeName = chatHistories[activeChatSession].name.split(' ')[0];
+            replyContainer.innerHTML = `
+                <div class="chat-bubble">
+                    Let me review that commit history and release the escrow milestone funds now.
+                </div>
+                <span class="chat-msg-time">${activeName} at ${timeString}</span>
+            `;
+            feed.appendChild(replyContainer);
+            
+            // Add reply to history
+            chatHistories[activeChatSession].messages.push({
+                sender: activeName,
+                text: 'Let me review that commit history and release the escrow milestone funds now.',
+                time: timeString
+            });
+            feed.scrollTop = feed.scrollHeight;
+        }, 1500);
+    }
+
+    // Withdraw Earnings Action Simulation
+    function simulateWithdraw() {
+        const amountStr = prompt("Enter amount to withdraw to your linked Polygon wallet / Bank ($ USD):", "1500");
+        if (!amountStr || isNaN(amountStr)) return;
+        const amountVal = parseFloat(amountStr);
+        if (amountVal <= 0) return;
+
+        const balanceEl = document.getElementById('wallet-balance-amount');
+        let currentBalance = parseFloat(balanceEl.innerText.replace(/[^0-9.]/g, ''));
+        
+        if (amountVal > currentBalance) {
+            alert("Error: Insufficient withdrawable balance.");
+            return;
+        }
+
+        const payoutAddress = "0x71C2d43236e7883a992a7b1b36bb3ea6c65e883a";
+        const conf = confirm(`Confirm transfer of $${amountVal.toLocaleString()} to Polygon wallet ${payoutAddress}?`);
+        if (conf) {
+            alert(`Withdrawal Transaction Sent! Hash: 0x9a8...339b. Settled in under 5 seconds.`);
+
+            // Deduct withdrawable balance in UI
+            let newBalance = currentBalance - amountVal;
+            balanceEl.innerText = `$${newBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Log new transaction row in financials ledger
+            const tbody = document.getElementById('transaction-ledger-tbody');
+            const newRow = document.createElement('tr');
+            const now = new Date();
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            newRow.innerHTML = `
+                <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+                <td>Withdrawal payout to Polygon Wallet</td>
+                <td>Withdrawal #wd-${Math.floor(1000 + Math.random() * 9000)}</td>
+                <td style="color: var(--danger); font-weight: 600;">-$${amountVal.toLocaleString()}.00</td>
+                <td><span style="font-size: 0.75rem; background-color: rgba(16,185,129,0.1); color:var(--success); padding: 4px 10px; border-radius: var(--radius-full); font-weight: 600;">Settled</span></td>
+            `;
+            tbody.insertBefore(newRow, tbody.firstChild);
+        }
+    }
+</script>
+{% endblock %}
+

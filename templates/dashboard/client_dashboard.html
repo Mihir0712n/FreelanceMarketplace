@@ -1,0 +1,1751 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Client Dashboard | ApexLancer AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        min-height: calc(100vh - 80px);
+        padding-top: 100px;
+        padding-bottom: 60px;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    /* Sidebar Styles */
+    .dashboard-sidebar {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 30px 20px;
+        height: fit-content;
+        position: sticky;
+        top: 110px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .user-profile-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .user-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: #ffffff;
+        font-size: 2.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .user-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+    }
+
+    .user-role-badge {
+        font-size: 0.75rem;
+        background-color: rgba(16, 185, 129, 0.1);
+        color: var(--primary);
+        padding: 6px 14px;
+        border-radius: var(--radius-full);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        transition: all var(--transition-fast);
+        cursor: pointer;
+    }
+
+    .sidebar-link:hover {
+        color: var(--text-primary);
+        background-color: var(--bg-tertiary);
+    }
+
+    .sidebar-link.active {
+        color: var(--primary);
+        background-color: var(--primary-glow);
+        font-weight: 600;
+        border-left: 3px solid var(--primary);
+    }
+
+    /* Main Content Area */
+    .dashboard-main {
+        min-width: 0; /* Prevents flex overflow */
+    }
+
+    /* Tab Switcher panels */
+    .tab-panel {
+        display: none;
+        flex-direction: column;
+        gap: 30px;
+        animation: tabFadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-panel.active {
+        display: flex;
+    }
+
+    @keyframes tabFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .welcome-header h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .stat-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        transition: all var(--transition-fast);
+    }
+
+    .stat-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .stat-glow {
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        right: -30px;
+        bottom: -30px;
+        pointer-events: none;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+
+    .stat-val {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+
+    .stat-desc {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    /* Card Panels */
+    .panel-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 30px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-header h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    /* Project List Table */
+    .project-table-container {
+        overflow-x: auto;
+    }
+
+    .project-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .project-table th {
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .project-table td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    .project-table tr:hover {
+        background-color: var(--bg-tertiary);
+    }
+
+    .project-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        transition: color var(--transition-fast);
+    }
+
+    .project-table tr:hover .project-title {
+        color: var(--primary);
+    }
+
+    .project-tag {
+        font-size: 0.75rem;
+        background-color: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        padding: 6px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        margin-right: 6px;
+    }
+
+    .status-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: var(--radius-full);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-badge.active {
+        background-color: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--success);
+    }
+
+    .status-badge.pending {
+        background-color: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        color: var(--warning);
+    }
+
+    .status-badge.completed {
+        background-color: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--primary);
+    }
+
+    /* Floating CTA */
+    .post-cta {
+        background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .post-cta-glow {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 150px;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(20, 168, 0, 0.05));
+        pointer-events: none;
+    }
+
+    /* Forms Custom Design */
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-control-glass {
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 14px 20px;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        transition: all var(--transition-fast);
+    }
+
+    .form-control-glass:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-glow);
+        outline: none;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    /* Milestones Builder */
+    .milestone-builder-item {
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        padding: 16px;
+        border-radius: var(--radius-sm);
+        margin-bottom: 12px;
+        display: grid;
+        grid-template-columns: 2fr 1fr auto;
+        gap: 16px;
+        align-items: center;
+    }
+
+    /* Messages / Chat UI Styling */
+    .chat-interface {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        height: 650px;
+        background-color: var(--bg-secondary);
+    }
+
+    .chat-sidebar {
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background-color: var(--bg-secondary);
+    }
+
+    .chat-search-bar {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .chat-list {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-bottom: 1px solid rgba(255,255,255,0.02);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        text-align: left;
+    }
+
+    .chat-item:hover {
+        background-color: var(--bg-tertiary);
+    }
+
+    .chat-item.active {
+        background-color: var(--primary-glow);
+        border-left: 3px solid var(--primary);
+    }
+
+    .chat-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+        color: #fff;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .chat-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .chat-name-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 4px;
+    }
+
+    .chat-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+
+    .chat-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .chat-message-preview {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .unread-dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--secondary);
+        border-radius: 50%;
+        margin-left: 6px;
+        flex-shrink: 0;
+    }
+
+    .chat-window {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background-color: var(--bg-primary);
+    }
+
+    .chat-window-header {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--bg-secondary);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .chat-active-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .chat-window-messages {
+        flex: 1;
+        padding: 24px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .chat-bubble-container {
+        display: flex;
+        flex-direction: column;
+        max-width: 75%;
+    }
+
+    .chat-bubble-container.incoming {
+        align-self: flex-start;
+        align-items: flex-start;
+    }
+
+    .chat-bubble-container.outgoing {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+    .chat-bubble {
+        padding: 14px 20px;
+        border-radius: var(--radius-md);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .chat-bubble-container.incoming .chat-bubble {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble-container.outgoing .chat-bubble {
+        background-color: var(--primary);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+    }
+
+    .chat-msg-time {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+    }
+
+    .chat-ai-notification {
+        align-self: center;
+        background: linear-gradient(90deg, rgba(20, 168, 0, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        padding: 12px 22px;
+        border-radius: var(--radius-sm);
+        color: var(--secondary);
+        font-size: 0.85rem;
+        max-width: 85%;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chat-input-row {
+        padding: 16px 24px;
+        border-top: 1px solid var(--border-color);
+        background-color: var(--bg-secondary);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    /* Financials & Escrow Visuals */
+    .wallet-card-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+    }
+
+    .smart-wallet-banner {
+        background: linear-gradient(135deg, #1e1b4b 0%, var(--bg-secondary) 100%);
+        border: 1px solid var(--primary);
+        border-radius: var(--radius-md);
+        padding: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .smart-wallet-glow {
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 180px;
+        height: 180px;
+        background: radial-gradient(circle, rgba(20, 168, 0, 0.25) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .escrow-item-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-sm);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        transition: border-color var(--transition-fast);
+    }
+
+    .escrow-item-card:hover {
+        border-color: var(--secondary);
+    }
+
+    .escrow-address {
+        font-family: monospace;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        background-color: var(--bg-primary);
+        padding: 4px 8px;
+        border-radius: 4px;
+        width: fit-content;
+        user-select: all;
+    }
+
+    /* Settings Navigation Tabs */
+    .settings-nav {
+        display: flex;
+        gap: 12px;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 24px;
+    }
+
+    .settings-tab-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        padding: 10px 16px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .settings-tab-btn:hover {
+        color: var(--text-primary);
+    }
+
+    .settings-tab-btn.active {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .settings-tab-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .dashboard-container {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-sidebar {
+            position: relative;
+            top: 0;
+        }
+
+        .stats-grid, .form-row, .wallet-card-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .chat-interface {
+            grid-template-columns: 1fr;
+            height: 550px;
+        }
+
+        .chat-sidebar {
+            display: none; /* Can switch dynamically in JS, basic responsive hide */
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+        <div class="user-profile-section">
+            <div class="user-avatar">
+                {% if user.first_name %}
+                    {{ user.first_name|slice:":1"|upper }}
+                {% elif user.client_profile.company_name %}
+                    {{ user.client_profile.company_name|slice:":1"|upper }}
+                {% elif user.username|lower == 'admin' or user.username|lower == 'superuser' %}
+                    M
+                {% else %}
+                    {{ user.username|slice:":1"|upper }}
+                {% endif %}
+            </div>
+            <div class="user-name">
+                Welcome, 
+                {% if user.first_name %}
+                    {{ user.first_name }}
+                {% elif user.client_profile.company_name %}
+                    {{ user.client_profile.company_name }}
+                {% elif user.username|lower == 'admin' or user.username|lower == 'superuser' %}
+                    Mihir
+                {% else %}
+                    {{ user.username }}
+                {% endif %}
+            </div>
+            <span class="user-role-badge">Client</span>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li><a class="sidebar-link active" data-tab="dashboard-overview"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a class="sidebar-link" data-tab="post-project"><i class="bi bi-folder-plus"></i> Post a Project</a></li>
+            <li><a class="sidebar-link" data-tab="my-projects"><i class="bi bi-briefcase"></i> My Projects</a></li>
+            <li><a class="sidebar-link" data-tab="messages"><i class="bi bi-chat-text"></i> Messages</a></li>
+            <li><a class="sidebar-link" data-tab="escrow-financials"><i class="bi bi-wallet2"></i> Escrow Financials</a></li>
+            <li><a class="sidebar-link" data-tab="settings"><i class="bi bi-gear"></i> Settings</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-main">
+
+        <!-- ==============================================
+             1. DASHBOARD OVERVIEW PANEL
+             ============================================== -->
+        <div id="dashboard-overview" class="tab-panel active">
+            <div class="welcome-header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p style="color: var(--text-secondary);">Manage your open positions, vet proposals, and fund smart escrows.</p>
+                </div>
+                <a href="#" class="btn btn-primary" data-target-tab="post-project">
+                    <i class="bi bi-plus-circle-fill"></i> Post New Project
+                </a>
+            </div>
+
+            <!-- Quick Metrics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-glow" style="background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%);"></div>
+                    <div class="stat-label">Active Contracts</div>
+                    <div class="stat-val">2</div>
+                    <div class="stat-desc">Developers currently building</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-glow" style="background: radial-gradient(circle, rgba(20,168,0,0.15) 0%, transparent 70%);"></div>
+                    <div class="stat-label">Funds In Escrow</div>
+                    <div class="stat-val" id="overview-escrow-balance">$4,250.00</div>
+                    <div class="stat-desc">Protected by smart contracts</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-glow" style="background: radial-gradient(circle, rgba(52,211,153,0.15) 0%, transparent 70%);"></div>
+                    <div class="stat-label">Vetting Queue</div>
+                    <div class="stat-val">5</div>
+                    <div class="stat-desc">Proposals pending AI code review</div>
+                </div>
+            </div>
+
+            <!-- Escrow CTA Card -->
+            <div class="post-cta">
+                <div class="post-cta-glow"></div>
+                <div style="z-index: 1;">
+                    <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">Need custom smart contract review?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 600px;">Our AI vetting system automatically reads and reviews code commits before releasing escrow milestones.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); z-index: 1;" data-target-tab="escrow-financials">Manage Escrow</button>
+            </div>
+
+            <!-- Active Postings -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>My Active Project Postings</h3>
+                    <a href="#" style="color: var(--primary); font-weight: 600; text-decoration: none; font-size: 0.9rem;" data-target-tab="my-projects">View All</a>
+                </div>
+                
+                <div class="project-table-container">
+                    <table class="project-table">
+                        <thead>
+                          <tr>
+                            <th>Project details</th>
+                            <th>Milestones</th>
+                            <th>Proposals</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>
+                              <div class="project-title">Decentralized Escrow Smart Contract</div>
+                              <div style="margin-top: 6px;">
+                                <span class="project-tag">Solidity</span>
+                                <span class="project-tag">Hardhat</span>
+                              </div>
+                            </td>
+                            <td>3 Milestones ($3,000)</td>
+                            <td>5 Proposals</td>
+                            <td><span class="status-badge active"><span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> Active</span></td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <div class="project-title">LlamaIndex AI RAG Search Integration</div>
+                              <div style="margin-top: 6px;">
+                                <span class="project-tag">Python</span>
+                                <span class="project-tag">FastAPI</span>
+                              </div>
+                            </td>
+                            <td>1 Milestone ($1,250)</td>
+                            <td>3 Proposals</td>
+                            <td><span class="status-badge active"><span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> Active</span></td>
+                          </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             2. POST A PROJECT PANEL
+             ============================================== -->
+        <div id="post-project" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Post a New Project</h1>
+                    <p style="color: var(--text-secondary);">Describe your requirements, build milestones, and fund the secure escrow account.</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <form id="project-posting-form" onsubmit="event.preventDefault(); handlePostProject();">
+                    <div class="form-group">
+                        <label class="form-label">Project Title</label>
+                        <input type="text" class="form-control-glass" placeholder="e.g. Build Web3 NFT Marketplace with dynamic royalties" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select class="form-control-glass" style="appearance: auto;">
+                                <option>Blockchain & Smart Contracts</option>
+                                <option>AI & Machine Learning</option>
+                                <option>Web Development</option>
+                                <option>Mobile Applications</option>
+                                <option>Design & UI/UX</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Estimated Duration</label>
+                            <select class="form-control-glass" style="appearance: auto;">
+                                <option>Less than 1 month</option>
+                                <option>1 to 3 months</option>
+                                <option>3 to 6 months</option>
+                                <option>More than 6 months</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Detailed Project Description</label>
+                        <textarea class="form-control-glass" rows="6" placeholder="Explain the project scope, technical stack required, code delivery terms, and review parameters..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Skills Required</label>
+                        <input type="text" class="form-control-glass" placeholder="e.g. Solidity, React, Python, FastAPI (comma separated)">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Payment Model</label>
+                            <select class="form-control-glass" style="appearance: auto;">
+                                <option>Fixed-Price Milestones</option>
+                                <option>Hourly Contract</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Total Budget ($ USD)</label>
+                            <input type="number" class="form-control-glass" placeholder="e.g. 5000" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px; margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <label class="form-label" style="margin: 0;">Smart Escrow Milestones</label>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="addMilestoneRow();" style="padding: 4px 12px; font-size: 0.8rem;">+ Add Milestone</button>
+                        </div>
+                        <div id="milestones-container">
+                            <div class="milestone-builder-item">
+                                <input type="text" class="form-control-glass" placeholder="Milestone 1: Smart contract development & testing" value="Milestone 1: Smart contract development & testing" required>
+                                <input type="number" class="form-control-glass" placeholder="Amount ($)" value="1500" required>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 10px 14px;"><i class="bi bi-trash-fill text-danger"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('project-posting-form').reset();">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Post Project & Create Escrow</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             3. MY PROJECTS PANEL
+             ============================================== -->
+        <div id="my-projects" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>My Project Postings</h1>
+                    <p style="color: var(--text-secondary);">Oversee active developments, check code quality pipelines, and interact with freelancers.</p>
+                </div>
+            </div>
+
+            <!-- Projects Grid List -->
+            <div style="display: flex; flex-direction: column; gap: 20px;" id="projects-list-wrapper">
+                
+                <!-- Project 1 -->
+                <div class="panel-card" style="padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+                        <div>
+                            <span class="status-badge active" style="margin-bottom: 10px;"><span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> In Progress</span>
+                            <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 8px;">Decentralized Escrow Smart Contract</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 700px; margin-bottom: 12px;">Development of a secure multi-signature escrow protocol with automated release triggers based on GitHub pull requests.</p>
+                            <div>
+                                <span class="project-tag">Solidity</span>
+                                <span class="project-tag">Hardhat</span>
+                                <span class="project-tag">Ethers.js</span>
+                            </div>
+                        </div>
+                        <div style="text-align: right; min-width: 150px;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Escrow Secured</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">$3,000.00</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Contract Ref: #esc-883a</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-detail-grid" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                        <div>
+                            <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--text-primary);">Milestone Release Pipeline</h4>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; background-color: rgba(16, 185, 129, 0.05); padding: 10px 14px; border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-sm);">
+                                    <span style="font-size: 0.85rem; color: var(--success); font-weight: 500;"><i class="bi bi-check-circle-fill"></i> MS1: Protocol Architecture Architecture ($1,000)</span>
+                                    <span style="font-size: 0.75rem; background-color: var(--success); color: #fff; padding: 6px 12px; border-radius: var(--radius-full);">Released</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; background-color: rgba(16, 185, 129, 0.05); padding: 10px 14px; border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-sm);">
+                                    <span style="font-size: 0.85rem; color: var(--success); font-weight: 500;"><i class="bi bi-check-circle-fill"></i> MS2: Core Contracts Development ($1,000)</span>
+                                    <span style="font-size: 0.75rem; background-color: var(--success); color: #fff; padding: 6px 12px; border-radius: var(--radius-full);">Released</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-primary); padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                                    <span style="font-size: 0.85rem; color: var(--text-primary);"><i class="bi bi-clock-history text-warning"></i> MS3: Test Coverage & Gas Optimization ($1,000)</span>
+                                    <button class="btn btn-primary btn-sm" style="padding: 8px 16px; font-size: 0.75rem;" onclick="releaseMilestoneDirectly('$1,000')">Release Funds</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background-color: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase;">Active Contractor</div>
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                    <div class="chat-avatar" style="width: 38px; height: 38px; font-size: 0.9rem;">AR</div>
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--text-primary); font-size: 0.9rem;">Alex Rivera</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">Solidity & Web3 Engineer</div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary); background: rgba(16, 185, 129, 0.05); padding: 8px 12px; border: 1px solid rgba(16, 185, 129, 0.1); border-radius: var(--radius-sm);">
+                                    <i class="bi bi-git"></i> Last Branch commit: <code>feature/ms3-hardhat-tests</code> passed audit check.
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <button class="btn btn-secondary btn-sm" style="flex: 1;" data-target-tab="messages">Open Chat</button>
+                                <a href="https://github.com" target="_blank" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; gap: 4px;"><i class="bi bi-github"></i> Repository</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="panel-card" style="padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+                        <div>
+                            <span class="status-badge active" style="margin-bottom: 10px;"><span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> In Progress</span>
+                            <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 8px;">LlamaIndex AI RAG Search Integration</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 700px; margin-bottom: 12px;">Integration of a custom retrieval augmented generation engine over complex legal documents and text documents.</p>
+                            <div>
+                                <span class="project-tag">Python</span>
+                                <span class="project-tag">FastAPI</span>
+                                <span class="project-tag">LlamaIndex</span>
+                            </div>
+                        </div>
+                        <div style="text-align: right; min-width: 150px;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Escrow Secured</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">$1,250.00</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Contract Ref: #esc-3329</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-detail-grid" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                        <div>
+                            <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--text-primary);">Milestone Release Pipeline</h4>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-primary); padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                                    <span style="font-size: 0.85rem; color: var(--text-primary);"><i class="bi bi-clock-history text-warning"></i> MS1: API Development & Document Parsing ($1,250)</span>
+                                    <button class="btn btn-primary btn-sm" style="padding: 8px 16px; font-size: 0.75rem;" onclick="releaseMilestoneDirectly('$1,250')">Release Funds</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background-color: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase;">Active Contractor</div>
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                    <div class="chat-avatar" style="width: 38px; height: 38px; font-size: 0.9rem; background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);">DP</div>
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--text-primary); font-size: 0.9rem;">Devon Patel</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">AI & Python Engineer</div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary); background: rgba(16, 185, 129, 0.05); padding: 8px 12px; border: 1px solid rgba(16, 185, 129, 0.1); border-radius: var(--radius-sm);">
+                                    <i class="bi bi-gear-wide-connected"></i> AI Model Status: Vector embeddings uploaded. Pipeline index ready.
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <button class="btn btn-secondary btn-sm" style="flex: 1;" data-target-tab="messages">Open Chat</button>
+                                <a href="#" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color);">RAG Console</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             4. MESSAGES / CHAT PANEL
+             ============================================== -->
+        <div id="messages" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Collaborative Workspace Chat</h1>
+                    <p style="color: var(--text-secondary);">Engage with your engineers. Code pushes, security reviews, and updates flow directly inside the feed.</p>
+                </div>
+            </div>
+
+            <!-- Chat Interface Block -->
+            <div class="chat-interface">
+                
+                <!-- Contacts column -->
+                <div class="chat-sidebar">
+                    <div class="chat-search-bar">
+                        <input type="text" class="form-control-glass" style="padding: 12px 18px; font-size: 0.85rem;" placeholder="Search contacts...">
+                    </div>
+                    <div class="chat-list">
+                        
+                        <!-- Contact 1 -->
+                        <div class="chat-item active" onclick="loadChatSession('alex')">
+                            <div class="chat-avatar">AR</div>
+                            <div class="chat-details">
+                                <div class="chat-name-row">
+                                    <span class="chat-name">Alex Rivera</span>
+                                    <span class="chat-time">9:41 AM</span>
+                                </div>
+                                <div class="chat-message-preview">I've pushed the code to the workspace repo. The AI...</div>
+                            </div>
+                            <div class="unread-dot"></div>
+                        </div>
+
+                        <!-- Contact 2 -->
+                        <div class="chat-item" onclick="loadChatSession('devon')">
+                            <div class="chat-avatar" style="background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);">DP</div>
+                            <div class="chat-details">
+                                <div class="chat-name-row">
+                                    <span class="chat-name">Devon Patel</span>
+                                    <span class="chat-time">Yesterday</span>
+                                </div>
+                                <div class="chat-message-preview">The RAG pipeline is working great, here's the...</div>
+                            </div>
+                        </div>
+
+                        <!-- Contact 3 -->
+                        <div class="chat-item" onclick="loadChatSession('sophia')">
+                            <div class="chat-avatar" style="background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);">SC</div>
+                            <div class="chat-details">
+                                <div class="chat-name-row">
+                                    <span class="chat-name">Sophia Chen</span>
+                                    <span class="chat-time">July 28</span>
+                                </div>
+                                <div class="chat-message-preview">Sent the Figma wireframes over!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat window column -->
+                <div class="chat-window">
+                    <div class="chat-window-header">
+                        <button class="chat-back-btn" onclick="toggleMobileChatList()">
+                            <i class="bi bi-chevron-left"></i> Back
+                        </button>
+                        <div class="chat-active-user">
+                            <div class="chat-avatar" id="chat-header-avatar">AR</div>
+                            <div>
+                                <div class="chat-name" id="chat-header-name">Alex Rivera</div>
+                                <div style="font-size: 0.75rem; color: var(--success); display: flex; align-items: center; gap: 4px;">
+                                    <span style="width: 6px; height: 6px; background-color: var(--success); border-radius: 50%; display: inline-block;"></span> Active Now
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); padding: 10px 18px;" data-target-tab="escrow-financials">Fund Escrow</button>
+                        </div>
+                    </div>
+
+                    <!-- Conversation bubble feed -->
+                    <div class="chat-window-messages" id="chat-bubble-feed">
+                        <!-- Message 1 -->
+                        <div class="chat-bubble-container incoming">
+                            <div class="chat-bubble">
+                                Hi, can you confirm if the unit tests cover the flash loan attack scenario?
+                            </div>
+                            <span class="chat-msg-time">Client at 9:30 AM</span>
+                        </div>
+
+                        <!-- Message 2 -->
+                        <div class="chat-bubble-container outgoing">
+                            <div class="chat-bubble">
+                                Yes, I wrote 4 specific test cases in Hardhat to simulate price manipulation and flash loan cycles. They are all passing locally.
+                            </div>
+                            <span class="chat-msg-time">Alex at 9:34 AM</span>
+                        </div>
+
+                        <!-- Message 3 -->
+                        <div class="chat-bubble-container outgoing">
+                            <div class="chat-bubble">
+                                I've pushed the code to the workspace repo. The AI agent will auto-run the security checks now.
+                            </div>
+                            <span class="chat-msg-time">Alex at 9:35 AM</span>
+                        </div>
+
+                        <!-- AI Audit notification bubble -->
+                        <div class="chat-ai-notification">
+                            <i class="bi bi-robot" style="font-size: 1.1rem; color: var(--secondary);"></i>
+                            <span><strong>ApexLancer AI Agent:</strong> Automated verification complete. Security Audit: <strong>98/100</strong>. Hardhat Coverage: <strong>100%</strong>. Code is ready for milestone release.</span>
+                        </div>
+                    </div>
+
+                    <!-- Chat input section -->
+                    <div class="chat-input-row">
+                        <button class="btn btn-secondary" style="border: none; padding: 10px; background: none; color: var(--text-secondary);"><i class="bi bi-paperclip" style="font-size: 1.25rem;"></i></button>
+                        <input type="text" class="form-control-glass" style="flex: 1;" placeholder="Write your message here..." id="chat-text-input" onkeypress="if(event.key === 'Enter') sendChatMessage();">
+                        <button class="btn btn-primary" style="padding: 12px 24px;" onclick="sendChatMessage()"><i class="bi bi-send-fill"></i> Send</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==============================================
+             5. ESCROW FINANCIALS PANEL
+             ============================================== -->
+        <div id="escrow-financials" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Escrow & Financial Management</h1>
+                    <p style="color: var(--text-secondary);">Add funds, inspect locking histories, and trigger release mechanisms safely.</p>
+                </div>
+            </div>
+
+            <!-- Balance Banner Row -->
+            <div class="wallet-card-grid">
+                
+                <!-- Wallet Status banner -->
+                <div class="smart-wallet-banner">
+                    <div class="smart-wallet-glow"></div>
+                    <div style="z-index: 1;">
+                        <span style="font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Smart Contract Wallet Balance</span>
+                        <h2 style="font-size: 2.5rem; font-weight: 800; color: #fff; margin-top: 8px; margin-bottom: 12px;" id="wallet-balance-amount">$1,500.00</h2>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">Funded via Stripe / Web3 Provider</span>
+                    </div>
+                    <button class="btn btn-primary" style="z-index: 1;" onclick="simulateAddFunds()">
+                        <i class="bi bi-plus-circle-fill"></i> Deposit Funds
+                    </button>
+                </div>
+
+                <!-- Summary card -->
+                <div class="panel-card" style="padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 10px;">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Active Locked Escrow</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--secondary);" id="locked-escrow-amount">$4,250.00</div>
+                    </div>
+                    <div style="border-top: 1px solid var(--border-color); padding-top: 10px;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Spending</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">$12,400.00</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Active Escrow Locks -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>Active Escrow Accounts</h3>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;" id="escrow-contracts-list">
+                    
+                    <!-- Contract item 1 -->
+                    <div class="escrow-item-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div>
+                                <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Decentralized Escrow Smart Contract</h4>
+                                <div class="escrow-address">0x71C...3d2a (Polygon Network)</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--success);">$1,000.00</div>
+                                <span style="font-size: 0.75rem; color: var(--text-secondary);">1 Milestone Remaining</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart contract verified audit score: 98/100</span>
+                            <button class="btn btn-secondary btn-sm" style="padding: 8px 16px;" onclick="releaseMilestoneDirectly('$1,000')">Release Final MS</button>
+                        </div>
+                    </div>
+
+                    <!-- Contract item 2 -->
+                    <div class="escrow-item-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div>
+                                <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">LlamaIndex AI RAG Search Integration</h4>
+                                <div class="escrow-address">0xab9...eef8 (Polygon Network)</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--success);">$1,250.00</div>
+                                <span style="font-size: 0.75rem; color: var(--text-secondary);">1 Milestone Remaining</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart contract verified audit score: 95/100</span>
+                            <button class="btn btn-secondary btn-sm" style="padding: 8px 16px;" onclick="releaseMilestoneDirectly('$1,250')">Release MS</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Transaction ledger -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>Recent Transactions</h3>
+                    <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color);">Export CSV</button>
+                </div>
+                
+                <div class="project-table-container">
+                    <table class="project-table">
+                        <thead>
+                          <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Reference</th>
+                            <th>Amount</th>
+                            <th>Receipt</th>
+                          </tr>
+                        </thead>
+                        <tbody id="transaction-ledger-tbody">
+                          <tr>
+                            <td>July 29, 2026</td>
+                            <td>Funded Escrow Account (LlamaIndex AI RAG)</td>
+                            <td>Deposit #dep-3392</td>
+                            <td style="color: var(--danger); font-weight: 600;">-$1,250.00</td>
+                            <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+                          </tr>
+                          <tr>
+                            <td>July 20, 2026</td>
+                            <td>Released Milestone 2 (Decentralized Escrow)</td>
+                            <td>Release #rel-8812</td>
+                            <td style="color: var(--danger); font-weight: 600;">-$1,000.00</td>
+                            <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+                          </tr>
+                          <tr>
+                            <td>July 18, 2026</td>
+                            <td>Deposited Funds via Stripe Checkout</td>
+                            <td>Deposit #dep-1102</td>
+                            <td style="color: var(--success); font-weight: 600;">+$5,000.00</td>
+                            <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+                          </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==============================================
+             6. CLIENT SETTINGS PANEL
+             ============================================== -->
+        <div id="settings" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Settings</h1>
+                    <p style="color: var(--text-secondary);">Configure company profiles, billing methods, and active safety rules.</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <!-- Settings interior navigation -->
+                <nav class="settings-nav">
+                    <button class="settings-tab-btn active" onclick="switchSettingsPanel('profile-settings', this)">Company Info</button>
+                    <button class="settings-tab-btn" onclick="switchSettingsPanel('billing-settings', this)">Billing & Invoices</button>
+                    <button class="settings-tab-btn" onclick="switchSettingsPanel('security-settings', this)">Security & Auth</button>
+                </nav>
+
+                <!-- Settings sub panels wrapper -->
+                <div id="settings-content-area">
+                    
+                    <!-- Company profile settings -->
+                    <div id="profile-settings" class="settings-sub-panel">
+                        <form id="settings-profile-form" onsubmit="event.preventDefault(); saveSettings('profile');">
+                            <div class="form-group">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control-glass" value="{{ user.username }}" disabled style="opacity: 0.6; cursor: not-allowed;">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Company Name</label>
+                                    <input type="text" class="form-control-glass" value="Apex Labs" id="company-name-input" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Company Website</label>
+                                    <input type="url" class="form-control-glass" value="https://apexlabs.io" id="company-website-input">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control-glass" value="{{ user.first_name }}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control-glass" value="{{ user.last_name }}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Company Bio / Description</label>
+                                <textarea class="form-control-glass" rows="4">Building next-generation Web3 developer tooling and LLM search agents. Based globally.</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control-glass" value="San Francisco, CA" id="company-location-input">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Save Profile Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Billing settings -->
+                    <div id="billing-settings" class="settings-sub-panel" style="display: none;">
+                        <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Saved Payment Methods</h4>
+                        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); padding: 16px; border-radius: var(--radius-sm); background-color: var(--bg-primary);">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <i class="bi bi-credit-card-2-front-fill" style="font-size: 1.5rem; color: var(--primary);"></i>
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--text-primary);">Visa ending in 4242</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">Expiry 12/28 • Default Payment Method</div>
+                                    </div>
+                                </div>
+                                <span style="font-size: 0.75rem; background-color: rgba(16, 185, 129, 0.1); color: var(--primary); padding: 6px 14px; border-radius: var(--radius-full); font-weight: 600;">Active</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-secondary" style="border: 1px solid var(--border-color);"><i class="bi bi-plus-circle"></i> Add New Payment Method</button>
+                    </div>
+
+                    <!-- Security settings -->
+                    <div id="security-settings" class="settings-sub-panel" style="display: none;">
+                        <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Access & Safety Rules</h4>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-primary);">Two-Factor Authentication (2FA)</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Require secondary confirmation on deposits and release of milestones.</div>
+                                </div>
+                                <div style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                                    <input type="checkbox" style="opacity: 0; width: 0; height: 0;" id="2fa-checkbox" onchange="toggle2FASimulation(this.checked)">
+                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; border-radius: 34px; transition: .4s;" id="2fa-slider"></span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-primary);">Automated AI Commit Checking</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Run static security audits on developers' branch before enabling payouts.</div>
+                                </div>
+                                <div style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                                    <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;">
+                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--primary); border-radius: 34px;"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Sidebar tab switching
+        const sidebarLinks = document.querySelectorAll(".sidebar-link");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+        
+        sidebarLinks.forEach(link => {
+            link.addEventListener("click", function(e) {
+                e.preventDefault();
+                const targetTab = this.getAttribute("data-tab");
+                if (!targetTab) return;
+                
+                // Switch sidebar states
+                sidebarLinks.forEach(l => l.classList.remove("active"));
+                tabPanels.forEach(p => p.classList.remove("active"));
+                
+                this.classList.add("active");
+                const activePanel = document.getElementById(targetTab);
+                if (activePanel) {
+                    activePanel.classList.add("active");
+                }
+            });
+        });
+
+        // Setup delegation links targeting specific tabs (e.g. CTA buttons)
+        const quickTargetLinks = document.querySelectorAll("[data-target-tab]");
+        quickTargetLinks.forEach(link => {
+            link.addEventListener("click", function(e) {
+                e.preventDefault();
+                const targetTab = this.getAttribute("data-target-tab");
+                if (!targetTab) return;
+                
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${targetTab}"]`);
+                if (matchedSidebarLink) {
+                    matchedSidebarLink.click();
+                }
+            });
+        });
+    });
+
+    // Post Project Milestone row builder
+    function addMilestoneRow() {
+        const container = document.getElementById('milestones-container');
+        const itemCount = container.children.length + 1;
+        const newRow = document.createElement('div');
+        newRow.className = 'milestone-builder-item';
+        newRow.innerHTML = `
+            <input type="text" class="form-control-glass" placeholder="Milestone ${itemCount}: Describe deliverable..." required>
+            <input type="number" class="form-control-glass" placeholder="Amount ($)" required>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 12px 16px;"><i class="bi bi-trash-fill text-danger"></i></button>
+        `;
+        container.appendChild(newRow);
+    }
+
+    // Submit Project Form Action Simulation
+    function handlePostProject() {
+        alert("Success! Your project and corresponding Smart Escrow contract have been deployed on-chain (Simulated).");
+        // Reset form and jump to My Projects tab
+        document.getElementById('project-posting-form').reset();
+        const myProjectsLink = document.querySelector('.sidebar-link[data-tab="my-projects"]');
+        if (myProjectsLink) myProjectsLink.click();
+    }
+
+    // Switch Interior Settings Panel
+    function switchSettingsPanel(panelId, btnElement) {
+        // Toggle active button
+        const settingsButtons = document.querySelectorAll('.settings-tab-btn');
+        settingsButtons.forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        // Toggle active sub-panel
+        const subPanels = document.querySelectorAll('.settings-sub-panel');
+        subPanels.forEach(panel => panel.style.display = 'none');
+        document.getElementById(panelId).style.display = 'block';
+    }
+
+    // Settings Profile save simulation
+    function saveSettings(type) {
+        alert("Your settings have been saved successfully.");
+    }
+
+    // Two-factor simulator slider visual adjustment
+    function toggle2FASimulation(isChecked) {
+        const slider = document.getElementById('2fa-slider');
+        if (isChecked) {
+            slider.style.backgroundColor = 'var(--primary)';
+        } else {
+            slider.style.backgroundColor = '#334155';
+        }
+    }
+
+    // Chat Contacts switching simulation
+    const chatHistories = {
+        alex: {
+            avatar: "AR",
+            name: "Alex Rivera",
+            messages: [
+                { sender: 'Client', text: 'Hi, can you confirm if the unit tests cover the flash loan attack scenario?', time: '9:30 AM' },
+                { sender: 'Alex', text: 'Yes, I wrote 4 specific test cases in Hardhat to simulate price manipulation and flash loan cycles. They are all passing locally.', time: '9:34 AM' },
+                { sender: 'Alex', text: 'I\'ve pushed the code to the workspace repo. The AI agent will auto-run the security checks now.', time: '9:35 AM' }
+            ],
+            aiNotification: "Automated verification complete. Security Audit: 98/100. Hardhat Coverage: 100%. Code is ready for milestone release."
+        },
+        devon: {
+            avatar: "DP",
+            name: "Devon Patel",
+            messages: [
+                { sender: 'Client', text: 'How are vector uploads looking? Are embeddings successfully stored in Pinecone?', time: 'Yesterday' },
+                { sender: 'Devon', text: 'Yes, all parser outputs are split into chunks. I uploaded 500 documents and verified vectors match embedding dimensions.', time: 'Yesterday' },
+                { sender: 'Devon', text: 'The RAG pipeline is working great, here\'s the backend logs screenshot in the repo.', time: 'Yesterday' }
+            ],
+            aiNotification: "AI Agent Audit: Pinecone Vector Database indexing fully validated. Vector queries response speed: 120ms. Safe code check complete."
+        },
+        sophia: {
+            avatar: "SC",
+            name: "Sophia Chen",
+            messages: [
+                { sender: 'Sophia', text: 'Hi! I\'ve finished compiling the first draft of the client dashboard design mockups.', time: 'July 28' },
+                { sender: 'Client', text: 'Awesome Sophia. Can we make sure it uses the new glassmorphic tokens?', time: 'July 28' },
+                { sender: 'Sophia', text: 'Sent the Figma wireframes over! Yes, fully responsive with high transparency settings.', time: 'July 28' }
+            ],
+            aiNotification: null
+        }
+    };
+
+    let activeChatSession = 'alex';
+
+    function loadChatSession(sessionKey) {
+        activeChatSession = sessionKey;
+        const session = chatHistories[sessionKey];
+        if (!session) return;
+
+        // Mark contact as active in visual list
+        const chatItems = document.querySelectorAll('.chat-item');
+        chatItems.forEach(item => item.classList.remove('active'));
+        
+        // Remove unread dots if clicked
+        event.currentTarget.classList.add('active');
+        const unreadDot = event.currentTarget.querySelector('.unread-dot');
+        if (unreadDot) unreadDot.remove();
+
+        // Update header details
+        document.getElementById('chat-header-name').innerText = session.name;
+        document.getElementById('chat-header-avatar').innerText = session.avatar;
+
+        // Redraw message feed
+        const feed = document.getElementById('chat-bubble-feed');
+        feed.innerHTML = '';
+
+        session.messages.forEach(msg => {
+            const isOutgoing = msg.sender !== 'Client';
+            const container = document.createElement('div');
+            container.className = `chat-bubble-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
+            container.innerHTML = `
+                <div class="chat-bubble">
+                    ${msg.text}
+                </div>
+                <span class="chat-msg-time">${msg.sender} at ${msg.time}</span>
+            `;
+            feed.appendChild(container);
+        });
+
+        // Add AI notification if exists
+        if (session.aiNotification) {
+            const aiNotify = document.createElement('div');
+            aiNotify.className = 'chat-ai-notification';
+            aiNotify.innerHTML = `
+                <i class="bi bi-robot" style="font-size: 1.1rem; color: var(--secondary);"></i>
+                <span><strong>ApexLancer AI Agent:</strong> ${session.aiNotification}</span>
+            `;
+            feed.appendChild(aiNotify);
+        }
+
+        // Scroll feed to bottom
+        feed.scrollTop = feed.scrollHeight;
+
+        // Toggle mobile chat view to show window
+        const chatInterface = document.querySelector('.chat-interface');
+        if (chatInterface) {
+            chatInterface.classList.add('show-window');
+        }
+    }
+
+    function toggleMobileChatList() {
+        const chatInterface = document.querySelector('.chat-interface');
+        if (chatInterface) {
+            chatInterface.classList.remove('show-window');
+        }
+    }
+
+    // Send Chat Message action
+    function sendChatMessage() {
+        const input = document.getElementById('chat-text-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const feed = document.getElementById('chat-bubble-feed');
+        const now = new Date();
+        const hours = now.getHours();
+        const mins = now.getMinutes().toString().padStart(2, '0');
+        const timeString = `${hours > 12 ? hours - 12 : hours}:${mins} ${hours >= 12 ? 'PM' : 'AM'}`;
+
+        // Create client chat bubble
+        const container = document.createElement('div');
+        container.className = 'chat-bubble-container incoming';
+        container.innerHTML = `
+            <div class="chat-bubble">
+                ${text}
+            </div>
+            <span class="chat-msg-time">Client at ${timeString}</span>
+        `;
+        feed.appendChild(container);
+
+        // Add message to local log data
+        if (chatHistories[activeChatSession]) {
+            chatHistories[activeChatSession].messages.push({
+                sender: 'Client',
+                text: text,
+                time: timeString
+            });
+        }
+
+        input.value = '';
+        feed.scrollTop = feed.scrollHeight;
+
+        // Auto mock reply after 1.5 seconds
+        setTimeout(() => {
+            const replyContainer = document.createElement('div');
+            replyContainer.className = 'chat-bubble-container outgoing';
+            const activeName = chatHistories[activeChatSession].name.split(' ')[0];
+            replyContainer.innerHTML = `
+                <div class="chat-bubble">
+                    Got it. Let me review that parameter choice and push an update shortly.
+                </div>
+                <span class="chat-msg-time">${activeName} at ${timeString}</span>
+            `;
+            feed.appendChild(replyContainer);
+            
+            // Add reply to history
+            chatHistories[activeChatSession].messages.push({
+                sender: activeName,
+                text: 'Got it. Let me review that parameter choice and push an update shortly.',
+                time: timeString
+            });
+            feed.scrollTop = feed.scrollHeight;
+        }, 1500);
+    }
+
+    // Release Milestone Action Simulation
+    function releaseMilestoneDirectly(amountStr) {
+        const numAmount = parseFloat(amountStr.replace(/[^0-9.]/g, ''));
+        const conf = confirm(`Are you sure you want to release ${amountStr} from escrow to your contractor?`);
+        if (conf) {
+            alert(`Smart Contract Execution: Successfully sent transaction hash 0x77d...228a. Released ${amountStr} to Contractor Wallet.`);
+            
+            // Deduct locked escrow total in UI
+            const lockedEl = document.getElementById('locked-escrow-amount');
+            const overviewEscrowEl = document.getElementById('overview-escrow-balance');
+            
+            let currentLocked = parseFloat(lockedEl.innerText.replace(/[^0-9.]/g, ''));
+            let newLocked = currentLocked - numAmount;
+            
+            lockedEl.innerText = `$${newLocked.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            overviewEscrowEl.innerText = `$${newLocked.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Log new transaction row in financials ledger
+            const tbody = document.getElementById('transaction-ledger-tbody');
+            const newRow = document.createElement('tr');
+            const now = new Date();
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            newRow.innerHTML = `
+                <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+                <td>Released Milestone Payout (Simulated Contract)</td>
+                <td>Release #rel-${Math.floor(1000 + Math.random() * 9000)}</td>
+                <td style="color: var(--danger); font-weight: 600;">-${amountStr}.00</td>
+                <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+            `;
+            tbody.insertBefore(newRow, tbody.firstChild);
+        }
+    }
+
+    // Deposit Wallet Funds Simulator
+    function simulateAddFunds() {
+        const amountStr = prompt("Enter amount to add to your smart contract wallet ($ USD):", "2500");
+        if (!amountStr || isNaN(amountStr)) return;
+        const amountVal = parseFloat(amountStr);
+        if (amountVal <= 0) return;
+
+        // Perform simulated load
+        alert(`Payment Successful! Added $${amountVal.toLocaleString()} via Stripe gateway.`);
+
+        // Adjust wallet balances
+        const balanceEl = document.getElementById('wallet-balance-amount');
+        let currentBalance = parseFloat(balanceEl.innerText.replace(/[^0-9.]/g, ''));
+        let newBalance = currentBalance + amountVal;
+        
+        balanceEl.innerText = `$${newBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+        // Log transaction
+        const tbody = document.getElementById('transaction-ledger-tbody');
+        const newRow = document.createElement('tr');
+        const now = new Date();
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        newRow.innerHTML = `
+            <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+            <td>Deposited Funds via Stripe Gateway</td>
+            <td>Deposit #dep-${Math.floor(1000 + Math.random() * 9000)}</td>
+            <td style="color: var(--success); font-weight: 600;">+$${amountVal.toLocaleString()}.00</td>
+            <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+        `;
+        tbody.insertBefore(newRow, tbody.firstChild);
+    }
+</script>
+{% endblock %}
+
