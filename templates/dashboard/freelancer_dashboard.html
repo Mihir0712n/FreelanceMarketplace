@@ -32,46 +32,73 @@
 
     .user-profile-section {
         display: flex;
-        flex-direction: column;
         align-items: center;
-        text-align: center;
-        margin-bottom: 30px;
-        padding-bottom: 20px;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 18px;
         border-bottom: 1px solid var(--border-color);
     }
 
+    .user-profile-main {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1;
+    }
+
     .user-avatar {
-        width: 80px;
-        height: 80px;
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
         border-radius: 50%;
         background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
         color: #ffffff;
-        font-size: 2.2rem;
+        font-size: 1.3rem;
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 700;
-        margin-bottom: 12px;
-        box-shadow: 0 4px 20px rgba(20, 168, 0, 0.3);
+        margin-bottom: 0;
+        box-shadow: 0 4px 14px rgba(20, 168, 0, 0.3);
+    }
+
+    .user-info-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .user-greeting {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.2;
     }
 
     .user-name {
-        font-size: 1.1rem;
+        font-size: 1.05rem;
         font-weight: 700;
         color: var(--text-primary);
-        margin-bottom: 4px;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .user-role-badge {
-        font-size: 0.75rem;
-        background-color: rgba(20, 168, 0, 0.1);
+        font-size: 0.7rem;
+        background-color: rgba(20, 168, 0, 0.12);
         color: var(--secondary);
-        padding: 6px 14px;
+        padding: 5px 12px;
         border-radius: var(--radius-full);
-        border: 1px solid rgba(20, 168, 0, 0.2);
-        font-weight: 600;
+        border: 1px solid rgba(20, 168, 0, 0.3);
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.06em;
+        flex-shrink: 0;
     }
 
     .sidebar-menu {
@@ -90,8 +117,10 @@
         text-decoration: none;
         border-radius: var(--radius-sm);
         font-weight: 500;
+        font-size: 0.95rem;
         transition: all var(--transition-fast);
         cursor: pointer;
+        border-left: 3px solid transparent;
     }
 
     .sidebar-link:hover {
@@ -279,63 +308,254 @@
         color: var(--primary);
     }
 
+    .job-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
     .feed-job-card {
-        padding: 24px;
+        padding: 24px 26px;
         border: 1px solid var(--border-color);
         background-color: var(--bg-primary);
         transition: all var(--transition-fast);
-        border-radius: var(--radius-sm);
-        margin-bottom: 20px;
+        border-radius: var(--radius-md);
+        margin-bottom: 0;
+        position: relative;
     }
 
     .feed-job-card:hover {
         border-color: var(--secondary);
         background-color: var(--bg-tertiary);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .job-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        margin-bottom: 10px;
     }
 
     .job-title {
-        font-size: 1.15rem;
+        font-size: 1.18rem;
         font-weight: 700;
         color: var(--text-primary);
-        margin-bottom: 8px;
         text-decoration: none;
         display: block;
         transition: color var(--transition-fast);
+        line-height: 1.45;
+        flex: 1;
     }
 
     .feed-job-card:hover .job-title {
         color: var(--secondary);
     }
 
+    .badge-budget {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 14px;
+        background: rgba(20, 168, 0, 0.12);
+        color: var(--secondary);
+        border: 1px solid rgba(20, 168, 0, 0.3);
+        border-radius: var(--radius-full);
+        font-weight: 700;
+        font-size: 0.92rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
     .job-meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 16px;
+        gap: 10px;
         color: var(--text-muted);
-        font-size: 0.85rem;
+        font-size: 0.82rem;
+        margin-top: 10px;
         margin-bottom: 14px;
     }
 
-    .job-desc {
+    .job-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        padding: 5px 12px;
+        border-radius: var(--radius-sm);
         color: var(--text-secondary);
-        font-size: 0.9rem;
-        line-height: 1.5;
+    }
+
+    .job-desc-wrapper {
+        margin-top: 10px;
         margin-bottom: 14px;
+    }
+
+    .job-desc-short, .job-desc-full {
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        line-height: 1.55;
+        margin-bottom: 4px;
+        white-space: pre-line;
+    }
+
+    .job-desc-full {
+        animation: fadeInDesc 0.25s ease;
+    }
+
+    @keyframes fadeInDesc {
+        from { opacity: 0; transform: translateY(-3px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-view-more {
+        background: none;
+        border: none;
+        color: var(--secondary);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 2px 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all var(--transition-fast);
+    }
+
+    .btn-view-more:hover {
+        color: var(--text-primary);
+        text-decoration: underline;
+    }
+
+    .btn-view-more i {
+        font-size: 0.75rem;
+    }
+
+    .job-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        margin-top: 14px;
+    }
+
+    .job-card-action {
+        flex-shrink: 0;
     }
 
     .tag-container {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 8px;
+        flex: 1;
     }
 
     .job-tag {
         font-size: 0.75rem;
         background-color: var(--bg-secondary);
         border: 1px solid var(--card-border);
-        padding: 6px 12px;
+        padding: 4px 10px;
         border-radius: var(--radius-sm);
         color: var(--text-secondary);
+        white-space: nowrap;
+    }
+
+    /* Custom Dropdown Styling (AI Simulator style) */
+    .custom-dropdown {
+        position: relative;
+        width: 100%;
+        user-select: none;
+    }
+
+    .dropdown-trigger {
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 14px 20px;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+    }
+
+    .dropdown-trigger:hover {
+        border-color: var(--primary);
+        background-color: var(--bg-primary);
+    }
+
+    .custom-dropdown.open .dropdown-trigger {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-glow);
+        background-color: var(--bg-primary);
+    }
+
+    .dropdown-arrow {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        transition: transform var(--transition-fast);
+    }
+
+    .custom-dropdown.open .dropdown-arrow {
+        transform: rotate(180deg);
+        color: var(--primary);
+    }
+
+    .dropdown-options {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        width: 100%;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-lg);
+        z-index: 150;
+        display: none;
+        overflow: hidden;
+        animation: dropdownFadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(12px);
+    }
+
+    .custom-dropdown.open .dropdown-options {
+        display: block;
+    }
+
+    .dropdown-option {
+        padding: 13px 20px;
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        transition: all var(--transition-fast);
+    }
+
+    .dropdown-option:hover {
+        background-color: var(--bg-tertiary);
+        color: var(--text-primary);
+        padding-left: 24px;
+    }
+
+    .dropdown-option.active {
+        background-color: var(--primary-glow);
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    @keyframes dropdownFadeIn {
+        0% { opacity: 0; transform: translateY(-8px); }
+        100% { opacity: 1; transform: translateY(0); }
     }
 
     /* Modal Overlay (Form submission) */
@@ -713,11 +933,97 @@
     @media (max-width: 992px) {
         .dashboard-container {
             grid-template-columns: 1fr;
+            padding-top: 80px;
+            padding-bottom: 40px;
         }
 
         .dashboard-sidebar {
             position: relative;
             top: 0;
+            width: 100%;
+            padding: 16px 14px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .user-profile-section {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            flex-direction: row;
+            text-align: left;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            font-size: 1.2rem;
+            margin-bottom: 0;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            gap: 8px;
+            padding: 2px 2px 8px 2px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(20, 168, 0, 0.4) transparent;
+            margin: 0;
+            width: 100%;
+        }
+        .sidebar-menu::-webkit-scrollbar {
+            height: 4px;
+            display: block;
+        }
+        .sidebar-menu::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        .sidebar-menu::-webkit-scrollbar-thumb {
+            background: rgba(20, 168, 0, 0.4);
+            border-radius: 4px;
+        }
+
+        .sidebar-menu li {
+            flex-shrink: 0;
+            display: inline-block;
+        }
+
+        .sidebar-link {
+            white-space: nowrap;
+            flex-shrink: 0;
+            padding: 9px 15px;
+            font-size: 0.88rem;
+            border-left: none;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all var(--transition-fast);
+        }
+
+        .sidebar-link:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .sidebar-link.active {
+            border-left: none;
+            background-color: var(--secondary-glow);
+            color: var(--secondary);
+            border-color: rgba(20, 168, 0, 0.4);
+            box-shadow: 0 0 10px rgba(20, 168, 0, 0.2);
         }
 
         .stats-grid, .form-row, .wallet-card-grid {
@@ -732,6 +1038,156 @@
         .chat-sidebar {
             display: none;
         }
+
+        .chat-back-btn {
+            display: inline-flex !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .welcome-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .welcome-header h1 {
+            font-size: 1.65rem;
+        }
+
+        .welcome-header .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .dashboard-container {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-top: 76px;
+            gap: 16px;
+        }
+
+        .welcome-header h1 {
+            font-size: 1.45rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 16px;
+        }
+
+        .stat-val {
+            font-size: 1.75rem;
+        }
+
+        .panel-card {
+            padding: 16px 14px;
+        }
+
+        .chat-input-row {
+            padding: 12px 14px;
+        }
+
+        .chat-input-row .btn-primary {
+            padding: 10px 16px;
+            font-size: 0.88rem;
+        }
+
+        .job-card-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .badge-budget {
+            font-size: 0.82rem;
+            padding: 4px 10px;
+        }
+
+        .job-title {
+            font-size: 1.02rem;
+        }
+
+        .feed-job-card {
+            padding: 16px 14px;
+        }
+
+        .job-card-footer {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .job-card-action {
+            width: 100%;
+        }
+
+        .job-card-action .btn,
+        .job-card-action .badge {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .dashboard-container {
+            padding-left: 8px;
+            padding-right: 8px;
+            padding-top: 68px;
+        }
+
+        .dashboard-sidebar {
+            padding: 12px 10px;
+        }
+
+        .user-profile-section {
+            gap: 8px;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            font-size: 1.05rem;
+        }
+
+        .user-greeting {
+            font-size: 0.75rem;
+        }
+
+        .user-name {
+            font-size: 0.88rem;
+        }
+
+        .user-role-badge {
+            font-size: 0.6rem;
+            padding: 3px 8px;
+        }
+
+        .sidebar-link {
+            padding: 7px 11px;
+            font-size: 0.78rem;
+            gap: 6px;
+        }
+
+        .welcome-header h1 {
+            font-size: 1.3rem;
+        }
+
+        .panel-card {
+            padding: 12px 10px;
+        }
     }
 </style>
 {% endblock %}
@@ -741,28 +1197,20 @@
     <!-- Sidebar Navigation -->
     <aside class="dashboard-sidebar">
         <div class="user-profile-section">
-            <div class="user-avatar">
-                {% if user.first_name %}
-                    {{ user.first_name|slice:":1"|upper }}
-                {% elif user.freelancer_profile.user.first_name %}
-                    {{ user.freelancer_profile.user.first_name|slice:":1"|upper }}
-                {% elif user.username|lower == 'admin' or user.username|lower == 'superuser' %}
-                    M
-                {% else %}
-                    {{ user.username|slice:":1"|upper }}
-                {% endif %}
+            <div class="user-profile-main">
+                <div class="user-avatar">
+                    {% if user.first_name %}
+                        {{ user.first_name|slice:":1"|upper }}
+                    {% else %}
+                        {{ user.username|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+                <div class="user-info-text">
+                    <span class="user-greeting">Welcome,</span>
+                    <span class="user-name">{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}</span>
+                </div>
             </div>
-            <div class="user-name">
-                Welcome, 
-                {% if user.first_name %}
-                    {{ user.first_name }}
-                {% elif user.username|lower == 'admin' or user.username|lower == 'superuser' %}
-                    Mihir
-                {% else %}
-                    {{ user.username }}
-                {% endif %}
-            </div>
-            <span class="user-role-badge">Freelancer</span>
+            <span class="user-role-badge">FREELANCER</span>
         </div>
         
         <ul class="sidebar-menu">
@@ -819,68 +1267,82 @@
 
                 <div class="stat-card">
                     <div class="stat-glow" style="background: radial-gradient(circle, rgba(52,211,153,0.15) 0%, transparent 70%);"></div>
-                    <div class="stat-label">Total Earnings</div>
-                    <div class="stat-val" id="overview-total-earnings">$12,480.00</div>
-                    <div class="stat-desc">Settled in web3 smart escrows</div>
+                    <div class="stat-label">Active Contracts</div>
+                    <div class="stat-val">{{ active_contracts_count }}</div>
+                    <div class="stat-desc">Accepted milestone contracts</div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-glow" style="background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%);"></div>
                     <div class="stat-label">Submitted Proposals</div>
-                    <div class="stat-val" id="overview-proposals-count">3</div>
-                    <div class="stat-desc">Pending client interview response</div>
+                    <div class="stat-val" id="overview-proposals-count">{{ submitted_proposals_count }}</div>
+                    <div class="stat-desc">Bids placed on client gigs</div>
                 </div>
             </div>
 
             <!-- Recommended Jobs List -->
             <div class="panel-card">
                 <div class="panel-header">
-                    <h3>Recommended Jobs For You</h3>
-                    <a href="#" style="color: var(--secondary); font-weight: 600; text-decoration: none; font-size: 0.9rem;" data-target-tab="browse-jobs">View All</a>
+                    <div>
+                        <h3 style="margin-bottom: 2px;">Recommended Jobs For You</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Top verified gigs matching your skill set</p>
+                    </div>
+                    <a href="#" style="color: var(--secondary); font-weight: 600; text-decoration: none; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 4px;" data-target-tab="browse-jobs">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
                 
                 <div class="job-feed">
-                    <!-- Job 1 -->
-                    <div class="feed-job-card" style="border:none; padding: 0 0 20px 0; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); border-radius: 0;">
-                        <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Write ERC-20 Escrow Bridge Contracts', '$2,500')">Write ERC-20 Escrow Bridge Contracts</a>
-                        <div class="job-meta">
-                            <span><i class="bi bi-wallet2"></i> $2,500 Budget</span>
-                            <span><i class="bi bi-clock"></i> Posted 2h ago</span>
-                            <span><i class="bi bi-geo-alt"></i> Remote</span>
-                        </div>
-                        <p class="job-desc">
-                            We need an expert Solidity engineer to draft an ERC-20 smart escrow bridge with time-locked releases. Standard OpenZeppelin patterns and Hardhat deployment scripts required.
-                        </p>
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div class="tag-container">
-                                <span class="job-tag">Solidity</span>
-                                <span class="job-tag">Ethereum</span>
-                                <span class="job-tag">Smart Contracts</span>
+                    {% if open_projects %}
+                        {% for project in open_projects|slice:":2" %}
+                            <div class="feed-job-card">
+                                <div class="job-card-header">
+                                    <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal({{ project.id }}, '{{ project.title|escapejs }}', '${{ project.budget|floatformat:0 }}')">{{ project.title }}</a>
+                                    <span class="badge-budget"><i class="bi bi-wallet2"></i> ${{ project.budget|floatformat:2 }}</span>
+                                </div>
+                                <div class="job-meta">
+                                    <span><i class="bi bi-clock"></i> Posted {{ project.created_at|timesince }} ago</span>
+                                    <span><i class="bi bi-hourglass-split"></i> {{ project.duration|default:"Flexible" }}</span>
+                                    <span><i class="bi bi-person-circle"></i> {{ project.client.username }}</span>
+                                </div>
+                                <div class="job-desc-wrapper">
+                                    <p class="job-desc-short">{{ project.description|truncatewords:20 }}</p>
+                                    {% if project.description|wordcount > 20 %}
+                                        <p class="job-desc-full" style="display: none;">{{ project.description }}</p>
+                                        <button type="button" class="btn-view-more" onclick="toggleJobOverview(this)">
+                                            <span class="btn-view-more-text">View more</span> <i class="bi bi-chevron-down"></i>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                                <div class="job-card-footer">
+                                    <div class="tag-container">
+                                        {% for skill in project.skills_list %}
+                                            <span class="job-tag">{{ skill }}</span>
+                                        {% empty %}
+                                            <span class="job-tag">{{ project.category }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="job-card-action">
+                                        {% if project.id in bid_project_ids %}
+                                            <span class="badge" style="background: rgba(16,185,129,0.15); color: var(--success); padding: 7px 14px; border-radius: 99px; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                                                <i class="bi bi-check-circle-fill"></i> Bid Submitted
+                                            </span>
+                                        {% else %}
+                                            <button class="btn btn-secondary btn-sm" onclick="openProposalModal({{ project.id }}, '{{ project.title|escapejs }}', '${{ project.budget|floatformat:0 }}')">
+                                                <i class="bi bi-pencil-square"></i> Submit Proposal
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
                             </div>
-                            <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Write ERC-20 Escrow Bridge Contracts', '$2,500')">Submit Proposal</button>
+                        {% endfor %}
+                    {% else %}
+                        <div style="text-align: center; padding: 40px 20px; color: var(--text-secondary);">
+                            <i class="bi bi-briefcase" style="font-size: 2.2rem; color: var(--text-muted); display: block; margin-bottom: 10px;"></i>
+                            <h4 style="color: var(--text-primary); margin-bottom: 6px;">No Open Jobs Yet</h4>
+                            <p style="font-size: 0.88rem; margin: 0;">New verified projects will appear here as soon as clients publish them.</p>
                         </div>
-                    </div>
-
-                    <!-- Job 2 -->
-                    <div class="feed-job-card" style="border:none; padding:0; margin-bottom: 0;">
-                        <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Develop PyTorch Recommendation Engine Pipeline', '$6,000')">Develop PyTorch Recommendation Engine Pipeline</a>
-                        <div class="job-meta">
-                            <span><i class="bi bi-wallet2"></i> $6,000 Budget</span>
-                            <span><i class="bi bi-clock"></i> Posted 1d ago</span>
-                            <span><i class="bi bi-geo-alt"></i> Remote</span>
-                        </div>
-                        <p class="job-desc">
-                            Looking for an ML engineer to build a recommendation model using PyTorch and FastAPI. Must be able to deliver containerized models ready for deployment on AWS ECS.
-                        </p>
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div class="tag-container">
-                                <span class="job-tag">PyTorch</span>
-                                <span class="job-tag">Python</span>
-                                <span class="job-tag">Machine Learning</span>
-                            </div>
-                            <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Develop PyTorch Recommendation Engine Pipeline', '$6,000')">Submit Proposal</button>
-                        </div>
-                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -899,77 +1361,86 @@
             <!-- Search and Filter -->
             <div class="panel-card" style="padding: 20px;">
                 <div class="search-filter-grid">
-                    <input type="text" class="form-control-glass" placeholder="Search by skills, title keywords, description...">
-                    <select class="form-control-glass" style="appearance: auto;">
-                        <option>All Fields</option>
-                        <option>Blockchain / Web3</option>
-                        <option>Machine Learning & AI</option>
-                        <option>Web Development</option>
-                        <option>UI/UX & Mobile</option>
+                    <input type="text" id="job-search-input" class="form-control-glass" placeholder="Search by skills, title keywords, description..." oninput="filterJobs();">
+                    <div class="custom-dropdown" id="job-category-custom-dropdown">
+                        <div class="dropdown-trigger">
+                            <span class="selected-option" data-value="all">
+                                <i class="bi bi-grid-fill" style="margin-right: 8px; color: var(--secondary);"></i> All Fields
+                            </span>
+                            <i class="bi bi-chevron-down dropdown-arrow"></i>
+                        </div>
+                        <div class="dropdown-options">
+                            <div class="dropdown-option active" data-value="all"><i class="bi bi-grid-fill" style="margin-right: 10px; color: var(--secondary);"></i> All Fields</div>
+                            <div class="dropdown-option" data-value="blockchain"><i class="bi bi-shield-lock" style="margin-right: 10px; color: var(--secondary);"></i> Blockchain & Smart Contracts</div>
+                            <div class="dropdown-option" data-value="ai"><i class="bi bi-cpu" style="margin-right: 10px; color: var(--secondary);"></i> AI & Machine Learning</div>
+                            <div class="dropdown-option" data-value="web"><i class="bi bi-code-slash" style="margin-right: 10px; color: var(--secondary);"></i> Web Development</div>
+                            <div class="dropdown-option" data-value="mobile"><i class="bi bi-phone" style="margin-right: 10px; color: var(--secondary);"></i> Mobile Applications</div>
+                            <div class="dropdown-option" data-value="design"><i class="bi bi-palette" style="margin-right: 10px; color: var(--secondary);"></i> Design & UI/UX</div>
+                        </div>
+                    </div>
+                    <select id="job-category-filter" style="display: none;" onchange="filterJobs();">
+                        <option value="all" selected>All Fields</option>
+                        <option value="blockchain">Blockchain & Smart Contracts</option>
+                        <option value="ai">AI & Machine Learning</option>
+                        <option value="web">Web Development</option>
+                        <option value="mobile">Mobile Applications</option>
+                        <option value="design">Design & UI/UX</option>
                     </select>
                 </div>
             </div>
 
             <!-- Gig List -->
-            <div style="display: flex; flex-direction: column;">
-                
-                <!-- Job 1 -->
-                <div class="feed-job-card">
-                    <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Write ERC-20 Escrow Bridge Contracts', '$2,500')">Write ERC-20 Escrow Bridge Contracts</a>
-                    <div class="job-meta">
-                        <span><i class="bi bi-wallet2"></i> $2,500 Budget</span>
-                        <span><i class="bi bi-clock"></i> Posted 2h ago</span>
-                        <span><i class="bi bi-person-fill"></i> Client Ref: #cl-8339</span>
-                    </div>
-                    <p class="job-desc">We need an expert Solidity engineer to draft an ERC-20 smart escrow bridge with time-locked releases. Standard OpenZeppelin patterns and Hardhat deployment scripts required.</p>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div class="tag-container">
-                            <span class="job-tag">Solidity</span>
-                            <span class="job-tag">Ethereum</span>
-                            <span class="job-tag">Smart Contracts</span>
+            <div style="display: flex; flex-direction: column;" id="freelancer-jobs-feed">
+                {% if open_projects %}
+                    {% for project in open_projects %}
+                        <div class="feed-job-card" id="job-card-{{ project.id }}" data-title="{{ project.title|lower }}" data-desc="{{ project.description|lower }}" data-skills="{{ project.skills_required|lower }}" data-category="{{ project.category|lower }}">
+                            <div class="job-card-header">
+                                <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal({{ project.id }}, '{{ project.title|escapejs }}', '${{ project.budget|floatformat:0 }}')">{{ project.title }}</a>
+                                <span class="badge-budget"><i class="bi bi-wallet2"></i> ${{ project.budget|floatformat:2 }}</span>
+                            </div>
+                            <div class="job-meta">
+                                <span><i class="bi bi-clock"></i> Posted {{ project.created_at|timesince }} ago</span>
+                                <span><i class="bi bi-hourglass-split"></i> {{ project.duration|default:"Flexible" }}</span>
+                                <span><i class="bi bi-person-circle"></i> {{ project.client.username }}</span>
+                            </div>
+                            <div class="job-desc-wrapper">
+                                <p class="job-desc-short">{{ project.description|truncatewords:20 }}</p>
+                                {% if project.description|wordcount > 20 %}
+                                    <p class="job-desc-full" style="display: none;">{{ project.description }}</p>
+                                    <button type="button" class="btn-view-more" onclick="toggleJobOverview(this)">
+                                        <span class="btn-view-more-text">View more</span> <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                            <div class="job-card-footer">
+                                <div class="tag-container">
+                                    {% for skill in project.skills_list %}
+                                        <span class="job-tag">{{ skill }}</span>
+                                    {% empty %}
+                                        <span class="job-tag">{{ project.category }}</span>
+                                    {% endfor %}
+                                </div>
+                                <div class="job-card-action" id="job-action-container-{{ project.id }}">
+                                    {% if project.id in bid_project_ids %}
+                                        <span class="badge" style="background: rgba(16,185,129,0.15); color: var(--success); padding: 7px 14px; border-radius: 99px; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                                            <i class="bi bi-check-circle-fill"></i> Bid Submitted
+                                        </span>
+                                    {% else %}
+                                        <button class="btn btn-secondary btn-sm" onclick="openProposalModal({{ project.id }}, '{{ project.title|escapejs }}', '${{ project.budget|floatformat:0 }}')">
+                                            <i class="bi bi-pencil-square"></i> Submit Proposal
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </div>
-                        <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Write ERC-20 Escrow Bridge Contracts', '$2,500')">Submit Proposal</button>
+                    {% endfor %}
+                {% else %}
+                    <div class="panel-card" style="text-align: center; padding: 40px;" id="no-jobs-feed-placeholder">
+                        <i class="bi bi-briefcase" style="font-size: 3rem; color: var(--text-muted); display: block; margin-bottom: 12px;"></i>
+                        <h3>No Open Gigs Available Right Now</h3>
+                        <p style="color: var(--text-secondary);">Clients have not posted any open projects yet. Please check back shortly!</p>
                     </div>
-                </div>
-
-                <!-- Job 2 -->
-                <div class="feed-job-card">
-                    <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Develop PyTorch Recommendation Engine Pipeline', '$6,000')">Develop PyTorch Recommendation Engine Pipeline</a>
-                    <div class="job-meta">
-                        <span><i class="bi bi-wallet2"></i> $6,000 Budget</span>
-                        <span><i class="bi bi-clock"></i> Posted 1d ago</span>
-                        <span><i class="bi bi-person-fill"></i> Client Ref: #cl-1102</span>
-                    </div>
-                    <p class="job-desc">Looking for an ML engineer to build a recommendation model using PyTorch and FastAPI. Must be able to deliver containerized models ready for deployment on AWS ECS.</p>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div class="tag-container">
-                            <span class="job-tag">PyTorch</span>
-                            <span class="job-tag">Python</span>
-                            <span class="job-tag">Machine Learning</span>
-                        </div>
-                        <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Develop PyTorch Recommendation Engine Pipeline', '$6,000')">Submit Proposal</button>
-                    </div>
-                </div>
-
-                <!-- Job 3 -->
-                <div class="feed-job-card">
-                    <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal('Vite + Tailwind Frontend Dashboard Redesign', '$1,800')">Vite + Tailwind Frontend Dashboard Redesign</a>
-                    <div class="job-meta">
-                        <span><i class="bi bi-wallet2"></i> $1,800 Budget</span>
-                        <span><i class="bi bi-clock"></i> Posted 3d ago</span>
-                        <span><i class="bi bi-person-fill"></i> Client Ref: #cl-8488</span>
-                    </div>
-                    <p class="job-desc">Redesign our current metrics and wallet dashboard using Tailwind CSS and Vite. High transparency glassmorphic layout is desired.</p>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div class="tag-container">
-                            <span class="job-tag">Vite</span>
-                            <span class="job-tag">React</span>
-                            <span class="job-tag">TailwindCSS</span>
-                        </div>
-                        <button class="btn btn-secondary btn-sm" onclick="openProposalModal('Vite + Tailwind Frontend Dashboard Redesign', '$1,800')">Submit Proposal</button>
-                    </div>
-                </div>
-
+                {% endif %}
             </div>
         </div>
 
@@ -997,36 +1468,30 @@
                           </tr>
                         </thead>
                         <tbody id="proposals-list-tbody">
-                          <tr>
-                            <td>
-                              <div style="font-weight: 600; color: var(--text-primary);">Develop PyTorch Recommendation Engine Pipeline</div>
-                              <span style="font-size: 0.75rem; color: var(--text-muted);">Client: #cl-1102</span>
-                            </td>
-                            <td>$6,000</td>
-                            <td>$6,000</td>
-                            <td>July 28, 2026</td>
-                            <td><span class="status-badge hired"><span style="width:6px; height:6px; background-color:var(--primary); border-radius:50%;"></span> Active Contract</span></td>
-                          </tr>
-                          <tr>
-                            <td>
-                              <div style="font-weight: 600; color: var(--text-primary);">Write ERC-20 Escrow Bridge Contracts</div>
-                              <span style="font-size: 0.75rem; color: var(--text-muted);">Client: #cl-8339</span>
-                            </td>
-                            <td>$2,500</td>
-                            <td>$2,500</td>
-                            <td>July 29, 2026</td>
-                            <td><span class="status-badge pending"><span style="width:6px; height:6px; background-color:var(--warning); border-radius:50%;"></span> Interviewing</span></td>
-                          </tr>
-                          <tr>
-                            <td>
-                              <div style="font-weight: 600; color: var(--text-primary);">React Native Wallet Integration</div>
-                              <span style="font-size: 0.75rem; color: var(--text-muted);">Client: #cl-4481</span>
-                            </td>
-                            <td>$3,200</td>
-                            <td>$3,200</td>
-                            <td>July 25, 2026</td>
-                            <td><span class="status-badge active"><span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> Submitted</span></td>
-                          </tr>
+                          {% if freelancer_proposals %}
+                            {% for proposal in freelancer_proposals %}
+                              <tr>
+                                <td>
+                                  <div style="font-weight: 600; color: var(--text-primary);">{{ proposal.project.title }}</div>
+                                  <span style="font-size: 0.75rem; color: var(--text-muted);">Client: {{ proposal.project.client.username }} (#cl-{{ proposal.project.client.id }})</span>
+                                </td>
+                                <td>${{ proposal.project.budget|floatformat:2 }}</td>
+                                <td>${{ proposal.bid_amount|floatformat:2 }}</td>
+                                <td>{{ proposal.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                  <span class="status-badge {% if proposal.status == 'accepted' %}hired{% elif proposal.status == 'rejected' %}closed{% elif proposal.status == 'under_review' %}pending{% else %}active{% endif %}">
+                                    <span style="width:6px; height:6px; background-color:{% if proposal.status == 'accepted' %}var(--primary){% elif proposal.status == 'rejected' %}var(--danger){% elif proposal.status == 'under_review' %}var(--warning){% else %}var(--success){% endif %}; border-radius:50%;"></span> {{ proposal.get_status_display }}
+                                  </span>
+                                </td>
+                              </tr>
+                            {% endfor %}
+                          {% else %}
+                            <tr id="no-proposals-row">
+                              <td colspan="5" style="text-align:center; padding: 30px; color: var(--text-secondary);">
+                                You have not submitted any proposals yet. Browse open gigs to place your first bid!
+                              </td>
+                            </tr>
+                          {% endif %}
                         </tbody>
                     </table>
                 </div>
@@ -1369,10 +1834,10 @@
                                     <div style="font-weight: 600; color: var(--text-primary);">Two-Factor Authentication (2FA)</div>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Require secondary confirmation code when performing wallet payouts.</div>
                                 </div>
-                                <div style="position: relative; display: inline-block; width: 44px; height: 24px;">
-                                    <input type="checkbox" style="opacity: 0; width: 0; height: 0;" id="2fa-checkbox" onchange="toggle2FASimulation(this.checked)">
-                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; border-radius: 34px; transition: .4s;" id="2fa-slider"></span>
-                                </div>
+                                <label class="apex-switch" aria-label="Toggle Two-Factor Authentication">
+                                    <input type="checkbox" id="2fa-checkbox" onchange="toggle2FASimulation(this.checked)">
+                                    <span class="apex-switch-slider"></span>
+                                </label>
                             </div>
                         </div>
                     </div>
@@ -1387,44 +1852,161 @@
 
 <!-- ==============================================
      PROPOSAL MODAL OVERLAY
-     ============================================== -->
+      ============================================== -->
 <div class="modal-overlay" id="proposal-modal-wrapper">
     <div class="modal-content">
         <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;" id="modal-project-title">Submit a Gig Proposal</h3>
         <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 20px;" id="modal-project-budget">Pre-funded Escrow Budget: $2,500</p>
         
-        <form id="gig-proposal-form" onsubmit="event.preventDefault(); submitProposalAction();">
+        <form id="gig-proposal-form" onsubmit="event.preventDefault(); submitProposalAction(event);">
+            {% csrf_token %}
+            <input type="hidden" id="proposal-project-id" name="project_id" value="">
+
             <div class="form-group">
-                <label class="form-label">Bid Amount ($ USD)</label>
-                <input type="number" class="form-control-glass" id="proposal-bid-rate" required>
+                <label class="form-label">Bid Amount ($ USD) <span style="color:var(--danger);">*</span></label>
+                <input type="number" class="form-control-glass" id="proposal-bid-rate" min="1" step="any" required>
             </div>
             <div class="form-group">
                 <label class="form-label">Estimated Delivery Timeline</label>
-                <select class="form-control-glass" style="appearance: auto;" id="proposal-bid-duration">
-                    <option>Less than 1 week</option>
-                    <option>1 to 2 weeks</option>
-                    <option>2 to 4 weeks</option>
-                    <option>More than 4 weeks</option>
+                <div class="custom-dropdown" id="proposal-duration-custom-dropdown">
+                    <div class="dropdown-trigger">
+                        <span class="selected-option" data-value="2 to 4 weeks">
+                            <i class="bi bi-calendar-event" style="margin-right: 8px; color: var(--primary);"></i> 2 to 4 weeks
+                        </span>
+                        <i class="bi bi-chevron-down dropdown-arrow"></i>
+                    </div>
+                    <div class="dropdown-options">
+                        <div class="dropdown-option" data-value="Less than 1 week"><i class="bi bi-lightning-charge" style="margin-right: 10px; color: var(--primary);"></i> Less than 1 week</div>
+                        <div class="dropdown-option" data-value="1 to 2 weeks"><i class="bi bi-calendar-week" style="margin-right: 10px; color: var(--primary);"></i> 1 to 2 weeks</div>
+                        <div class="dropdown-option active" data-value="2 to 4 weeks"><i class="bi bi-calendar-event" style="margin-right: 10px; color: var(--primary);"></i> 2 to 4 weeks</div>
+                        <div class="dropdown-option" data-value="1 to 3 months"><i class="bi bi-calendar-month" style="margin-right: 10px; color: var(--primary);"></i> 1 to 3 months</div>
+                        <div class="dropdown-option" data-value="More than 3 months"><i class="bi bi-calendar-range" style="margin-right: 10px; color: var(--primary);"></i> More than 3 months</div>
+                    </div>
+                </div>
+                <select id="proposal-bid-duration" style="display: none;">
+                    <option value="Less than 1 week">Less than 1 week</option>
+                    <option value="1 to 2 weeks">1 to 2 weeks</option>
+                    <option value="2 to 4 weeks" selected>2 to 4 weeks</option>
+                    <option value="1 to 3 months">1 to 3 months</option>
+                    <option value="More than 3 months">More than 3 months</option>
                 </select>
             </div>
             <div class="form-group">
-                <label class="form-label">Cover Letter / Pitch</label>
-                <textarea class="form-control-glass" rows="5" placeholder="Detail your experience with this specific stack, similar projects you have built, and your validation credentials..." required id="proposal-bid-pitch"></textarea>
+                <label class="form-label">Cover Letter / Pitch <span style="color:var(--danger);">*</span></label>
+                <textarea class="form-control-glass" rows="5" placeholder="Detail your experience with this specific stack, similar projects you have built, and your deliverables..." required id="proposal-bid-pitch"></textarea>
             </div>
 
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
                 <button type="button" class="btn btn-secondary" onclick="closeProposalModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary">Submit Proposal</button>
+                <button type="submit" id="btn-submit-proposal-submit" class="btn btn-primary"><i class="bi bi-send-fill"></i> Submit Proposal</button>
             </div>
         </form>
     </div>
 </div>
 
+{% include 'includes/ai_assistant_widget.html' with user_role='freelancer' %}
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function toggleJobOverview(btn) {
+        const wrapper = btn.closest('.job-desc-wrapper');
+        if (!wrapper) return;
+        const shortEl = wrapper.querySelector('.job-desc-short');
+        const fullEl = wrapper.querySelector('.job-desc-full');
+        const textSpan = btn.querySelector('.btn-view-more-text');
+        const icon = btn.querySelector('i');
+
+        if (!fullEl) return;
+
+        if (fullEl.style.display === 'none' || !fullEl.style.display) {
+            shortEl.style.display = 'none';
+            fullEl.style.display = 'block';
+            if (textSpan) textSpan.textContent = 'View less';
+            if (icon) icon.className = 'bi bi-chevron-up';
+        } else {
+            shortEl.style.display = 'block';
+            fullEl.style.display = 'none';
+            if (textSpan) textSpan.textContent = 'View more';
+            if (icon) icon.className = 'bi bi-chevron-down';
+        }
+    }
+
+    function initCustomDropdowns() {
+        const allDropdowns = document.querySelectorAll(".custom-dropdown");
+        allDropdowns.forEach(dropdown => {
+            const trigger = dropdown.querySelector(".dropdown-trigger");
+            const selectedText = dropdown.querySelector(".selected-option");
+            const options = dropdown.querySelectorAll(".dropdown-option");
+            const parentFormGroup = dropdown.closest(".form-group") || dropdown.parentElement;
+            const hiddenSelect = parentFormGroup ? parentFormGroup.querySelector("select") : null;
+
+            // Toggle open/close
+            if (trigger && !trigger.dataset.initialized) {
+                trigger.dataset.initialized = "true";
+                trigger.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    // Close any other open dropdowns
+                    allDropdowns.forEach(d => {
+                        if (d !== dropdown) d.classList.remove("open");
+                    });
+                    dropdown.classList.toggle("open");
+                });
+            }
+
+            // Option click handling
+            options.forEach(option => {
+                if (!option.dataset.initialized) {
+                    option.dataset.initialized = "true";
+                    option.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        const val = option.dataset.value;
+                        const innerHtml = option.innerHTML;
+
+                        if (selectedText) {
+                            selectedText.innerHTML = innerHtml;
+                            selectedText.dataset.value = val;
+                        }
+
+                        options.forEach(opt => opt.classList.remove("active"));
+                        option.classList.add("active");
+
+                        if (hiddenSelect) {
+                            hiddenSelect.value = val;
+                            hiddenSelect.dispatchEvent(new Event('change'));
+                        }
+
+                        dropdown.classList.remove("open");
+                    });
+                }
+            });
+        });
+
+        // Global document click to close any open dropdowns
+        document.addEventListener("click", () => {
+            allDropdowns.forEach(d => d.classList.remove("open"));
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
+        initCustomDropdowns();
+
         // Sidebar tab switching
         const sidebarLinks = document.querySelectorAll(".sidebar-link");
         const tabPanels = document.querySelectorAll(".tab-panel");
@@ -1444,6 +2026,22 @@
                 if (activePanel) {
                     activePanel.classList.add("active");
                 }
+
+                // Sync header nav-link active state if available
+                document.querySelectorAll(".nav-link[data-nav-tab]").forEach(nl => {
+                    if (nl.getAttribute("data-nav-tab") === targetTab) {
+                        nl.classList.add("active");
+                    } else {
+                        nl.classList.remove("active");
+                    }
+                });
+
+                // Auto scroll tab into view on small screen horizontal menu
+                this.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+                if (window.location.hash !== '#' + targetTab) {
+                    history.replaceState(null, null, '#' + targetTab);
+                }
             });
         });
 
@@ -1461,55 +2059,200 @@
                 }
             });
         });
+
+        // Handle URL hash on load (e.g. #messages, #settings, #my-proposals, #earnings)
+        function checkHashTab() {
+            if (window.location.hash) {
+                const targetTab = window.location.hash.substring(1);
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${targetTab}"]`);
+                if (matchedSidebarLink) {
+                    matchedSidebarLink.click();
+                }
+            }
+        }
+        checkHashTab();
+        window.addEventListener('hashchange', checkHashTab);
+
+        // Also connect header nav-links directly
+        document.querySelectorAll('.nav-link[data-nav-tab]').forEach(navLink => {
+            navLink.addEventListener('click', function(e) {
+                const tab = this.getAttribute('data-nav-tab');
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${tab}"]`);
+                if (matchedSidebarLink) {
+                    e.preventDefault();
+                    matchedSidebarLink.click();
+                    const navMenu = document.querySelector(".nav-menu");
+                    if (navMenu && navMenu.classList.contains("active")) {
+                        navMenu.classList.remove("active");
+                        const mobileToggle = document.querySelector(".mobile-toggle");
+                        if (mobileToggle) mobileToggle.innerHTML = '<i class="bi bi-list"></i>';
+                    }
+                }
+            });
+        });
     });
+
+    // Real-time job filtering
+    function filterJobs() {
+        const searchVal = (document.getElementById('job-search-input')?.value || '').toLowerCase().trim();
+        const categoryVal = (document.getElementById('job-category-filter')?.value || 'all').toLowerCase();
+        const cards = document.querySelectorAll('#freelancer-jobs-feed .feed-job-card');
+
+        cards.forEach(card => {
+            const title = card.getAttribute('data-title') || '';
+            const desc = card.getAttribute('data-desc') || '';
+            const skills = card.getAttribute('data-skills') || '';
+            const category = card.getAttribute('data-category') || '';
+
+            const matchesSearch = !searchVal || title.includes(searchVal) || desc.includes(searchVal) || skills.includes(searchVal);
+            const matchesCategory = (categoryVal === 'all') || category.includes(categoryVal) || (categoryVal === 'blockchain' && (category.includes('solidity') || category.includes('smart') || category.includes('web3')));
+
+            if (matchesSearch && matchesCategory) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
 
     // Proposal Submission Modal trigger
     let currentProposalTitle = '';
-    function openProposalModal(title, budgetStr) {
+    let currentProposalProjectId = null;
+
+    function openProposalModal(projectId, title, budgetStr) {
+        currentProposalProjectId = projectId;
         currentProposalTitle = title;
+        document.getElementById('proposal-project-id').value = projectId;
         document.getElementById('modal-project-title').innerText = `Submit Proposal: ${title}`;
         document.getElementById('modal-project-budget').innerText = `Pre-funded Escrow Budget: ${budgetStr}`;
-        const rawBudget = parseInt(budgetStr.replace(/[^0-9]/g, ''));
+        const rawBudget = parseInt(budgetStr.toString().replace(/[^0-9]/g, '')) || 0;
         document.getElementById('proposal-bid-rate').value = rawBudget;
         document.getElementById('proposal-modal-wrapper').style.display = 'flex';
     }
 
     function closeProposalModal() {
         document.getElementById('proposal-modal-wrapper').style.display = 'none';
-        document.getElementById('gig-proposal-form').reset();
+        const form = document.getElementById('gig-proposal-form');
+        if (form) form.reset();
+
+        // Reset custom duration dropdown
+        const durDropdown = document.getElementById('proposal-duration-custom-dropdown');
+        if (durDropdown) {
+            const sel = durDropdown.querySelector('.selected-option');
+            if (sel) {
+                sel.innerHTML = '<i class="bi bi-calendar-event" style="margin-right: 8px; color: var(--primary);"></i> 2 to 4 weeks';
+                sel.dataset.value = '2 to 4 weeks';
+            }
+            durDropdown.querySelectorAll('.dropdown-option').forEach(opt => {
+                opt.classList.toggle('active', opt.dataset.value === '2 to 4 weeks');
+            });
+            const hidSelect = document.getElementById('proposal-bid-duration');
+            if (hidSelect) hidSelect.value = '2 to 4 weeks';
+        }
     }
 
-    function submitProposalAction() {
+    async function submitProposalAction(event) {
+        if (event) event.preventDefault();
+
+        const projectId = document.getElementById('proposal-project-id').value;
         const bid = document.getElementById('proposal-bid-rate').value;
         const timeline = document.getElementById('proposal-bid-duration').value;
-        alert(`Success! Your proposal has been compiled, vetted by AI matching engines, and submitted to the client.`);
-        
-        // Append dynamic proposal to proposals list table
-        const tbody = document.getElementById('proposals-list-tbody');
-        const newRow = document.createElement('tr');
-        const now = new Date();
-        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        newRow.innerHTML = `
-            <td>
-                <div style="font-weight: 600; color: var(--text-primary);">${currentProposalTitle}</div>
-                <span style="font-size: 0.75rem; color: var(--text-muted);">Client Ref: #cl-8991</span>
-            </td>
-            <td>$${parseFloat(bid).toLocaleString()}</td>
-            <td>$${parseFloat(bid).toLocaleString()}</td>
-            <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
-            <td><span class="status-badge active"><span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> Submitted</span></td>
-        `;
-        tbody.insertBefore(newRow, tbody.firstChild);
+        const pitch = document.getElementById('proposal-bid-pitch').value.trim();
 
-        // Adjust proposals total counter in metrics
-        const proposalCountEl = document.getElementById('overview-proposals-count');
-        let currentCount = parseInt(proposalCountEl.innerText);
-        proposalCountEl.innerText = (currentCount + 1).toString();
+        if (!projectId) {
+            showApexToast("Project ID is missing. Please select a valid gig.", "warning", "Selection Required");
+            return;
+        }
+        if (!bid || parseFloat(bid) <= 0) {
+            showApexToast("Please enter a valid bid amount.", "warning", "Invalid Amount");
+            return;
+        }
+        if (!pitch) {
+            showApexToast("Please provide a cover letter / pitch.", "warning", "Cover Letter Required");
+            return;
+        }
 
-        closeProposalModal();
-        // Shift view to proposals list
-        const myProposalsLink = document.querySelector('.sidebar-link[data-tab="my-proposals"]');
-        if (myProposalsLink) myProposalsLink.click();
+        const submitBtn = document.getElementById('btn-submit-proposal-submit');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Submitting...';
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch('/proposals/submit/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    project_id: projectId,
+                    bid_amount: bid,
+                    estimated_timeline: timeline,
+                    pitch: pitch
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.status === 'success') {
+                const prop = data.proposal;
+                
+                // Remove placeholder if present
+                const noProposalsRow = document.getElementById('no-proposals-row');
+                if (noProposalsRow) noProposalsRow.remove();
+
+                // Append dynamic proposal to proposals list table
+                const tbody = document.getElementById('proposals-list-tbody');
+                if (tbody) {
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `
+                        <td>
+                            <div style="font-weight: 600; color: var(--text-primary);">${prop.project_title}</div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Ref: #prj-${prop.project_id}</span>
+                        </td>
+                        <td>$${parseFloat(bid).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                        <td>$${parseFloat(bid).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                        <td>${prop.created_at}</td>
+                        <td><span class="status-badge active"><span style="width:6px; height:6px; background-color:var(--warning); border-radius:50%;"></span> ${prop.status_display || 'Pending'}</span></td>
+                    `;
+                    tbody.insertBefore(newRow, tbody.firstChild);
+                }
+
+                // Adjust proposals total counter in metrics
+                const proposalCountEl = document.getElementById('overview-proposals-count');
+                if (proposalCountEl) {
+                    let currentCount = parseInt(proposalCountEl.innerText || '0');
+                    proposalCountEl.innerText = (currentCount + 1).toString();
+                }
+
+                // Update job card button in Browse Gigs feed
+                const jobActionContainer = document.getElementById(`job-action-container-${projectId}`);
+                if (jobActionContainer) {
+                    jobActionContainer.innerHTML = `
+                        <span class="badge" style="background: rgba(16,185,129,0.15); color: var(--success); padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="bi bi-check-circle-fill"></i> Bid Submitted
+                        </span>
+                    `;
+                }
+
+                showApexToast(`Your bid of $${parseFloat(bid).toLocaleString()} has been submitted to the client.`, "success", "Bid Submitted");
+
+                closeProposalModal();
+                // Shift view to proposals list
+                const myProposalsLink = document.querySelector('.sidebar-link[data-tab="my-proposals"]');
+                if (myProposalsLink) myProposalsLink.click();
+            } else {
+                showApexToast(data.message || "Failed to submit proposal. Please try again.", "error", "Submission Failed");
+            }
+        } catch (err) {
+            console.error(err);
+            showApexToast("An error occurred while submitting your proposal.", "error", "Submission Error");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
     }
 
     // Switch Interior Settings Panel
@@ -1527,16 +2270,55 @@
 
     // Settings Profile save simulation
     function saveSettings(type) {
-        alert("Your profile settings have been saved successfully.");
+        showApexToast("Your profile settings have been saved successfully.", "success", "Settings Saved");
     }
 
     // Two-factor simulator slider visual adjustment
     function toggle2FASimulation(isChecked) {
-        const slider = document.getElementById('2fa-slider');
         if (isChecked) {
-            slider.style.backgroundColor = 'var(--secondary)';
+            showApexToast("Two-Factor Authentication (2FA) is now enabled for wallet payouts.", "success", "Security Activated");
         } else {
-            slider.style.backgroundColor = '#334155';
+            showApexToast("Two-Factor Authentication (2FA) has been disabled.", "warning", "Security Deactivated");
+        }
+    }
+
+    // Withdraw Wallet Funds Simulator
+    function simulateWithdrawFunds() {
+        const amountStr = prompt("Enter amount to withdraw to your linked Web3 wallet ($ USD):", "1500");
+        if (!amountStr || isNaN(amountStr)) return;
+        const amountVal = parseFloat(amountStr);
+        if (amountVal <= 0) return;
+
+        const balanceEl = document.getElementById('wallet-balance-amount');
+        let currentBalance = parseFloat(balanceEl.innerText.replace(/[^0-9.]/g, ''));
+        
+        if (amountVal > currentBalance) {
+            showApexToast("Insufficient withdrawable balance in your wallet.", "error", "Withdrawal Error");
+            return;
+        }
+
+        const payoutAddress = "0x71C2d43236e7883a992a7b1b36bb3ea6c65e883a";
+        const conf = confirm(`Confirm transfer of $${amountVal.toLocaleString()} to Polygon wallet ${payoutAddress}?`);
+        if (conf) {
+            showApexToast(`Hash: 0x9a8...339b. Settled in under 5 seconds.`, "success", "Withdrawal Sent");
+
+            // Deduct withdrawable balance in UI
+            let newBalance = currentBalance - amountVal;
+            balanceEl.innerText = `$${newBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Log new transaction row in financials ledger
+            const tbody = document.getElementById('transaction-ledger-tbody');
+            const newRow = document.createElement('tr');
+            const now = new Date();
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            newRow.innerHTML = `
+                <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+                <td>Withdrawal payout to Polygon Wallet</td>
+                <td>Withdrawal #wd-${Math.floor(1000 + Math.random() * 9000)}</td>
+                <td style="color: var(--danger); font-weight: 600;">-$${amountVal.toLocaleString()}.00</td>
+                <td><span style="font-size: 0.75rem; background-color: rgba(16,185,129,0.1); color:var(--success); padding: 6px 14px; border-radius: var(--radius-full); font-weight: 600;">Settled</span></td>
+            `;
+            tbody.insertBefore(newRow, tbody.firstChild);
         }
     }
 

@@ -52,11 +52,11 @@
                     <li><a href="/#spotlight" class="nav-link">Talent Pool</a></li>
                     <!-- Mobile Auth Links -->
                     {% if user.is_authenticated %}
-                    <li class="mobile-only-auth"><a href="{% url 'home' %}" class="btn btn-secondary btn-sm" style="border:none; width:100%; margin-top:10px;">Dashboard</a></li>
-                    <li class="mobile-only-auth"><a href="{% url 'logout' %}" class="btn btn-primary btn-sm" style="width:100%; margin-top:10px;">Sign Out</a></li>
+                        <li class="mobile-only-auth"><a href="{% url 'home' %}" class="btn btn-secondary btn-sm nav-mobile-btn">Dashboard</a></li>
+                        <li class="mobile-only-auth"><a href="{% url 'logout' %}" class="btn btn-primary btn-sm nav-mobile-btn">Sign Out</a></li>
                     {% else %}
-                    <li class="mobile-only-auth"><a href="/accounts/login/" class="btn btn-secondary btn-sm" style="border:none; width:100%; margin-top:10px;">Sign In</a></li>
-                    <li class="mobile-only-auth"><a href="/accounts/register/" class="btn btn-primary btn-sm" style="width:100%; margin-top:10px;">Join Platform</a></li>
+                        <li class="mobile-only-auth"><a href="/accounts/login/" class="btn btn-secondary btn-sm nav-mobile-btn">Sign In</a></li>
+                        <li class="mobile-only-auth"><a href="/accounts/register/" class="btn btn-primary btn-sm nav-mobile-btn">Join Platform</a></li>
                     {% endif %}
                 </ul>
                 
@@ -70,18 +70,18 @@
                     <!-- Auth Links (Desktop Only) -->
                     <div class="desktop-only-auth">
                         {% if user.is_authenticated %}
-                        <a href="{% url 'home' %}" class="btn btn-secondary btn-sm" style="border:none;">Dashboard</a>
+                        <a href="{% url 'home' %}" class="btn btn-secondary btn-sm">Dashboard</a>
                         <a href="{% url 'logout' %}" class="btn btn-primary btn-sm">Sign Out</a>
                         {% else %}
-                        <a href="/accounts/login/" class="btn btn-secondary btn-sm" style="border:none;">Sign In</a>
+                        <a href="/accounts/login/" class="btn btn-secondary btn-sm">Sign In</a>
                         <a href="/accounts/register/" class="btn btn-primary btn-sm">Join Platform</a>
                         {% endif %}
                     </div>
                     
                     <!-- Mobile Hamburger -->
-                    <div class="mobile-toggle">
+                    <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
                         <i class="bi bi-list"></i>
-                    </div>
+                    </button>
                 </div>
             </nav>
         </div>
@@ -164,6 +164,25 @@
 
     <!-- Global JS -->
     <script src="{% static 'js/main.js' %}"></script>
+    
+    {% if messages %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            {% for message in messages %}
+                {% if 'success' in message.tags %}
+                    showApexToast("{{ message|escapejs }}", "success", "Success");
+                {% elif 'error' in message.tags or 'danger' in message.tags %}
+                    showApexToast("{{ message|escapejs }}", "error", "Notice");
+                {% elif 'warning' in message.tags %}
+                    showApexToast("{{ message|escapejs }}", "warning", "Warning");
+                {% else %}
+                    showApexToast("{{ message|escapejs }}", "info", "ApexLancer");
+                {% endif %}
+            {% endfor %}
+        });
+    </script>
+    {% endif %}
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>

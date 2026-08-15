@@ -166,15 +166,6 @@
             <p>Access your ApexLancer account</p>
         </div>
         
-        <!-- Feedback messages -->
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="message {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-
         <form method="post" action="{% url 'login' %}">
             {% csrf_token %}
             

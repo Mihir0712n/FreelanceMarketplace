@@ -102,7 +102,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (mobileToggle && navMenu) {
-        mobileToggle.addEventListener("click", () => {
+        mobileToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
             const isActive = navMenu.classList.toggle("active");
             updateMobileToggleIcon(isActive);
         });
@@ -114,6 +115,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 navMenu.classList.remove("active");
                 updateMobileToggleIcon(false);
             });
+        });
+
+        // Close mobile drawer when clicking outside
+        document.addEventListener("click", (e) => {
+            if (navMenu.classList.contains("active") && !navMenu.contains(e.target) && !mobileToggle.contains(e.target)) {
+                navMenu.classList.remove("active");
+                updateMobileToggleIcon(false);
+            }
         });
     }
 
@@ -288,3 +297,76 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+
+// ==============================================
+// APEXLANCER GLOBAL IN-APP TOAST NOTIFICATION SYSTEM
+// ==============================================
+window.showApexToast = function(message, type = 'info', title = '', duration = 4500) {
+    let container = document.getElementById('apex-toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'apex-toast-container';
+        container.className = 'apex-toast-container';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    const normalizedType = ['success', 'error', 'danger', 'warning', 'info', 'ai'].includes(type) ? type : 'info';
+    toast.className = `apex-toast toast-${normalizedType}`;
+
+    let iconHtml = '<i class="bi bi-info-circle-fill"></i>';
+    let defaultTitle = 'Apex Notification';
+
+    if (normalizedType === 'success') {
+        iconHtml = '<i class="bi bi-check-circle-fill"></i>';
+        defaultTitle = 'Success';
+    } else if (normalizedType === 'error' || normalizedType === 'danger') {
+        iconHtml = '<i class="bi bi-exclamation-triangle-fill"></i>';
+        defaultTitle = 'Notice';
+    } else if (normalizedType === 'warning') {
+        iconHtml = '<i class="bi bi-exclamation-circle-fill"></i>';
+        defaultTitle = 'Attention';
+    } else if (normalizedType === 'ai' || normalizedType === 'info') {
+        iconHtml = '<i class="bi bi-stars"></i>';
+        defaultTitle = 'Apex AI';
+    }
+
+    const finalTitle = title || defaultTitle;
+
+    toast.innerHTML = `
+        <div class="toast-icon">${iconHtml}</div>
+        <div class="toast-body">
+            <div class="toast-title">${finalTitle}</div>
+            <div class="toast-message">${message}</div>
+        </div>
+        <button type="button" class="toast-close" aria-label="Close">&times;</button>
+        <div class="toast-progress" style="animation-duration: ${duration}ms;"></div>
+    `;
+
+    container.appendChild(toast);
+
+    // Trigger enter animation
+    requestAnimationFrame(() => {
+        toast.classList.add('show');
+    });
+
+    const closeBtn = toast.querySelector('.toast-close');
+    let timer = null;
+
+    function removeToast() {
+        if (timer) clearTimeout(timer);
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+        setTimeout(() => {
+            if (toast.parentElement) toast.parentElement.removeChild(toast);
+        }, 350);
+    }
+
+    closeBtn.addEventListener('click', removeToast);
+    timer = setTimeout(removeToast, duration);
+};
+
+// Aliases
+window.showToast = window.showApexToast;
+window.apexAlert = window.showApexToast;
+

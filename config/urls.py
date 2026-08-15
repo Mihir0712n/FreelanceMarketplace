@@ -41,6 +41,9 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('accounts/', include('allauth.urls')),
+    path('projects/', include('projects.urls', namespace='projects')),
+    path('proposals/', include('proposals.urls', namespace='proposals')),
+    path('chatbot/', include('chatbot.urls', namespace='chatbot')),
     path("", include("dashboard.urls")),
     
     # Catch-all redirect to homepage for invalid/wrong URLs
