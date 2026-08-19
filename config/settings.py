@@ -37,6 +37,7 @@ ALLOWED_HOSTS = ['*']
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -59,7 +60,9 @@ INSTALLED_APPS = [
     'proposals',
     'reviews',
     'payments',
-    'notifications'
+    'notifications',
+    'channels',
+    'chat',
 ]
 
 MIDDLEWARE = [
@@ -190,3 +193,12 @@ LOGOUT_REDIRECT_URL = 'home'
 
 # Gemini AI Configuration
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
+
+# ASGI and Channels settings for WebSockets
+ASGI_APPLICATION = 'config.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    },
+}

@@ -1,5 +1,14 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
+from django.utils import timezone
+from datetime import datetime
+from projects.models import Project
+from proposals.models import Proposal
+from chat.models import Message
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 # Create your views here.
 def home(request):
@@ -14,10 +23,6 @@ def home(request):
     return render(request, "home.html")
 
 
-from projects.models import Project
-from proposals.models import Proposal
-
-
 @login_required
 def client_dashboard(request):
     if request.user.role != 'client' and not request.user.is_superuser:
@@ -29,12 +34,33 @@ def client_dashboard(request):
     total_proposals = Proposal.objects.filter(project__client=request.user).count()
     recent_proposals = Proposal.objects.filter(project__client=request.user).select_related('project', 'freelancer').order_by('-created_at')[:10]
 
+    # Fetch real contacts (freelancers) for client
+    freelancers = User.objects.filter(role='freelancer')
+    contacts = []
+    for contact in freelancers:
+        last_msg = Message.objects.filter(
+            Q(sender=request.user, recipient=contact) |
+            Q(sender=contact, recipient=request.user)
+        ).order_by('-timestamp').first()
+
+        contacts.append({
+            'user': contact,
+            'last_message': last_msg.content if last_msg else "No messages yet. Start chatting!",
+            'last_time': last_msg.timestamp.strftime("%I:%M %p") if last_msg else "",
+            'last_timestamp': last_msg.timestamp if last_msg else timezone.make_aware(datetime(1970, 1, 1)),
+            'initials': (contact.first_name[:1] + contact.last_name[:1]).upper() or contact.username[:2].upper()
+        })
+
+    # Sort contacts by last message timestamp (newest first)
+    contacts.sort(key=lambda x: x['last_timestamp'], reverse=True)
+
     context = {
         'client_projects': client_projects,
         'active_projects_count': active_projects_count,
         'total_budget': total_budget,
         'total_proposals': total_proposals,
         'recent_proposals': recent_proposals,
+        'contacts': contacts,
     }
     return render(request, "dashboard/client_dashboard.html", context)
 
@@ -50,12 +76,33 @@ def freelancer_dashboard(request):
     active_contracts_count = Proposal.objects.filter(freelancer=request.user, status='accepted').count()
     bid_project_ids = list(freelancer_proposals.values_list('project_id', flat=True))
 
+    # Fetch real contacts (clients) for freelancer
+    clients = User.objects.filter(role='client')
+    contacts = []
+    for contact in clients:
+        last_msg = Message.objects.filter(
+            Q(sender=request.user, recipient=contact) |
+            Q(sender=contact, recipient=request.user)
+        ).order_by('-timestamp').first()
+
+        contacts.append({
+            'user': contact,
+            'last_message': last_msg.content if last_msg else "No messages yet. Start chatting!",
+            'last_time': last_msg.timestamp.strftime("%I:%M %p") if last_msg else "",
+            'last_timestamp': last_msg.timestamp if last_msg else timezone.make_aware(datetime(1970, 1, 1)),
+            'initials': (contact.first_name[:1] + contact.last_name[:1]).upper() or contact.username[:2].upper()
+        })
+
+    # Sort contacts by last message timestamp (newest first)
+    contacts.sort(key=lambda x: x['last_timestamp'], reverse=True)
+
     context = {
         'open_projects': open_projects,
         'freelancer_proposals': freelancer_proposals,
         'submitted_proposals_count': submitted_proposals_count,
         'active_contracts_count': active_contracts_count,
         'bid_project_ids': bid_project_ids,
+        'contacts': contacts,
     }
     return render(request, "dashboard/freelancer_dashboard.html", context)
 
