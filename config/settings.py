@@ -179,6 +179,7 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 
 # Custom adapter and signup form to handle Client/Freelancer roles
+ACCOUNT_ADAPTER = 'accounts.adapter.CustomAccountAdapter'
 SOCIALACCOUNT_ADAPTER = 'accounts.adapter.CustomSocialAccountAdapter'
 SOCIALACCOUNT_SIGNUP_FORM = 'accounts.forms.SocialSignupForm'
 
@@ -190,6 +191,13 @@ ACCOUNT_EMAIL_VERIFICATION = 'none'
 
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
+# Session Cookie Settings
+SESSION_COOKIE_AGE = 1209600  # 2 weeks
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True  # Expire cookie when browser closes
+SESSION_SAVE_EVERY_REQUEST = True  # Save session to DB on every request to refresh expiry
+SESSION_COOKIE_SECURE = not DEBUG  # HTTPS only in production
+SESSION_COOKIE_HTTPONLY = True  # Prevent JS access
+SESSION_COOKIE_SAMESITE = 'Lax'  # CSRF protection
 
 # Gemini AI Configuration
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')

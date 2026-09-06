@@ -13,6 +13,11 @@ def submit_proposal(request):
     if request.user.role != 'freelancer' and not request.user.is_superuser:
         return JsonResponse({'status': 'error', 'message': 'Only freelancers can submit proposals/bids.'}, status=403)
 
+    from accounts.models import FreelancerProfile
+    profile = getattr(request.user, 'freelancer_profile', None)
+    if profile and not profile.onboarding_completed:
+        return JsonResponse({'status': 'error', 'message': 'Please complete your onboarding profile setup before bidding.'}, status=403)
+
     if request.content_type == 'application/json':
         try:
             data = json.loads(request.body)

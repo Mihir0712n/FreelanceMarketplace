@@ -1463,6 +1463,7 @@
         <ul class="sidebar-menu">
             <li><a class="sidebar-link active" data-tab="dashboard-overview"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
             <li><a class="sidebar-link" data-tab="post-project"><i class="bi bi-folder-plus"></i> Post a Project</a></li>
+            <li><a class="sidebar-link" data-tab="find-talent"><i class="bi bi-search"></i> Find Talent</a></li>
             <li><a class="sidebar-link" data-tab="my-projects"><i class="bi bi-briefcase"></i> My Projects</a></li>
             <li><a class="sidebar-link" data-tab="messages"><i class="bi bi-chat-text"></i> Messages</a></li>
             <li><a class="sidebar-link" data-tab="escrow-financials"><i class="bi bi-wallet2"></i> Escrow Financials</a></li>
@@ -1477,6 +1478,55 @@
              1. DASHBOARD OVERVIEW PANEL
              ============================================== -->
         <div id="dashboard-overview" class="tab-panel active">
+            {% if client_projects.count == 0 %}
+            <!-- Welcome Card -->
+            <div class="post-cta" style="background: linear-gradient(135deg, rgba(29, 185, 84, 0.15) 0%, rgba(0, 0, 0, 0.6) 100%); margin-bottom: 25px; border: 1px solid var(--primary);">
+                <div class="post-cta-glow"></div>
+                <div style="z-index: 1;">
+                    <h2 style="font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Welcome to ApexLancer.AI</h2>
+                    <p style="color: var(--text-secondary); font-size: 1rem; max-width: 600px;">Find the right talent and get your project moving. Complete your profile, search for top-vetted developers, or post a new project scope.</p>
+                    <div style="display: flex; gap: 12px; margin-top: 15px;">
+                        <button class="btn btn-primary btn-sm" onclick="switchTab('post-project')"><i class="bi bi-folder-plus"></i> Post a Project</button>
+                        <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color);" onclick="switchTab('find-talent')"><i class="bi bi-search"></i> Find Talent</button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if client_profile.profile_completion_percentage < 100 %}
+            <!-- Profile Completion Card -->
+            <div class="panel-card" style="margin-bottom: 25px; padding: 25px; border-left: 4px solid var(--primary);">
+                <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Complete Your Client Profile</h4>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 700; font-size: 0.85rem;">
+                    <span style="color: var(--text-secondary);">Profile Completion</span>
+                    <span style="color: var(--primary);">{{ client_profile.profile_completion_percentage }}%</span>
+                </div>
+                <div class="progress-bar-bg" style="height: 8px; background-color: var(--border-color); border-radius: var(--radius-full); overflow: hidden; margin-bottom: 15px;">
+                    <div class="progress-bar-fill" style="height: 100%; background: var(--primary); width: {{ client_profile.profile_completion_percentage }}%;"></div>
+                </div>
+                
+                <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 15px;">A complete profile helps freelancers understand who they are working with. Complete the remaining steps to build trust:</p>
+                <ul style="display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; padding-left: 0; list-style: none; margin: 0;">
+                    {% if not user.profile_picture %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Add company logo / profile photo</li>
+                    {% endif %}
+                    {% if not client_profile.bio %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Add company description / bio</li>
+                    {% endif %}
+                    {% if not client_profile.company_website %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Add company website URL</li>
+                    {% endif %}
+                    {% if not client_profile.preferred_skills.exists %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Complete hiring preferences and preferred skills</li>
+                    {% endif %}
+                    {% if not client_profile.payment_methods.exists %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Add payment method</li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% endif %}
+
             <div class="welcome-header">
                 <div>
                     <h1>Dashboard</h1>
@@ -2069,6 +2119,112 @@
                 </div>
             </div>
 
+        </div>
+
+        <!-- ==============================================
+             5. FIND TALENT PANEL
+             ============================================== -->
+        <div id="find-talent" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Find Top Freelancer Talent</h1>
+                    <p style="color: var(--text-secondary);">Browse, filter, and invite certified freelancers to your project scope.</p>
+                </div>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="panel-card" style="margin-bottom: 25px;">
+                <h3 style="margin-bottom: 15px; font-weight: 700; color: var(--text-primary);"><i class="bi bi-filter-circle"></i> Filter Freelancers</h3>
+                <div class="form-row" style="margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">Search Skills</label>
+                        <input type="text" class="form-control-glass" id="talent-filter-skills" placeholder="e.g. React, Python, Solidity" oninput="filterTalentGrid()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Experience Level</label>
+                        <select id="talent-filter-experience" class="form-control-glass" onchange="filterTalentGrid()" style="background-color: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color); width: 100%; box-sizing: border-box; height: 50px;">
+                            <option value="all">All Levels</option>
+                            <option value="entry">Entry Level</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="expert">Expert</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Country / Location</label>
+                        <input type="text" class="form-control-glass" id="talent-filter-country" placeholder="e.g. India, United States" oninput="filterTalentGrid()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Max Hourly Rate ($ USD/hr)</label>
+                        <input type="number" class="form-control-glass" id="talent-filter-rate" placeholder="e.g. 50" oninput="filterTalentGrid()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Talent & All Talent Toggle -->
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <button class="btn btn-primary" id="btn-show-all-talent" onclick="toggleTalentView('all')" style="border: 1px solid var(--border-color);">All Freelancers</button>
+                <button class="btn btn-secondary" id="btn-show-saved-talent" onclick="toggleTalentView('saved')" style="border: 1px solid var(--border-color);"><i class="bi bi-bookmark-fill" style="margin-right:6px; color: var(--primary);"></i> Saved Talent (<span id="saved-talent-count-badge">0</span>)</button>
+            </div>
+
+            <!-- Freelancer grid -->
+            <div class="overview-projects-list" id="freelancers-cards-grid">
+                {% for fl in freelancer_profiles %}
+                <div class="client-posting-card freelancer-talent-card" 
+                     data-skills="{% for skill in fl.skills.all %}{{ skill.name|lower }}{% if not forloop.last %},{% endif %}{% endfor %}"
+                     data-experience="{{ fl.experience_level }}"
+                     data-rate="{{ fl.hourly_rate|default:0 }}"
+                     data-country="{{ fl.country|default_if_none:''|lower }}"
+                     data-username="{{ fl.user.username }}"
+                     style="padding: 24px; position: relative;">
+                     
+                     <button type="button" class="btn-save-talent" onclick="toggleSaveFreelancer('{{ fl.user.username }}')" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; font-size: 1.35rem; color: var(--text-muted); cursor: pointer;" title="Save Freelancer">
+                         <i class="bi bi-bookmark" id="save-icon-{{ fl.user.username }}"></i>
+                     </button>
+                     
+                     <div style="display: flex; gap: 20px; align-items: center;">
+                         <div style="width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background-color: var(--bg-tertiary); border: 2px solid var(--border-color); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                             {% if fl.user.profile_picture %}
+                             <img src="{{ fl.user.profile_picture.url }}" alt="{{ fl.user.username }}" style="width: 100%; height: 100%; object-fit: cover;">
+                             {% else %}
+                             <i class="bi bi-person-fill" style="font-size: 2rem; color: var(--text-muted);"></i>
+                             {% endif %}
+                         </div>
+                         <div>
+                             <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">{{ fl.user.first_name }} {{ fl.user.last_name }}</h4>
+                             <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">@{{ fl.user.username }} | <span style="text-transform: capitalize;">{{ fl.experience_level }}</span></p>
+                         </div>
+                     </div>
+                     
+                     <div style="margin-top: 15px;">
+                         <h5 style="font-size: 0.98rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">{{ fl.title }}</h5>
+                         <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.8em; margin: 0;">{{ fl.bio }}</p>
+                     </div>
+                     
+                     <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px;">
+                         {% for skill in fl.skills.all %}
+                         <span style="font-size: 0.75rem; background-color: rgba(29, 185, 84, 0.08); color: var(--primary); padding: 4px 10px; border-radius: var(--radius-full); font-weight: 600;">{{ skill.name }}</span>
+                         {% endfor %}
+                     </div>
+                     
+                     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                         <div>
+                             <span style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Hourly Rate</span>
+                             <div style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary);">${{ fl.hourly_rate|floatformat:0 }}/hr</div>
+                         </div>
+                         <div style="display: flex; gap: 10px;">
+                             <a href="/accounts/freelancers/{{ fl.user.username }}/" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color);">View Profile</a>
+                             <button type="button" class="btn btn-primary btn-sm" onclick="inviteFreelancer('{{ fl.user.username }}')">Invite to Gig</button>
+                         </div>
+                     </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: var(--text-secondary); padding: 40px;">
+                    No freelancer profiles found in the database.
+                </div>
+                {% endfor %}
+            </div>
         </div>
 
         <!-- ==============================================
@@ -3328,6 +3484,122 @@
         `;
         tbody.insertBefore(newRow, tbody.firstChild);
     }
+
+    // Helper to programmatically switch dashboard tabs
+    function switchTab(tabId) {
+        const sidebarLink = document.querySelector(`.sidebar-link[data-tab="${tabId}"]`);
+        if (sidebarLink) {
+            sidebarLink.click();
+        }
+    }
+
+    // Invite freelancer helper
+    function inviteFreelancer(username) {
+        showApexToast(`Invitation sent to @${username} to bid on your open projects!`, "success", "Invitation Sent");
+    }
+
+    // Saved Freelancers logic using localStorage
+    let savedFreelancersList = JSON.parse(localStorage.getItem('saved_freelancers_list') || '[]');
+
+    function updateSavedFreelancerUI() {
+        const countBadge = document.getElementById('saved-talent-count-badge');
+        if (countBadge) {
+            countBadge.innerText = savedFreelancersList.length;
+        }
+
+        // Toggle bookmark icons
+        const allIcons = document.querySelectorAll('.btn-save-talent i');
+        allIcons.forEach(icon => {
+            const username = icon.id.replace('save-icon-', '');
+            if (savedFreelancersList.includes(username)) {
+                icon.className = 'bi bi-bookmark-fill';
+                icon.style.color = 'var(--primary)';
+            } else {
+                icon.className = 'bi bi-bookmark';
+                icon.style.color = 'var(--text-muted)';
+            }
+        });
+    }
+
+    function toggleSaveFreelancer(username) {
+        if (savedFreelancersList.includes(username)) {
+            savedFreelancersList = savedFreelancersList.filter(u => u !== username);
+            showApexToast(`Removed @${username} from Saved Talent.`, "info", "Removed Bookmark");
+        } else {
+            savedFreelancersList.push(username);
+            showApexToast(`Saved @${username} to Saved Talent.`, "success", "Freelancer Bookmarked");
+        }
+        localStorage.setItem('saved_freelancers_list', JSON.stringify(savedFreelancersList));
+        updateSavedFreelancerUI();
+        
+        // If we are currently in 'saved' tab, re-filter/re-render list
+        if (currentTalentView === 'saved') {
+            filterTalentGrid();
+        }
+    }
+
+    let currentTalentView = 'all'; // 'all' or 'saved'
+    function toggleTalentView(view) {
+        currentTalentView = view;
+        document.getElementById('btn-show-all-talent').className = view === 'all' ? 'btn btn-primary' : 'btn btn-secondary';
+        document.getElementById('btn-show-saved-talent').className = view === 'saved' ? 'btn btn-primary' : 'btn btn-secondary';
+        filterTalentGrid();
+    }
+
+    function filterTalentGrid() {
+        const skillsQuery = document.getElementById('talent-filter-skills').value.trim().toLowerCase();
+        const expFilter = document.getElementById('talent-filter-experience').value;
+        const countryQuery = document.getElementById('talent-filter-country').value.trim().toLowerCase();
+        const rateLimit = parseFloat(document.getElementById('talent-filter-rate').value) || Infinity;
+        
+        const cards = document.querySelectorAll('.freelancer-talent-card');
+        
+        cards.forEach(card => {
+            const cardSkills = card.getAttribute('data-skills');
+            const cardExp = card.getAttribute('data-experience');
+            const cardRate = parseFloat(card.getAttribute('data-rate')) || 0;
+            const cardCountry = card.getAttribute('data-country');
+            const cardUsername = card.getAttribute('data-username');
+            
+            let show = true;
+            
+            // Filter by All vs Saved
+            if (currentTalentView === 'saved' && !savedFreelancersList.includes(cardUsername)) {
+                show = false;
+            }
+            
+            // Filter by skills
+            if (show && skillsQuery) {
+                const skillsArr = skillsQuery.split(',').map(s => s.trim()).filter(s => s);
+                const hasMatchingSkill = skillsArr.some(q => cardSkills.includes(q));
+                if (skillsArr.length > 0 && !hasMatchingSkill) {
+                    show = false;
+                }
+            }
+            
+            // Filter by experience level
+            if (show && expFilter !== 'all' && cardExp !== expFilter) {
+                show = false;
+            }
+            
+            // Filter by country
+            if (show && countryQuery && !cardCountry.includes(countryQuery)) {
+                show = false;
+            }
+            
+            // Filter by hourly rate
+            if (show && cardRate > rateLimit) {
+                show = false;
+            }
+            
+            card.style.display = show ? 'block' : 'none';
+        });
+    }
+
+    // Run initialization
+    document.addEventListener('DOMContentLoaded', () => {
+        updateSavedFreelancerUI();
+    });
 </script>
 {% endblock %}
 

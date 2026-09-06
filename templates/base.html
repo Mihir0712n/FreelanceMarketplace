@@ -52,7 +52,13 @@
                     <li><a href="/#spotlight" class="nav-link">Talent Pool</a></li>
                     <!-- Mobile Auth Links -->
                     {% if user.is_authenticated %}
-                        <li class="mobile-only-auth"><a href="{% url 'home' %}" class="btn btn-secondary btn-sm nav-mobile-btn">Dashboard</a></li>
+                        {% if user.role == 'client' %}
+                        <li class="mobile-only-auth"><a href="{% url 'client_dashboard' %}" class="btn btn-secondary btn-sm nav-mobile-btn">Dashboard</a></li>
+                        {% elif user.role == 'freelancer' %}
+                        <li class="mobile-only-auth"><a href="{% url 'freelancer_dashboard' %}" class="btn btn-secondary btn-sm nav-mobile-btn">Dashboard</a></li>
+                        {% else %}
+                        <li class="mobile-only-auth"><a href="/admin/" class="btn btn-secondary btn-sm nav-mobile-btn">Admin Panel</a></li>
+                        {% endif %}
                         <li class="mobile-only-auth"><a href="{% url 'logout' %}" class="btn btn-primary btn-sm nav-mobile-btn">Sign Out</a></li>
                     {% else %}
                         <li class="mobile-only-auth"><a href="/accounts/login/" class="btn btn-secondary btn-sm nav-mobile-btn">Sign In</a></li>
@@ -70,7 +76,13 @@
                     <!-- Auth Links (Desktop Only) -->
                     <div class="desktop-only-auth">
                         {% if user.is_authenticated %}
-                        <a href="{% url 'home' %}" class="btn btn-secondary btn-sm">Dashboard</a>
+                        {% if user.role == 'client' %}
+                        <a href="{% url 'client_dashboard' %}" class="btn btn-secondary btn-sm">Dashboard</a>
+                        {% elif user.role == 'freelancer' %}
+                        <a href="{% url 'freelancer_dashboard' %}" class="btn btn-secondary btn-sm">Dashboard</a>
+                        {% else %}
+                        <a href="/admin/" class="btn btn-secondary btn-sm">Admin Panel</a>
+                        {% endif %}
                         <a href="{% url 'logout' %}" class="btn btn-primary btn-sm">Sign Out</a>
                         {% else %}
                         <a href="/accounts/login/" class="btn btn-secondary btn-sm">Sign In</a>

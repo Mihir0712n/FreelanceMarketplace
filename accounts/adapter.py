@@ -1,4 +1,25 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from allauth.account.adapter import DefaultAccountAdapter
+from django.urls import reverse
+
+class CustomAccountAdapter(DefaultAccountAdapter):
+    def get_login_redirect_url(self, request):
+        user = request.user
+        if user.is_authenticated:
+            if user.role == 'client':
+                from accounts.models import ClientProfile
+                profile, _ = ClientProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('client_onboarding')
+                return reverse('client_dashboard')
+            elif user.role == 'freelancer':
+                from accounts.models import FreelancerProfile
+                profile, _ = FreelancerProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('freelancer_onboarding')
+                return reverse('freelancer_dashboard')
+        return reverse('home')
+
 
 class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
     def is_auto_signup_allowed(self, request, sociallogin):
@@ -25,3 +46,20 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         # Save the user with the role
         user.save()
         return user
+
+    def get_login_redirect_url(self, request):
+        user = request.user
+        if user.is_authenticated:
+            if user.role == 'client':
+                from accounts.models import ClientProfile
+                profile, _ = ClientProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('client_onboarding')
+                return reverse('client_dashboard')
+            elif user.role == 'freelancer':
+                from accounts.models import FreelancerProfile
+                profile, _ = FreelancerProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('freelancer_onboarding')
+                return reverse('freelancer_dashboard')
+        return reverse('home')

@@ -12,14 +12,6 @@ User = get_user_model()
 
 # Create your views here.
 def home(request):
-    if request.user.is_authenticated:
-        if request.user.role == 'client':
-            return redirect('client_dashboard')
-        elif request.user.role == 'freelancer':
-            return redirect('freelancer_dashboard')
-        else:
-            # Fallback for admin users without role
-            return redirect('client_dashboard')
     return render(request, "home.html")
 
 
@@ -27,6 +19,11 @@ def home(request):
 def client_dashboard(request):
     if request.user.role != 'client' and not request.user.is_superuser:
         return redirect('freelancer_dashboard')
+        
+    from accounts.models import ClientProfile
+    profile, created = ClientProfile.objects.get_or_create(user=request.user)
+    if not profile.onboarding_completed:
+        return redirect('client_onboarding')
     
     client_projects = Project.objects.filter(client=request.user).prefetch_related('proposals', 'milestones').order_by('-created_at')
     active_projects_count = client_projects.filter(status__in=['open', 'in_progress']).count()
@@ -54,6 +51,9 @@ def client_dashboard(request):
     # Sort contacts by last message timestamp (newest first)
     contacts.sort(key=lambda x: x['last_timestamp'], reverse=True)
 
+    from accounts.models import FreelancerProfile
+    freelancer_profiles = FreelancerProfile.objects.select_related('user').prefetch_related('skills').all()
+
     context = {
         'client_projects': client_projects,
         'active_projects_count': active_projects_count,
@@ -61,6 +61,8 @@ def client_dashboard(request):
         'total_proposals': total_proposals,
         'recent_proposals': recent_proposals,
         'contacts': contacts,
+        'freelancer_profiles': freelancer_profiles,
+        'client_profile': profile,
     }
     return render(request, "dashboard/client_dashboard.html", context)
 
@@ -69,6 +71,11 @@ def client_dashboard(request):
 def freelancer_dashboard(request):
     if request.user.role != 'freelancer' and not request.user.is_superuser:
         return redirect('client_dashboard')
+    
+    from accounts.models import FreelancerProfile
+    freelancer_profile, created = FreelancerProfile.objects.get_or_create(user=request.user)
+    if not freelancer_profile.onboarding_completed:
+        return redirect('freelancer_onboarding')
     
     open_projects = Project.objects.filter(status='open').select_related('client').prefetch_related('proposals').order_by('-created_at')
     freelancer_proposals = Proposal.objects.filter(freelancer=request.user).select_related('project').order_by('-created_at')
@@ -103,6 +110,7 @@ def freelancer_dashboard(request):
         'active_contracts_count': active_contracts_count,
         'bid_project_ids': bid_project_ids,
         'contacts': contacts,
+        'freelancer_profile': freelancer_profile,
     }
     return render(request, "dashboard/freelancer_dashboard.html", context)
 
