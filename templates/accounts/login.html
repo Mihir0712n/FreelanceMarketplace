@@ -168,11 +168,14 @@
         
         <form method="post" action="{% url 'login' %}">
             {% csrf_token %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
             
-            <!-- Username -->
+            <!-- Username or Email -->
             <div class="form-group">
-                <label for="id_username">Username</label>
-                <input type="text" name="username" autofocus maxlength="150" required id="id_username" class="form-control" placeholder="Enter Username">
+                <label for="id_username">Username or Email</label>
+                <input type="text" name="username" autofocus maxlength="150" required id="id_username" class="form-control" placeholder="Enter Username or Email">
             </div>
             
             <!-- Password -->

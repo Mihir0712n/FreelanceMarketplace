@@ -2,6 +2,25 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from django.http import JsonResponse
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+import json
+import base64
+from datetime import datetime
+
+from .models import (
+    User,
+    FreelancerProfile,
+    ClientProfile,
+    ClientPaymentMethod,
+    Skill,
+    FreelancerLanguage,
+    WorkExperience,
+    Education,
+    PayoutMethod,
+)
 from .forms import UserRegistrationForm
 
 
@@ -9,24 +28,44 @@ def get_user_redirect_url(user):
     """
     Determine where to send the user based on role and onboarding completion.
     """
+    if not user or not user.is_authenticated:
+        return 'login'
+
     if user.is_superuser and not user.role:
         return 'admin:index'
         
-    if user.role == 'client':
+    role = getattr(user, 'role', '')
+    if role == 'client':
         profile, _ = ClientProfile.objects.get_or_create(user=user)
         if not profile.onboarding_completed:
             return 'client_onboarding'
         return 'client_dashboard'
         
-    elif user.role == 'freelancer':
+    elif role == 'freelancer':
         profile, _ = FreelancerProfile.objects.get_or_create(user=user)
         if not profile.onboarding_completed:
             return 'freelancer_onboarding'
         return 'freelancer_dashboard'
-        
-    return 'home'
+
+    # If role is unset, auto-detect or default to freelancer
+    if ClientProfile.objects.filter(user=user).exists():
+        user.role = 'client'
+        user.save(update_fields=['role'])
+        profile = user.client_profile
+        if not profile.onboarding_completed:
+            return 'client_onboarding'
+        return 'client_dashboard'
+    else:
+        user.role = 'freelancer'
+        user.save(update_fields=['role'])
+        profile, _ = FreelancerProfile.objects.get_or_create(user=user)
+        if not profile.onboarding_completed:
+            return 'freelancer_onboarding'
+        return 'freelancer_dashboard'
 
 
+@ensure_csrf_cookie
+@csrf_protect
 def register(request):
     """
     Register a new Client or Freelancer.
@@ -64,9 +103,11 @@ def register(request):
     return render(request, "accounts/register.html", context)
 
 
+@ensure_csrf_cookie
+@csrf_protect
 def login_view(request):
     """
-    Log in an existing user.
+    Log in an existing user with username OR email.
     """
     if request.user.is_authenticated:
         return redirect(get_user_redirect_url(request.user))
@@ -74,23 +115,41 @@ def login_view(request):
     redirect_to = request.POST.get('next') or request.GET.get('next')
 
     if request.method == "POST":
-        form = AuthenticationForm(request, data=request.POST)
-        if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(username=username, password=password)
-            if user is not None:
-                login(request, user)
-                messages.success(request, f"Welcome back, {username}!")
-                if redirect_to:
-                    return redirect(redirect_to)
-                return redirect(get_user_redirect_url(user))
-            else:
-                messages.error(request, "Invalid username or password.")
+        login_input = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '').strip()
+
+        user = None
+
+        # 1. Try direct authenticate with login_input as username
+        user = authenticate(request, username=login_input, password=password)
+
+        # 2. If not found, check if login_input is an email (case-insensitive)
+        if user is None and login_input:
+            matched_user = User.objects.filter(email__iexact=login_input).first()
+            if matched_user:
+                user = authenticate(request, username=matched_user.username, password=password)
+
+        # 3. If still not found, check if login_input is case-insensitive username
+        if user is None and login_input:
+            matched_user = User.objects.filter(username__iexact=login_input).first()
+            if matched_user:
+                user = authenticate(request, username=matched_user.username, password=password)
+
+        if user is not None:
+            if not user.is_active:
+                messages.error(request, "This account has been disabled.")
+                return render(request, "accounts/login.html", {"next": redirect_to})
+
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            messages.success(request, f"Welcome back, {user.first_name or user.username}!")
+            if redirect_to:
+                return redirect(redirect_to)
+            return redirect(get_user_redirect_url(user))
         else:
-            messages.error(request, "Invalid username or password.")
+            messages.error(request, "Invalid username/email or password.")
+            form = AuthenticationForm(request, data=request.POST)
     else:
-        form = AuthenticationForm()
+        form = AuthenticationForm(request)
     
     return render(request, "accounts/login.html", {"form": form, "next": redirect_to})
 
@@ -103,14 +162,6 @@ def logout_view(request):
     messages.success(request, "You have been logged out successfully.")
     return redirect('home')
 
-
-from django.http import JsonResponse
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-import json
-import base64
-from datetime import datetime
-from .models import FreelancerProfile, ClientProfile, ClientPaymentMethod, Skill, FreelancerLanguage, WorkExperience, Education, PayoutMethod, User
 
 def set_role_session(request):
     """

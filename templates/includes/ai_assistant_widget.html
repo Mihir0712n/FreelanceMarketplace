@@ -527,8 +527,11 @@
         }
     }
 
+    let aiActiveConversationId = null;
+
     function clearAiChat() {
         aiConversationHistory = [];
+        aiActiveConversationId = null;
         const container = document.getElementById('ai-messages-container');
         if (container) {
             container.innerHTML = `
@@ -616,7 +619,7 @@
 
         try {
             const csrftoken = (typeof getCookie === 'function' ? getCookie('csrftoken') : '') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
-            const response = await fetch('/chatbot/api/chat/', {
+            const response = await fetch('/api/ai/chat/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -625,6 +628,7 @@
                 },
                 body: JSON.stringify({
                     message: msg,
+                    conversation_id: aiActiveConversationId,
                     history: aiConversationHistory.slice(-6)
                 })
             });
@@ -633,6 +637,9 @@
 
             if (response.ok && data.status === 'success') {
                 const aiReply = data.reply;
+                if (data.conversation_id) {
+                    aiActiveConversationId = data.conversation_id;
+                }
                 aiConversationHistory.push({ role: 'model', content: aiReply });
 
                 // Append AI bubble

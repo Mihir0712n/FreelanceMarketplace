@@ -103,8 +103,34 @@ def freelancer_dashboard(request):
     # Sort contacts by last message timestamp (newest first)
     contacts.sort(key=lambda x: x['last_timestamp'], reverse=True)
 
+    from ai.services.project_matching import ProjectMatchingService
+    from ai.services.dashboard_insights import DashboardInsightsService
+
+    # Calculate AI Match score for each open project
+    projects_list = list(open_projects)
+    matches_map = ProjectMatchingService.match_projects_batch(request.user, projects_list)
+
+    for p in projects_list:
+        p.ai_match = matches_map.get(p.id, {
+            'match_percentage': 80,
+            'matched_skills': p.skills_list[:2],
+            'missing_skills': [],
+            'reason': 'Good match based on your experience.'
+        })
+
+    # Recommended projects sorted by match percentage
+    recommended_projects = sorted(
+        projects_list,
+        key=lambda x: getattr(x, 'ai_match', {}).get('match_percentage', 0),
+        reverse=True
+    )
+
+    ai_insights = DashboardInsightsService.get_freelancer_insights(request.user)
+
     context = {
-        'open_projects': open_projects,
+        'open_projects': projects_list,
+        'recommended_projects': recommended_projects,
+        'ai_insights': ai_insights,
         'freelancer_proposals': freelancer_proposals,
         'submitted_proposals_count': submitted_proposals_count,
         'active_contracts_count': active_contracts_count,

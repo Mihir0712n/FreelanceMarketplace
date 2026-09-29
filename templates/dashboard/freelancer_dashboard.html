@@ -929,6 +929,222 @@
         background-color: var(--secondary);
     }
 
+    /* AI Match Score Badges and Skills Breakdown */
+    .ai-match-card-block {
+        background: linear-gradient(135deg, rgba(20, 168, 0, 0.08) 0%, rgba(16, 185, 129, 0.04) 100%);
+        border: 1px solid rgba(20, 168, 0, 0.25);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        margin: 12px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .ai-match-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .ai-match-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: var(--radius-full);
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+    }
+
+    .ai-match-badge-pill.high {
+        background: linear-gradient(135deg, rgba(20, 168, 0, 0.2) 0%, rgba(16, 185, 129, 0.3) 100%);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+
+    .ai-match-badge-pill.medium {
+        background: rgba(245, 158, 11, 0.15);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .ai-match-badge-pill.low {
+        background: rgba(148, 163, 184, 0.15);
+        color: #94a3b8;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .ai-skill-breakdown {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.78rem;
+    }
+
+    .ai-skill-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .ai-skill-pill-match {
+        background: rgba(16, 185, 129, 0.12);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        padding: 2px 8px;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 0.75rem;
+    }
+
+    .ai-skill-pill-miss {
+        background: rgba(239, 68, 68, 0.08);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.25);
+        padding: 2px 8px;
+        border-radius: var(--radius-sm);
+        font-size: 0.75rem;
+    }
+
+    /* AI Toolbar for Proposal Modal */
+    .ai-proposal-toolbar {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ai-tool-btn {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        padding: 6px 12px;
+        border-radius: var(--radius-sm);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all var(--transition-fast);
+    }
+
+    .ai-tool-btn:hover {
+        border-color: var(--secondary);
+        color: var(--secondary);
+        background: rgba(20, 168, 0, 0.08);
+    }
+
+    .ai-tool-btn.primary-ai {
+        background: linear-gradient(135deg, rgba(20, 168, 0, 0.2) 0%, rgba(16, 185, 129, 0.2) 100%);
+        border-color: rgba(20, 168, 0, 0.4);
+        color: #10b981;
+    }
+
+    .ai-tool-btn.primary-ai:hover {
+        background: var(--secondary);
+        color: #ffffff;
+    }
+
+    .ai-tool-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* AI Dashboard Insights Grid */
+    .ai-insights-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .ai-insight-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        transition: all var(--transition-fast);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .ai-insight-card:hover {
+        border-color: var(--secondary);
+        transform: translateY(-2px);
+    }
+
+    .ai-insight-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ai-insight-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: rgba(20, 168, 0, 0.12);
+        color: var(--secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .ai-insight-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.2;
+    }
+
+    .ai-insight-desc {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        line-height: 1.4;
+        margin: 0;
+    }
+
+    .ai-insight-action {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--secondary);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+    }
+
+    .ai-insight-action:hover {
+        text-decoration: underline;
+    }
+
+    /* AI Action Modals & Drawers */
+    .ai-dialog-modal {
+        max-width: 720px;
+        max-height: 88vh;
+        overflow-y: auto;
+    }
+
+
     /* Responsive */
     @media (max-width: 992px) {
         .dashboard-container {
@@ -1304,12 +1520,46 @@
                 </div>
             </div>
 
+            <!-- AI Dashboard Insights Section -->
+            {% if ai_insights %}
+            <div class="panel-card" style="padding: 24px;">
+                <div class="panel-header" style="margin-bottom: 18px; padding-bottom: 8px;">
+                    <div>
+                        <h3 style="margin-bottom: 2px; display: flex; align-items: center; gap: 8px;">
+                            <i class="bi bi-stars" style="color: var(--secondary);"></i> AI Career &amp; Market Insights
+                        </h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Real-time opportunities and profile optimization tips based on active marketplace demand</p>
+                    </div>
+                </div>
+                <div class="ai-insights-grid">
+                    {% for insight in ai_insights %}
+                        <div class="ai-insight-card">
+                            <div>
+                                <div class="ai-insight-header">
+                                    <div class="ai-insight-icon"><i class="bi {{ insight.icon }}"></i></div>
+                                    <span class="ai-insight-title">{{ insight.title }}</span>
+                                </div>
+                                <p class="ai-insight-desc" style="margin-top: 10px;">{{ insight.message }}</p>
+                            </div>
+                            <div>
+                                <a href="#" class="ai-insight-action" data-target-tab="{{ insight.action_tab }}">
+                                    {{ insight.action_label }} <i class="bi bi-arrow-right-short"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Recommended Jobs List -->
             <div class="panel-card">
                 <div class="panel-header">
                     <div>
-                        <h3 style="margin-bottom: 2px;">Recommended Jobs For You</h3>
-                        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Top verified gigs matching your skill set</p>
+                        <h3 style="margin-bottom: 2px; display: flex; align-items: center; gap: 8px;">
+                            <i class="bi bi-patch-check-fill" style="color: var(--secondary);"></i> Recommended For You (AI Ranked)
+                        </h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Ranked by skills alignment, experience compatibility, and client budget</p>
                     </div>
                     <a href="#" style="color: var(--secondary); font-weight: 600; text-decoration: none; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 4px;" data-target-tab="browse-jobs">
                         View All <i class="bi bi-arrow-right"></i>
@@ -1317,8 +1567,8 @@
                 </div>
                 
                 <div class="job-feed">
-                    {% if open_projects %}
-                        {% for project in open_projects|slice:":2" %}
+                    {% if recommended_projects %}
+                        {% for project in recommended_projects|slice:":3" %}
                             <div class="feed-job-card">
                                 <div class="job-card-header">
                                     <a href="#" class="job-title" onclick="event.preventDefault(); openProposalModal({{ project.id }}, '{{ project.title|escapejs }}', '${{ project.budget|floatformat:0 }}')">{{ project.title }}</a>
@@ -1329,6 +1579,40 @@
                                     <span><i class="bi bi-hourglass-split"></i> {{ project.duration|default:"Flexible" }}</span>
                                     <span><i class="bi bi-person-circle"></i> {{ project.client.username }}</span>
                                 </div>
+
+                                <!-- AI Match Breakdown Card -->
+                                <div class="ai-match-card-block">
+                                    <div class="ai-match-header">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span class="ai-match-badge-pill {% if project.ai_match.match_percentage >= 80 %}high{% elif project.ai_match.match_percentage >= 60 %}medium{% else %}low{% endif %}">
+                                                <i class="bi bi-stars"></i> AI Match: {{ project.ai_match.match_percentage }}%
+                                            </span>
+                                            <span style="font-size: 0.78rem; color: var(--text-secondary); font-style: italic;">{{ project.ai_match.reason }}</span>
+                                        </div>
+                                        <button type="button" class="ai-tool-btn" onclick="aiAnalyzeProject({{ project.id }}, '{{ project.title|escapejs }}')">
+                                            <i class="bi bi-cpu"></i> AI Analyze
+                                        </button>
+                                    </div>
+                                    <div class="ai-skill-breakdown">
+                                        {% if project.ai_match.matched_skills %}
+                                            <div class="ai-skill-group">
+                                                <span style="color: var(--text-muted); font-size: 0.75rem;">Matched:</span>
+                                                {% for ms in project.ai_match.matched_skills %}
+                                                    <span class="ai-skill-pill-match">&check; {{ ms }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        {% if project.ai_match.missing_skills %}
+                                            <div class="ai-skill-group">
+                                                <span style="color: var(--text-muted); font-size: 0.75rem;">Missing:</span>
+                                                {% for ms in project.ai_match.missing_skills %}
+                                                    <span class="ai-skill-pill-miss">&bull; {{ ms }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
                                 <div class="job-desc-wrapper">
                                     <p class="job-desc-short">{{ project.description|truncatewords:20 }}</p>
                                     {% if project.description|wordcount > 20 %}
@@ -1346,7 +1630,10 @@
                                             <span class="job-tag">{{ project.category }}</span>
                                         {% endfor %}
                                     </div>
-                                    <div class="job-card-action">
+                                    <div class="job-card-action" style="display: flex; align-items: center; gap: 8px;">
+                                        <button type="button" class="ai-tool-btn" onclick="aiInterviewPrep({{ project.id }}, '{{ project.title|escapejs }}')">
+                                            <i class="bi bi-mic-fill"></i> Prep Interview
+                                        </button>
                                         {% if project.id in bid_project_ids %}
                                             <span class="badge" style="background: rgba(16,185,129,0.15); color: var(--success); padding: 7px 14px; border-radius: 99px; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
                                                 <i class="bi bi-check-circle-fill"></i> Bid Submitted
@@ -1378,7 +1665,7 @@
             <div class="welcome-header">
                 <div>
                     <h1>Browse Open Gigs</h1>
-                    <p style="color: var(--text-secondary);">Filter through verified projects with pre-funded smart contract escrow deposits.</p>
+                    <p style="color: var(--text-secondary);">Filter through verified projects with pre-funded smart contract escrow deposits &amp; AI compatibility scores.</p>
                 </div>
             </div>
 
@@ -1427,6 +1714,40 @@
                                 <span><i class="bi bi-hourglass-split"></i> {{ project.duration|default:"Flexible" }}</span>
                                 <span><i class="bi bi-person-circle"></i> {{ project.client.username }}</span>
                             </div>
+
+                            <!-- AI Match Breakdown Card -->
+                            <div class="ai-match-card-block">
+                                <div class="ai-match-header">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span class="ai-match-badge-pill {% if project.ai_match.match_percentage >= 80 %}high{% elif project.ai_match.match_percentage >= 60 %}medium{% else %}low{% endif %}">
+                                            <i class="bi bi-stars"></i> AI Match: {{ project.ai_match.match_percentage }}%
+                                        </span>
+                                        <span style="font-size: 0.78rem; color: var(--text-secondary); font-style: italic;">{{ project.ai_match.reason }}</span>
+                                    </div>
+                                    <button type="button" class="ai-tool-btn" onclick="aiAnalyzeProject({{ project.id }}, '{{ project.title|escapejs }}')">
+                                        <i class="bi bi-cpu"></i> AI Analyze
+                                    </button>
+                                </div>
+                                <div class="ai-skill-breakdown">
+                                    {% if project.ai_match.matched_skills %}
+                                        <div class="ai-skill-group">
+                                            <span style="color: var(--text-muted); font-size: 0.75rem;">Matched:</span>
+                                            {% for ms in project.ai_match.matched_skills %}
+                                                <span class="ai-skill-pill-match">&check; {{ ms }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if project.ai_match.missing_skills %}
+                                        <div class="ai-skill-group">
+                                            <span style="color: var(--text-muted); font-size: 0.75rem;">Missing:</span>
+                                            {% for ms in project.ai_match.missing_skills %}
+                                                <span class="ai-skill-pill-miss">&bull; {{ ms }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
                             <div class="job-desc-wrapper">
                                 <p class="job-desc-short">{{ project.description|truncatewords:20 }}</p>
                                 {% if project.description|wordcount > 20 %}
@@ -1444,7 +1765,10 @@
                                         <span class="job-tag">{{ project.category }}</span>
                                     {% endfor %}
                                 </div>
-                                <div class="job-card-action" id="job-action-container-{{ project.id }}">
+                                <div class="job-card-action" id="job-action-container-{{ project.id }}" style="display: flex; align-items: center; gap: 8px;">
+                                    <button type="button" class="ai-tool-btn" onclick="aiInterviewPrep({{ project.id }}, '{{ project.title|escapejs }}')">
+                                        <i class="bi bi-mic-fill"></i> Prep Interview
+                                    </button>
                                     {% if project.id in bid_project_ids %}
                                         <span class="badge" style="background: rgba(16,185,129,0.15); color: var(--success); padding: 7px 14px; border-radius: 99px; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
                                             <i class="bi bi-check-circle-fill"></i> Bid Submitted
@@ -1796,7 +2120,12 @@
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label class="form-label">Professional Title</label>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                        <label class="form-label" style="margin-bottom: 0;">Professional Title</label>
+                                        <button type="button" class="ai-tool-btn" style="padding: 3px 8px; font-size: 0.75rem;" onclick="aiGenerateProfile('title')" title="Generate AI Title suggestions based on your profile skills">
+                                            <i class="bi bi-stars"></i> Suggest Headline
+                                        </button>
+                                    </div>
                                     <input type="text" class="form-control-glass" name="title" value="{{ freelancer_profile.title|default_if_none:'' }}" id="freelancer-title-input" required>
                                 </div>
                                 <div class="form-group">
@@ -1815,8 +2144,18 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Developer Bio / Summary</label>
-                                <textarea class="form-control-glass" name="bio" rows="4">{{ freelancer_profile.bio|default_if_none:'' }}</textarea>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                    <label class="form-label" style="margin-bottom: 0;">Developer Bio / Summary</label>
+                                    <div style="display: flex; gap: 6px;">
+                                        <button type="button" class="ai-tool-btn" style="padding: 3px 8px; font-size: 0.75rem;" onclick="aiGenerateProfile('bio')" title="Generate a rich professional bio from your profile data">
+                                            <i class="bi bi-stars"></i> Draft Bio with AI
+                                        </button>
+                                        <button type="button" class="ai-tool-btn" style="padding: 3px 8px; font-size: 0.75rem;" onclick="aiGenerateProfile('enhance_bio')" title="Enhance and polish your existing bio">
+                                            <i class="bi bi-lightning-charge"></i> Polish Bio
+                                        </button>
+                                    </div>
+                                </div>
+                                <textarea class="form-control-glass" name="bio" id="freelancer-bio-input" rows="4">{{ freelancer_profile.bio|default_if_none:'' }}</textarea>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Skills (Comma Separated)</label>
@@ -1875,6 +2214,23 @@
 
                             <button type="submit" class="btn btn-secondary" style="border: 1px solid var(--border-color); margin-top: 10px;">Save Profile Changes</button>
                         </form>
+
+                        <!-- AI Profile Optimizers Section -->
+                        <div style="margin-top: 28px; padding: 20px; background-color: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <i class="bi bi-stars" style="color: var(--secondary); font-size: 1.1rem;"></i>
+                                <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin: 0;">AI Career &amp; Profile Optimizers</h4>
+                            </div>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 16px;">Perform diagnostic AI audits to compare your skills with high-demand gigs and boost your profile conversion rate.</p>
+                            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); display: inline-flex; align-items: center; gap: 6px;" onclick="aiSkillGapAnalysis()">
+                                    <i class="bi bi-graph-up-arrow" style="color: var(--secondary);"></i> Run Skill Gap Analysis
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); display: inline-flex; align-items: center; gap: 6px;" onclick="aiPortfolioAudit()">
+                                    <i class="bi bi-shield-check" style="color: var(--primary);"></i> Run Portfolio Audit
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Withdrawal settings -->
@@ -1926,46 +2282,89 @@
      PROPOSAL MODAL OVERLAY
       ============================================== -->
 <div class="modal-overlay" id="proposal-modal-wrapper">
-    <div class="modal-content">
-        <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;" id="modal-project-title">Submit a Gig Proposal</h3>
-        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 20px;" id="modal-project-budget">Pre-funded Escrow Budget: $2,500</p>
+    <div class="modal-content" style="max-width: 680px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+            <div>
+                <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;" id="modal-project-title">Submit a Gig Proposal</h3>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0;" id="modal-project-budget">Pre-funded Escrow Budget: $2,500</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeProposalModal()" style="border: none; padding: 4px 8px; font-size: 1.1rem; color: var(--text-muted);">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 14px;">
+            <button type="button" class="ai-tool-btn" style="background: rgba(29,185,84,0.12); border-color: rgba(29,185,84,0.35); color: var(--primary);" onclick="aiPricingEstimate()">
+                <i class="bi bi-calculator"></i> 💰 Suggest Bid &amp; Timeline with AI
+            </button>
+        </div>
         
         <form id="gig-proposal-form" onsubmit="event.preventDefault(); submitProposalAction(event);">
             {% csrf_token %}
             <input type="hidden" id="proposal-project-id" name="project_id" value="">
 
-            <div class="form-group">
-                <label class="form-label">Bid Amount ($ USD) <span style="color:var(--danger);">*</span></label>
-                <input type="number" class="form-control-glass" id="proposal-bid-rate" min="1" step="any" required>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Estimated Delivery Timeline</label>
-                <div class="custom-dropdown" id="proposal-duration-custom-dropdown">
-                    <div class="dropdown-trigger">
-                        <span class="selected-option" data-value="2 to 4 weeks">
-                            <i class="bi bi-calendar-event" style="margin-right: 8px; color: var(--primary);"></i> 2 to 4 weeks
-                        </span>
-                        <i class="bi bi-chevron-down dropdown-arrow"></i>
-                    </div>
-                    <div class="dropdown-options">
-                        <div class="dropdown-option" data-value="Less than 1 week"><i class="bi bi-lightning-charge" style="margin-right: 10px; color: var(--primary);"></i> Less than 1 week</div>
-                        <div class="dropdown-option" data-value="1 to 2 weeks"><i class="bi bi-calendar-week" style="margin-right: 10px; color: var(--primary);"></i> 1 to 2 weeks</div>
-                        <div class="dropdown-option active" data-value="2 to 4 weeks"><i class="bi bi-calendar-event" style="margin-right: 10px; color: var(--primary);"></i> 2 to 4 weeks</div>
-                        <div class="dropdown-option" data-value="1 to 3 months"><i class="bi bi-calendar-month" style="margin-right: 10px; color: var(--primary);"></i> 1 to 3 months</div>
-                        <div class="dropdown-option" data-value="More than 3 months"><i class="bi bi-calendar-range" style="margin-right: 10px; color: var(--primary);"></i> More than 3 months</div>
-                    </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Bid Amount ($ USD) <span style="color:var(--danger);">*</span></label>
+                    <input type="number" class="form-control-glass" id="proposal-bid-rate" min="1" step="any" required>
                 </div>
-                <select id="proposal-bid-duration" style="display: none;">
-                    <option value="Less than 1 week">Less than 1 week</option>
-                    <option value="1 to 2 weeks">1 to 2 weeks</option>
-                    <option value="2 to 4 weeks" selected>2 to 4 weeks</option>
-                    <option value="1 to 3 months">1 to 3 months</option>
-                    <option value="More than 3 months">More than 3 months</option>
-                </select>
+                <div class="form-group">
+                    <label class="form-label">Estimated Delivery Timeline</label>
+                    <div class="custom-dropdown" id="proposal-duration-custom-dropdown">
+                        <div class="dropdown-trigger">
+                            <span class="selected-option" data-value="2 to 4 weeks">
+                                <i class="bi bi-calendar-event" style="margin-right: 8px; color: var(--primary);"></i> 2 to 4 weeks
+                            </span>
+                            <i class="bi bi-chevron-down dropdown-arrow"></i>
+                        </div>
+                        <div class="dropdown-options">
+                            <div class="dropdown-option" data-value="Less than 1 week"><i class="bi bi-lightning-charge" style="margin-right: 10px; color: var(--primary);"></i> Less than 1 week</div>
+                            <div class="dropdown-option" data-value="1 to 2 weeks"><i class="bi bi-calendar-week" style="margin-right: 10px; color: var(--primary);"></i> 1 to 2 weeks</div>
+                            <div class="dropdown-option active" data-value="2 to 4 weeks"><i class="bi bi-calendar-event" style="margin-right: 10px; color: var(--primary);"></i> 2 to 4 weeks</div>
+                            <div class="dropdown-option" data-value="1 to 3 months"><i class="bi bi-calendar-month" style="margin-right: 10px; color: var(--primary);"></i> 1 to 3 months</div>
+                            <div class="dropdown-option" data-value="More than 3 months"><i class="bi bi-calendar-range" style="margin-right: 10px; color: var(--primary);"></i> More than 3 months</div>
+                        </div>
+                    </div>
+                    <select id="proposal-bid-duration" style="display: none;">
+                        <option value="Less than 1 week">Less than 1 week</option>
+                        <option value="1 to 2 weeks">1 to 2 weeks</option>
+                        <option value="2 to 4 weeks" selected>2 to 4 weeks</option>
+                        <option value="1 to 3 months">1 to 3 months</option>
+                        <option value="More than 3 months">More than 3 months</option>
+                    </select>
+                </div>
             </div>
+
             <div class="form-group">
-                <label class="form-label">Cover Letter / Pitch <span style="color:var(--danger);">*</span></label>
-                <textarea class="form-control-glass" rows="5" placeholder="Detail your experience with this specific stack, similar projects you have built, and your deliverables..." required id="proposal-bid-pitch"></textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label class="form-label" style="margin-bottom: 0;">Cover Letter / Pitch <span style="color:var(--danger);">*</span></label>
+                    <span id="proposal-char-count" style="font-size: 0.75rem; color: var(--text-muted);">0 chars</span>
+                </div>
+
+                <!-- AI Proposal Action Toolbar -->
+                <div class="ai-toolbar" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; background: rgba(255,255,255,0.02); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.06);">
+                    <button type="button" class="ai-tool-btn" id="btn-ai-gen-proposal" onclick="aiGenerateProposal()" title="Generate tailored proposal from your profile & project requirements">
+                        <i class="bi bi-stars"></i> ✨ Draft with AI
+                    </button>
+                    <button type="button" class="ai-tool-btn" onclick="aiImproveProposal('improve')" title="Enhance persuasiveness and clarity">
+                        <i class="bi bi-lightning-charge"></i> ⚡ Enhance
+                    </button>
+                    <button type="button" class="ai-tool-btn" onclick="aiImproveProposal('shorten')" title="Make more concise and punchy">
+                        <i class="bi bi-scissors"></i> ✂️ Shorten
+                    </button>
+                    <button type="button" class="ai-tool-btn" onclick="aiImproveProposal('professional')" title="Polish tone to high-end enterprise grade">
+                        <i class="bi bi-briefcase"></i> 👔 Professional
+                    </button>
+                    <button type="button" class="ai-tool-btn" onclick="aiCopyProposalPitch()" title="Copy proposal text to clipboard">
+                        <i class="bi bi-clipboard"></i> 📋 Copy
+                    </button>
+                </div>
+
+                <div id="proposal-ai-status-bar" style="display: none; padding: 8px 12px; margin-bottom: 10px; border-radius: var(--radius-sm); background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: #60a5fa; font-size: 0.8rem; align-items: center; gap: 8px;">
+                    <i class="bi bi-arrow-repeat spin"></i> <span id="proposal-ai-status-text">AI is crafting a tailored proposal...</span>
+                </div>
+
+                <textarea class="form-control-glass" rows="7" placeholder="Detail your experience with this specific stack, similar projects you have built, and your deliverables..." required id="proposal-bid-pitch" oninput="updatePitchCharCount(this.value)"></textarea>
             </div>
 
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
@@ -1973,6 +2372,157 @@
                 <button type="submit" id="btn-submit-proposal-submit" class="btn btn-primary"><i class="bi bi-send-fill"></i> Submit Proposal</button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- ==============================================
+     AI PROJECT ANALYZER MODAL
+      ============================================== -->
+<div class="modal-overlay" id="ai-project-analyzer-modal">
+    <div class="modal-content" style="max-width: 780px; max-height: 88vh; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="status-badge" style="background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); font-size: 0.72rem; padding: 2px 8px; border-radius: 99px;">
+                        <i class="bi bi-cpu"></i> GEMINI ANALYZER
+                    </span>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin: 0;" id="ai-analyzer-modal-title">Project Deep Analysis</h3>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.82rem; margin: 4px 0 0 0;" id="ai-analyzer-modal-subtitle">Comprehensive technical assessment, risk flags, and bid strategy</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeAiModal('ai-project-analyzer-modal')" style="border: none; padding: 4px 8px; font-size: 1.1rem; color: var(--text-muted);">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div style="flex: 1; overflow-y: auto; padding-right: 4px;" id="ai-analyzer-modal-body">
+            <!-- Loading State Placeholder -->
+            <div style="text-align: center; padding: 50px 20px;" id="ai-analyzer-loading-state">
+                <i class="bi bi-arrow-repeat spin" style="font-size: 2.2rem; color: var(--secondary); display: block; margin-bottom: 12px;"></i>
+                <h4 style="color: var(--text-primary); margin-bottom: 6px;">Analyzing Project Architecture...</h4>
+                <p style="color: var(--text-secondary); font-size: 0.88rem;">Evaluating technical stack, deliverables, effort estimation, and risk profile.</p>
+            </div>
+
+            <!-- Content Area (filled via JS) -->
+            <div id="ai-analyzer-content-area" style="display: none;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 16px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAiModal('ai-project-analyzer-modal')">Close</button>
+            <button type="button" class="btn btn-primary" id="ai-analyzer-draft-btn" onclick="aiAnalyzerDraftProposal()">
+                <i class="bi bi-pencil-square"></i> Draft Proposal for this Project
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================
+     AI INTERVIEW PREPARATION MODAL
+      ============================================== -->
+<div class="modal-overlay" id="ai-interview-prep-modal">
+    <div class="modal-content" style="max-width: 820px; max-height: 88vh; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="status-badge" style="background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); font-size: 0.72rem; padding: 2px 8px; border-radius: 99px;">
+                        <i class="bi bi-mic-fill"></i> MOCK INTERVIEW
+                    </span>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin: 0;" id="ai-interview-modal-title">Client Interview &amp; Technical Q&amp;A</h3>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.82rem; margin: 4px 0 0 0;" id="ai-interview-modal-subtitle">AI-generated technical, architectural, and behavioral questions tailored for this project</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeAiModal('ai-interview-prep-modal')" style="border: none; padding: 4px 8px; font-size: 1.1rem; color: var(--text-muted);">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div style="flex: 1; overflow-y: auto; padding-right: 4px;" id="ai-interview-modal-body">
+            <!-- Loading State Placeholder -->
+            <div style="text-align: center; padding: 50px 20px;" id="ai-interview-loading-state">
+                <i class="bi bi-arrow-repeat spin" style="font-size: 2.2rem; color: #a855f7; display: block; margin-bottom: 12px;"></i>
+                <h4 style="color: var(--text-primary); margin-bottom: 6px;">Generating Project Interview Questions...</h4>
+                <p style="color: var(--text-secondary); font-size: 0.88rem;">Synthesizing technical challenges, architecture patterns, and client expectations.</p>
+            </div>
+
+            <!-- Content Area (filled via JS) -->
+            <div id="ai-interview-content-area" style="display: none;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 16px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAiModal('ai-interview-prep-modal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================
+     AI SKILL GAP ANALYSIS MODAL
+      ============================================== -->
+<div class="modal-overlay" id="ai-skill-gap-modal">
+    <div class="modal-content" style="max-width: 780px; max-height: 88vh; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="status-badge" style="background: rgba(234,179,8,0.15); color: #facc15; border: 1px solid rgba(234,179,8,0.3); font-size: 0.72rem; padding: 2px 8px; border-radius: 99px;">
+                        <i class="bi bi-graph-up-arrow"></i> SKILL INTELLIGENCE
+                    </span>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin: 0;">Market Skill Gap &amp; Career Roadmap</h3>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.82rem; margin: 4px 0 0 0;">Comparison of your skills against high-value gigs on the marketplace</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeAiModal('ai-skill-gap-modal')" style="border: none; padding: 4px 8px; font-size: 1.1rem; color: var(--text-muted);">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div style="flex: 1; overflow-y: auto; padding-right: 4px;" id="ai-skillgap-modal-body">
+            <div style="text-align: center; padding: 50px 20px;" id="ai-skillgap-loading-state">
+                <i class="bi bi-arrow-repeat spin" style="font-size: 2.2rem; color: #facc15; display: block; margin-bottom: 12px;"></i>
+                <h4 style="color: var(--text-primary); margin-bottom: 6px;">Analyzing Marketplace Skill Demands...</h4>
+                <p style="color: var(--text-secondary); font-size: 0.88rem;">Evaluating your profile against recent job postings and trending technologies.</p>
+            </div>
+
+            <div id="ai-skillgap-content-area" style="display: none;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 16px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAiModal('ai-skill-gap-modal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================
+     AI PORTFOLIO AUDIT MODAL
+      ============================================== -->
+<div class="modal-overlay" id="ai-portfolio-audit-modal">
+    <div class="modal-content" style="max-width: 780px; max-height: 88vh; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="status-badge" style="background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); font-size: 0.72rem; padding: 2px 8px; border-radius: 99px;">
+                        <i class="bi bi-shield-check"></i> PORTFOLIO AUDIT
+                    </span>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin: 0;">Profile &amp; Portfolio Completeness Audit</h3>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.82rem; margin: 4px 0 0 0;">AI diagnostic of your developer showcase, bio clarity, and client conversion readiness</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeAiModal('ai-portfolio-audit-modal')" style="border: none; padding: 4px 8px; font-size: 1.1rem; color: var(--text-muted);">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div style="flex: 1; overflow-y: auto; padding-right: 4px;" id="ai-portfolio-modal-body">
+            <div style="text-align: center; padding: 50px 20px;" id="ai-portfolio-loading-state">
+                <i class="bi bi-arrow-repeat spin" style="font-size: 2.2rem; color: #34d399; display: block; margin-bottom: 12px;"></i>
+                <h4 style="color: var(--text-primary); margin-bottom: 6px;">Auditing Portfolio &amp; Profile...</h4>
+                <p style="color: var(--text-secondary); font-size: 0.88rem;">Assessing showcase quality, experience depth, links, and credibility factors.</p>
+            </div>
+
+            <div id="ai-portfolio-content-area" style="display: none;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 16px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAiModal('ai-portfolio-audit-modal')">Close</button>
+        </div>
     </div>
 </div>
 
@@ -2324,6 +2874,694 @@
         } finally {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
+        }
+    }
+
+    // ==========================================
+    // APEX AI FREELANCER ENGINE CLIENT HANDLERS
+    // ==========================================
+
+    function updatePitchCharCount(val) {
+        const counter = document.getElementById('proposal-char-count');
+        if (counter) {
+            counter.innerText = `${(val || '').length} chars`;
+        }
+    }
+
+    function closeAiModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) el.style.display = 'none';
+    }
+
+    function aiCopyProposalPitch() {
+        const pitchEl = document.getElementById('proposal-bid-pitch');
+        if (!pitchEl || !pitchEl.value.trim()) {
+            showApexToast("No pitch content to copy yet.", "warning", "Clipboard");
+            return;
+        }
+        navigator.clipboard.writeText(pitchEl.value.trim()).then(() => {
+            showApexToast("Proposal pitch copied to clipboard.", "success", "Copied");
+        }).catch(() => {
+            showApexToast("Could not access clipboard.", "error", "Clipboard Error");
+        });
+    }
+
+    // 1. AI Pricing & Timeline Assistant
+    async function aiPricingEstimate() {
+        const projectId = document.getElementById('proposal-project-id')?.value || currentProposalProjectId;
+        if (!projectId) {
+            showApexToast("Please select a project first.", "warning", "Project Required");
+            return;
+        }
+
+        const statusBar = document.getElementById('proposal-ai-status-bar');
+        const statusText = document.getElementById('proposal-ai-status-text');
+        if (statusBar && statusText) {
+            statusText.innerText = "Analyzing project scope & recommending optimal bid...";
+            statusBar.style.display = 'flex';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch('/api/ai/pricing/estimate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ project_id: projectId })
+            });
+
+            const data = await response.json();
+            if (response.ok && data.status === 'success') {
+                const suggestedBid = data.suggested_bid || (data.pricing_strategy && data.pricing_strategy.suggested_bid);
+                const suggestedTimeline = data.suggested_timeline || (data.pricing_strategy && data.pricing_strategy.suggested_timeline);
+
+                if (suggestedBid) {
+                    document.getElementById('proposal-bid-rate').value = Math.round(suggestedBid);
+                }
+
+                if (suggestedTimeline) {
+                    const durDropdown = document.getElementById('proposal-duration-custom-dropdown');
+                    if (durDropdown) {
+                        const sel = durDropdown.querySelector('.selected-option');
+                        if (sel) {
+                            sel.innerHTML = `<i class="bi bi-calendar-event" style="margin-right: 8px; color: var(--primary);"></i> ${suggestedTimeline}`;
+                            sel.dataset.value = suggestedTimeline;
+                        }
+                        durDropdown.querySelectorAll('.dropdown-option').forEach(opt => {
+                            opt.classList.toggle('active', opt.dataset.value === suggestedTimeline);
+                        });
+                        const hidSelect = document.getElementById('proposal-bid-duration');
+                        if (hidSelect) hidSelect.value = suggestedTimeline;
+                    }
+                }
+
+                showApexToast(`AI Suggestion: $${Math.round(suggestedBid || 0)} (${suggestedTimeline || '2 to 4 weeks'}). ${data.rationale || ''}`, "success", "💰 AI Pricing Estimate");
+            } else {
+                showApexToast(data.message || "Could not calculate pricing estimate.", "error", "Pricing Estimate");
+            }
+        } catch (err) {
+            console.error(err);
+            showApexToast("Network error calculating pricing estimate.", "error", "Pricing Error");
+        } finally {
+            if (statusBar) statusBar.style.display = 'none';
+        }
+    }
+
+    // 2. AI Proposal Pitch Generator
+    async function aiGenerateProposal() {
+        const projectId = document.getElementById('proposal-project-id')?.value || currentProposalProjectId;
+        if (!projectId) {
+            showApexToast("Please select a valid project first.", "warning", "Project Required");
+            return;
+        }
+
+        const statusBar = document.getElementById('proposal-ai-status-bar');
+        const statusText = document.getElementById('proposal-ai-status-text');
+        const genBtn = document.getElementById('btn-ai-gen-proposal');
+        const pitchEl = document.getElementById('proposal-bid-pitch');
+
+        if (statusBar && statusText) {
+            statusText.innerText = "Apex Gemini AI is analyzing project requirements & drafting a tailored proposal...";
+            statusBar.style.display = 'flex';
+        }
+        if (genBtn) genBtn.disabled = true;
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch('/api/ai/proposals/generate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    project_id: projectId,
+                    tone: 'persuasive'
+                })
+            });
+
+            const data = await response.json();
+            if (response.ok && data.status === 'success' && data.proposal) {
+                pitchEl.value = data.proposal.pitch || data.proposal.cover_letter || '';
+                updatePitchCharCount(pitchEl.value);
+                showApexToast("Tailored proposal draft generated based on your verified skills & experience!", "success", "✨ Pitch Generated");
+            } else {
+                showApexToast(data.message || "Failed to generate AI proposal.", "error", "AI Error");
+            }
+        } catch (err) {
+            console.error(err);
+            showApexToast("Network error while communicating with AI.", "error", "AI Connection Error");
+        } finally {
+            if (statusBar) statusBar.style.display = 'none';
+            if (genBtn) genBtn.disabled = false;
+        }
+    }
+
+    // 3. AI Proposal Pitch Improver
+    async function aiImproveProposal(mode = 'improve') {
+        const pitchEl = document.getElementById('proposal-bid-pitch');
+        const currentPitch = pitchEl?.value?.trim() || '';
+
+        if (!currentPitch) {
+            showApexToast("Please write or generate a draft proposal first before improving.", "warning", "Draft Required");
+            return;
+        }
+
+        const statusBar = document.getElementById('proposal-ai-status-bar');
+        const statusText = document.getElementById('proposal-ai-status-text');
+        const modeLabels = {
+            'improve': 'Polishing clarity, persuasive impact, and structure...',
+            'shorten': 'Condensing proposal into high-impact concise pitch...',
+            'professional': 'Refining tone for enterprise & high-value clients...'
+        };
+
+        if (statusBar && statusText) {
+            statusText.innerText = modeLabels[mode] || "Refining proposal with AI...";
+            statusBar.style.display = 'flex';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch('/api/ai/proposals/improve/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    draft_text: currentPitch,
+                    mode: mode
+                })
+            });
+
+            const data = await response.json();
+            if (response.ok && data.status === 'success' && data.improved_pitch) {
+                pitchEl.value = data.improved_pitch;
+                updatePitchCharCount(pitchEl.value);
+                showApexToast(`Proposal pitch successfully updated (${mode} mode)!`, "success", "✨ AI Refined");
+            } else {
+                showApexToast(data.message || "Failed to improve proposal.", "error", "Refinement Notice");
+            }
+        } catch (err) {
+            console.error(err);
+            showApexToast("Network error during proposal refinement.", "error", "AI Error");
+        } finally {
+            if (statusBar) statusBar.style.display = 'none';
+        }
+    }
+
+    // 4. AI Project Deep Analyzer
+    let analyzerCurrentProjectId = null;
+    let analyzerCurrentProjectTitle = '';
+    let analyzerCurrentProjectBudget = '';
+
+    async function aiAnalyzeProject(projectId, projectTitle, budgetStr = '') {
+        analyzerCurrentProjectId = projectId;
+        analyzerCurrentProjectTitle = projectTitle;
+        analyzerCurrentProjectBudget = budgetStr;
+        currentProposalProjectId = projectId;
+        currentProposalTitle = projectTitle;
+
+        const modal = document.getElementById('ai-project-analyzer-modal');
+        const titleEl = document.getElementById('ai-analyzer-modal-title');
+        const loadingState = document.getElementById('ai-analyzer-loading-state');
+        const contentArea = document.getElementById('ai-analyzer-content-area');
+
+        if (titleEl) titleEl.innerText = `Analysis: ${projectTitle}`;
+        if (loadingState) loadingState.style.display = 'block';
+        if (contentArea) {
+            contentArea.style.display = 'none';
+            contentArea.innerHTML = '';
+        }
+        if (modal) modal.style.display = 'flex';
+
+        try {
+            const response = await fetch(`/api/ai/projects/${projectId}/analyze/`);
+            const data = await response.json();
+
+            if (response.ok && data.status === 'success' && data.analysis) {
+                const a = data.analysis;
+                const complexity = a.complexity || 'Medium';
+                const effortHours = a.estimated_effort_hours || '20-40';
+                const riskLevel = a.risk_level || 'Low';
+                const suggestedBid = a.suggested_bid || (a.bid_suggestion ? a.bid_suggestion.range : 'Negotiable');
+
+                const deliverablesHtml = (a.key_deliverables || []).map(d => `<li style="margin-bottom:6px; color:var(--text-secondary);"><i class="bi bi-check2-circle" style="color:var(--primary); margin-right:6px;"></i> ${d}</li>`).join('') || '<li style="color:var(--text-muted);">Standard full-stack implementation</li>';
+                const risksHtml = (a.risks || []).map(r => `<li style="margin-bottom:6px; color:#f87171;"><i class="bi bi-exclamation-triangle" style="margin-right:6px;"></i> ${r}</li>`).join('') || '<li style="color:var(--text-muted);">No critical technical blockers detected.</li>';
+                const questionsHtml = (a.questions_to_ask_client || []).map((q, idx) => `<div style="padding:10px 14px; background:var(--bg-primary); border:1px solid var(--border-color); border-radius:var(--radius-sm); margin-bottom:8px; font-size:0.88rem; color:var(--text-primary); display:flex; gap:10px; align-items:flex-start;"><span style="color:var(--secondary); font-weight:700;">Q${idx+1}.</span> <span>${q}</span></div>`).join('') || '<p style="color:var(--text-muted); font-size:0.85rem;">Clarify exact staging environment and API keys.</p>';
+                const techStackHtml = (a.recommended_tech_stack || []).map(t => `<span class="ai-skill-pill-match" style="margin-right:6px; margin-bottom:6px; display:inline-block;">${t}</span>`).join('');
+
+                contentArea.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                        <div style="background: var(--bg-tertiary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Complexity</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: #60a5fa; margin-top: 4px;">${complexity}</div>
+                        </div>
+                        <div style="background: var(--bg-tertiary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Est. Effort</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: #34d399; margin-top: 4px;">${effortHours} hrs</div>
+                        </div>
+                        <div style="background: var(--bg-tertiary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Risk Profile</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: ${riskLevel === 'High' ? '#f87171' : (riskLevel === 'Medium' ? '#facc15' : '#34d399')}; margin-top: 4px;">${riskLevel}</div>
+                        </div>
+                        <div style="background: var(--bg-tertiary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Suggested Bid</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-top: 4px;">${typeof suggestedBid === 'number' ? '$' + suggestedBid.toLocaleString() : suggestedBid}</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Recommended Tech Stack &amp; Libraries</h4>
+                        <div>${techStackHtml || '<span style="color:var(--text-muted); font-size:0.85rem;">Standard stack</span>'}</div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                        <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                                <i class="bi bi-list-check" style="color: var(--primary);"></i> Key Deliverables
+                            </h4>
+                            <ul style="list-style: none; padding-left: 0; margin: 0; font-size: 0.88rem;">
+                                ${deliverablesHtml}
+                            </ul>
+                        </div>
+                        <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <h4 style="font-size: 0.95rem; font-weight: 700; color: #f87171; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                                <i class="bi bi-shield-exclamation"></i> Potential Risks &amp; Gotchas
+                            </h4>
+                            <ul style="list-style: none; padding-left: 0; margin: 0; font-size: 0.88rem;">
+                                ${risksHtml}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                            <i class="bi bi-chat-right-quote" style="color: var(--secondary);"></i> Strategic Questions to Ask Client
+                        </h4>
+                        <div>${questionsHtml}</div>
+                    </div>
+                `;
+
+                if (loadingState) loadingState.style.display = 'none';
+                if (contentArea) contentArea.style.display = 'block';
+            } else {
+                if (loadingState) {
+                    loadingState.innerHTML = `
+                        <div style="color: var(--danger); padding: 20px;">
+                            <i class="bi bi-exclamation-triangle-fill" style="font-size: 2rem; display: block; margin-bottom: 8px;"></i>
+                            <h4>Analysis Error</h4>
+                            <p>${data.message || 'Could not analyze project at this time.'}</p>
+                        </div>
+                    `;
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            if (loadingState) {
+                loadingState.innerHTML = `
+                    <div style="color: var(--danger); padding: 20px;">
+                        <i class="bi bi-wifi-off" style="font-size: 2rem; display: block; margin-bottom: 8px;"></i>
+                        <h4>Connection Error</h4>
+                        <p>Failed to connect to the AI analyzer service.</p>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    function aiAnalyzerDraftProposal() {
+        closeAiModal('ai-project-analyzer-modal');
+        if (analyzerCurrentProjectId) {
+            openProposalModal(analyzerCurrentProjectId, analyzerCurrentProjectTitle, analyzerCurrentProjectBudget || '$2,500');
+        }
+    }
+
+    // 5. AI Interview Preparation
+    let interviewCurrentProjectId = null;
+    let currentInterviewQuestions = [];
+
+    async function aiInterviewPrep(projectId, projectTitle) {
+        interviewCurrentProjectId = projectId;
+        currentProposalProjectId = projectId;
+        currentProposalTitle = projectTitle;
+
+        const modal = document.getElementById('ai-interview-prep-modal');
+        const titleEl = document.getElementById('ai-interview-modal-title');
+        const loadingState = document.getElementById('ai-interview-loading-state');
+        const contentArea = document.getElementById('ai-interview-content-area');
+
+        if (titleEl) titleEl.innerText = `Interview Prep: ${projectTitle}`;
+        if (loadingState) loadingState.style.display = 'block';
+        if (contentArea) {
+            contentArea.style.display = 'none';
+            contentArea.innerHTML = '';
+        }
+        if (modal) modal.style.display = 'flex';
+
+        try {
+            const response = await fetch(`/api/ai/interview/${projectId}/questions/`);
+            const data = await response.json();
+
+            if (response.ok && data.status === 'success' && data.questions) {
+                currentInterviewQuestions = data.questions;
+                
+                let questionsListHtml = '';
+                data.questions.forEach((q, idx) => {
+                    const categoryPill = `<span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); font-weight:600;">${q.category || 'Technical'}</span>`;
+                    questionsListHtml += `
+                        <div style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+                                <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Q${idx+1}. ${q.question}</div>
+                                ${categoryPill}
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">
+                                <strong style="color: #60a5fa;">Why client asks this:</strong> ${q.why_asked || q.intent || 'To test practical competence with the stack.'}
+                            </div>
+                            <details style="background: var(--bg-primary); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.85rem;">
+                                <summary style="color: var(--secondary); cursor: pointer; font-weight: 600;">View Recommended High-Scoring Answer</summary>
+                                <p style="color: var(--text-secondary); margin-top: 8px; margin-bottom: 0; line-height: 1.4;">${q.ideal_answer || q.key_talking_points || 'Emphasize past experience, clean architecture, automated testing, and escrow milestone deliverable validation.'}</p>
+                            </details>
+                        </div>
+                    `;
+                });
+
+                contentArea.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                            <i class="bi bi-question-circle-fill" style="color: #a855f7;"></i> Predicted Client Questions
+                        </h4>
+                        <div>${questionsListHtml}</div>
+                    </div>
+
+                    <!-- Interactive Answer Evaluator Box -->
+                    <div style="background: rgba(168,85,247,0.06); border: 1px solid rgba(168,85,247,0.25); border-radius: var(--radius-md); padding: 18px; margin-top: 20px;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: #c084fc; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                            <i class="bi bi-robot"></i> Practice Interview Simulator (AI Feedback)
+                        </h4>
+                        <p style="color: var(--text-secondary); font-size: 0.82rem; margin-bottom: 12px;">Type your practice answer to any question above and get instant AI scoring &amp; improvement tips.</p>
+                        
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <input type="text" class="form-control-glass" id="ai-practice-q-text" placeholder="Paste or type question here..." value="${data.questions[0] ? data.questions[0].question.replace(/"/g, '&quot;') : ''}" style="margin-bottom: 8px;">
+                            <textarea class="form-control-glass" rows="3" id="ai-practice-a-text" placeholder="Type your answer here... (e.g. 'I architected a similar solution using WebSockets and PostgreSQL indexing to handle 50k concurrent requests...')"></textarea>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-eval-answer" style="border-color: rgba(168,85,247,0.4); color: #c084fc;" onclick="aiSubmitInterviewAnswer()">
+                            <i class="bi bi-stars"></i> Evaluate My Answer with AI
+                        </button>
+
+                        <div id="ai-interview-feedback-result" style="display: none; margin-top: 14px; padding: 14px; background: var(--bg-primary); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                        </div>
+                    </div>
+                `;
+
+                if (loadingState) loadingState.style.display = 'none';
+                if (contentArea) contentArea.style.display = 'block';
+            } else {
+                if (loadingState) {
+                    loadingState.innerHTML = `<p style="color: var(--danger);">${data.message || 'Failed to generate interview questions.'}</p>`;
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            if (loadingState) {
+                loadingState.innerHTML = `<p style="color: var(--danger);">Network error fetching interview questions.</p>`;
+            }
+        }
+    }
+
+    async function aiSubmitInterviewAnswer() {
+        const qText = document.getElementById('ai-practice-q-text')?.value?.trim();
+        const aText = document.getElementById('ai-practice-a-text')?.value?.trim();
+        const feedbackDiv = document.getElementById('ai-interview-feedback-result');
+        const evalBtn = document.getElementById('btn-eval-answer');
+
+        if (!qText || !aText) {
+            showApexToast("Please provide both the question and your practice answer.", "warning", "Input Required");
+            return;
+        }
+
+        if (evalBtn) {
+            evalBtn.disabled = true;
+            evalBtn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Evaluating with AI...';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch('/api/ai/interview/evaluate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    project_id: interviewCurrentProjectId,
+                    question: qText,
+                    user_answer: aText
+                })
+            });
+
+            const data = await response.json();
+            if (response.ok && data.status === 'success' && data.evaluation) {
+                const ev = data.evaluation;
+                const score = ev.score || 8;
+                const strengthsHtml = (ev.strengths || []).map(s => `<li style="color:#34d399; margin-bottom:4px;">&check; ${s}</li>`).join('') || '<li>Good clarity</li>';
+                const weaknessesHtml = (ev.weaknesses || ev.areas_for_improvement || []).map(w => `<li style="color:#f87171; margin-bottom:4px;">&bull; ${w}</li>`).join('') || '<li>Could add specific metrics or numbers</li>';
+
+                feedbackDiv.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="font-weight: 700; color: var(--text-primary);">AI Evaluation Result</span>
+                        <span class="status-badge" style="background: rgba(16,185,129,0.15); color: #34d399; font-size: 0.85rem; font-weight: 700;">Score: ${score}/10</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">${ev.feedback || ''}</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.82rem; margin-bottom: 10px;">
+                        <div>
+                            <strong style="color: #34d399;">Strengths:</strong>
+                            <ul style="padding-left: 16px; margin: 4px 0 0 0;">${strengthsHtml}</ul>
+                        </div>
+                        <div>
+                            <strong style="color: #f87171;">Improvements:</strong>
+                            <ul style="padding-left: 16px; margin: 4px 0 0 0;">${weaknessesHtml}</ul>
+                        </div>
+                    </div>
+                    ${ev.model_answer ? `
+                        <div style="margin-top: 8px; padding: 8px 12px; background: var(--bg-secondary); border-radius: var(--radius-sm); font-size: 0.82rem; color: var(--text-secondary);">
+                            <strong style="color: #60a5fa;">Suggested Polish:</strong> ${ev.model_answer}
+                        </div>
+                    ` : ''}
+                `;
+                feedbackDiv.style.display = 'block';
+                showApexToast(`Evaluation complete! Score: ${score}/10`, "success", "Interview Feedback");
+            } else {
+                showApexToast(data.message || "Failed to evaluate answer.", "error", "Evaluation Error");
+            }
+        } catch (err) {
+            console.error(err);
+            showApexToast("Network error evaluating interview answer.", "error", "Connection Error");
+        } finally {
+            if (evalBtn) {
+                evalBtn.disabled = false;
+                evalBtn.innerHTML = '<i class="bi bi-stars"></i> Evaluate My Answer with AI';
+            }
+        }
+    }
+
+    // 6. AI Profile Builder (Headline & Bio)
+    async function aiGenerateProfile(action) {
+        const bioInput = document.getElementById('freelancer-bio-input');
+        const titleInput = document.getElementById('freelancer-title-input');
+
+        showApexToast("Apex AI is optimizing your profile content...", "info", "AI Profile Builder");
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch('/api/ai/profile/generate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    action: action,
+                    current_bio: bioInput?.value || '',
+                    current_title: titleInput?.value || ''
+                })
+            });
+
+            const data = await response.json();
+            if (response.ok && data.status === 'success') {
+                if (action === 'title' && data.headline) {
+                    titleInput.value = data.headline;
+                    showApexToast("Professional headline suggested! Click 'Save Profile Changes' to save.", "success", "✨ Headline Updated");
+                } else if ((action === 'bio' || action === 'enhance_bio') && data.bio) {
+                    bioInput.value = data.bio;
+                    showApexToast("Developer bio generated! Click 'Save Profile Changes' to save.", "success", "✨ Bio Updated");
+                }
+            } else {
+                showApexToast(data.message || "Failed to generate profile details.", "error", "Profile Builder");
+            }
+        } catch (err) {
+            console.error(err);
+            showApexToast("Network error communicating with AI Profile Builder.", "error", "Profile Error");
+        }
+    }
+
+    // 7. AI Skill Gap Analysis
+    async function aiSkillGapAnalysis() {
+        const modal = document.getElementById('ai-skill-gap-modal');
+        const loadingState = document.getElementById('ai-skillgap-loading-state');
+        const contentArea = document.getElementById('ai-skillgap-content-area');
+
+        if (loadingState) loadingState.style.display = 'block';
+        if (contentArea) {
+            contentArea.style.display = 'none';
+            contentArea.innerHTML = '';
+        }
+        if (modal) modal.style.display = 'flex';
+
+        try {
+            const response = await fetch('/api/ai/skills/gap/');
+            const data = await response.json();
+
+            if (response.ok && data.status === 'success' && data.skill_analysis) {
+                const s = data.skill_analysis;
+                const matchRate = s.market_alignment_percentage || s.match_rate || 78;
+
+                const strongSkillsHtml = (s.strong_skills || s.current_skills || []).map(sk => `<span class="ai-skill-pill-match" style="margin-right:6px; margin-bottom:6px; display:inline-block;">&check; ${sk}</span>`).join('') || '<span style="color:var(--text-muted);">None specified</span>';
+                const missingSkillsHtml = (s.high_demand_missing_skills || s.missing_skills || []).map(sk => `<span class="ai-skill-pill-miss" style="margin-right:6px; margin-bottom:6px; display:inline-block;">&bull; ${sk}</span>`).join('') || '<span style="color:var(--text-muted);">Skills aligned with market</span>';
+                
+                const roadmapHtml = (s.learning_roadmap || []).map((step, idx) => `
+                    <div style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start;">
+                        <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--secondary-glow); color: var(--secondary); font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${idx+1}</div>
+                        <div>
+                            <div style="font-weight: 700; color: var(--text-primary); font-size: 0.92rem; margin-bottom: 2px;">${step.skill || step.title || step}</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">${step.action || step.description || 'Build a showcase project and link GitHub repository.'}</div>
+                        </div>
+                    </div>
+                `).join('') || '<p style="color:var(--text-muted);">Continue polishing current full-stack portfolio.</p>';
+
+                contentArea.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 16px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
+                        <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(234,179,8,0.15); border: 2px solid #facc15; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: #facc15;">
+                            ${matchRate}%
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;">Marketplace Alignment Score</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">${s.summary || 'Your profile is highly competitive for modern Web & AI freelance contracts.'}</div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                        <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <h4 style="font-size: 0.92rem; font-weight: 700; color: #34d399; margin-bottom: 10px;">Your In-Demand Skills</h4>
+                            <div>${strongSkillsHtml}</div>
+                        </div>
+                        <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <h4 style="font-size: 0.92rem; font-weight: 700; color: #facc15; margin-bottom: 10px;">High-ROI Skills to Learn</h4>
+                            <div>${missingSkillsHtml}</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+                            <i class="bi bi-signpost-split-fill" style="color: #facc15;"></i> Personalized Learning Roadmap
+                        </h4>
+                        <div>${roadmapHtml}</div>
+                    </div>
+                `;
+
+                if (loadingState) loadingState.style.display = 'none';
+                if (contentArea) contentArea.style.display = 'block';
+            } else {
+                if (loadingState) {
+                    loadingState.innerHTML = `<p style="color: var(--danger);">${data.message || 'Could not analyze skills.'}</p>`;
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            if (loadingState) {
+                loadingState.innerHTML = `<p style="color: var(--danger);">Network error fetching skill gap analysis.</p>`;
+            }
+        }
+    }
+
+    // 8. AI Portfolio Completeness Audit
+    async function aiPortfolioAudit() {
+        const modal = document.getElementById('ai-portfolio-audit-modal');
+        const loadingState = document.getElementById('ai-portfolio-loading-state');
+        const contentArea = document.getElementById('ai-portfolio-content-area');
+
+        if (loadingState) loadingState.style.display = 'block';
+        if (contentArea) {
+            contentArea.style.display = 'none';
+            contentArea.innerHTML = '';
+        }
+        if (modal) modal.style.display = 'flex';
+
+        try {
+            const response = await fetch('/api/ai/portfolio/audit/');
+            const data = await response.json();
+
+            if (response.ok && data.status === 'success' && data.audit) {
+                const aud = data.audit;
+                const score = aud.completeness_score || 85;
+
+                const strengthsHtml = (aud.strengths || []).map(s => `<li style="color:#34d399; margin-bottom:6px;">&check; ${s}</li>`).join('') || '<li style="color:var(--text-muted);">Verified profile configuration</li>';
+                const improvementsHtml = (aud.improvements || aud.areas_to_improve || []).map(i => `<li style="color:#f87171; margin-bottom:6px;">&bull; ${i}</li>`).join('') || '<li style="color:var(--text-muted);">Add more live production portfolio URLs</li>';
+                const actionItemsHtml = (aud.action_items || []).map((a, idx) => `
+                    <div style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 8px; font-size: 0.88rem; color: var(--text-primary); display: flex; gap: 8px; align-items: center;">
+                        <span style="color: var(--primary); font-weight: 700;">${idx+1}.</span> <span>${a}</span>
+                    </div>
+                `).join('') || '<p style="color:var(--text-muted); font-size:0.85rem;">Keep bids tailored with escrow milestone breakdowns.</p>';
+
+                contentArea.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 16px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
+                        <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(16,185,129,0.15); border: 2px solid #34d399; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: #34d399;">
+                            ${score}%
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;">Profile Conversion Power</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">${aud.summary || 'Your profile has strong foundation. Follow the checklist below to optimize proposal win rates.'}</div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                        <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <h4 style="font-size: 0.92rem; font-weight: 700; color: #34d399; margin-bottom: 10px;">Identified Strengths</h4>
+                            <ul style="list-style:none; padding-left:0; margin:0; font-size:0.85rem;">${strengthsHtml}</ul>
+                        </div>
+                        <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <h4 style="font-size: 0.92rem; font-weight: 700; color: #f87171; margin-bottom: 10px;">Gaps to Address</h4>
+                            <ul style="list-style:none; padding-left:0; margin:0; font-size:0.85rem;">${improvementsHtml}</ul>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                            <i class="bi bi-check-all" style="color: #34d399;"></i> Priority Action Checklist
+                        </h4>
+                        <div>${actionItemsHtml}</div>
+                    </div>
+                `;
+
+                if (loadingState) loadingState.style.display = 'none';
+                if (contentArea) contentArea.style.display = 'block';
+            } else {
+                if (loadingState) {
+                    loadingState.innerHTML = `<p style="color: var(--danger);">${data.message || 'Could not audit portfolio.'}</p>`;
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            if (loadingState) {
+                loadingState.innerHTML = `<p style="color: var(--danger);">Network error running portfolio audit.</p>`;
+            }
         }
     }
 
