@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path, include, re_path, resolve, Resolver404
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.static import serve
 from django.shortcuts import redirect
 
 
@@ -46,6 +47,7 @@ urlpatterns = [
     path('chatbot/', include('chatbot.urls', namespace='chatbot')),
     path('chat/', include('chat.urls', namespace='chat')),
     path('api/ai/', include('ai.urls', namespace='ai')),
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
     path("", include("dashboard.urls")),
     
     # Catch-all redirect to homepage for invalid/wrong URLs
@@ -54,4 +56,4 @@ urlpatterns = [
 
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns = static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) + urlpatterns

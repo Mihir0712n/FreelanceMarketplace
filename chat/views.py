@@ -1,3 +1,5 @@
+import os
+from pathlib import Path
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -26,12 +28,17 @@ def get_chat_history(request, contact_id):
         time_str = local_time.strftime("%I:%M %p")
         
         # Determine sender display name
-        sender_name = msg.sender.username
         if msg.sender.id == request.user.id:
-            sender_display = "Client" if request.user.role == "client" else msg.sender.username
+            sender_display = "Client" if getattr(request.user, 'role', '') == "client" else "Me"
         else:
-            sender_display = "Client" if msg.sender.role == "client" else msg.sender.username
+            if getattr(msg.sender, 'role', '') == "client":
+                sender_display = f"{msg.sender.first_name} {msg.sender.last_name}".strip() or msg.sender.username
+            else:
+                sender_display = f"{msg.sender.first_name} {msg.sender.last_name}".strip() or msg.sender.username
             
+        file_url = msg.file.url if msg.file else None
+        file_name = Path(msg.file.name).name if msg.file else None
+
         message_list.append({
             'sender_id': msg.sender.id,
             'sender_username': msg.sender.username,
@@ -39,8 +46,8 @@ def get_chat_history(request, contact_id):
             'sender_role': getattr(msg.sender, 'role', ''),
             'content': msg.content,
             'time': time_str,
-            'file_url': msg.file.url if msg.file else None,
-            'file_name': msg.file.name.split('/')[-1] if msg.file else None
+            'file_url': file_url,
+            'file_name': file_name
         })
         
     return JsonResponse({
@@ -71,6 +78,8 @@ def upload_attachment(request):
         # Get timestamp
         local_time = timezone.localtime(msg_obj.timestamp)
         time_str = local_time.strftime("%I:%M %p")
+        file_name = Path(msg_obj.file.name).name
+        file_url = msg_obj.file.url
         
         # Broadcast message via Channels
         channel_layer = get_channel_layer()
@@ -82,8 +91,8 @@ def upload_attachment(request):
             'sender_role': getattr(request.user, 'role', ''),
             'recipient_id': recipient.id,
             'time': time_str,
-            'file_url': msg_obj.file.url,
-            'file_name': msg_obj.file.name.split('/')[-1]
+            'file_url': file_url,
+            'file_name': file_name
         }
         
         # Send to both sender and recipient groups
@@ -94,11 +103,13 @@ def upload_attachment(request):
             'status': 'success',
             'message': {
                 'sender_id': request.user.id,
+                'sender_username': request.user.username,
                 'content': msg_obj.content,
-                'file_url': msg_obj.file.url,
-                'file_name': msg_obj.file.name.split('/')[-1],
+                'file_url': file_url,
+                'file_name': file_name,
                 'time': time_str
             }
         })
         
     return JsonResponse({'status': 'error', 'message': 'Invalid request.'}, status=400)
+

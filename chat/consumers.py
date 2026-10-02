@@ -59,6 +59,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     'sender_role': getattr(self.user, 'role', ''),
                     'recipient_id': int(recipient_id),
                     'time': time_str,
+                    'file_url': None,
+                    'file_name': None,
                 }
 
                 # Send to sender's group (synced across open tabs/devices)
@@ -85,6 +87,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'sender_role': event['sender_role'],
             'recipient_id': event['recipient_id'],
             'time': event['time'],
+            'file_url': event.get('file_url'),
+            'file_name': event.get('file_name'),
         }))
 
     @database_sync_to_async

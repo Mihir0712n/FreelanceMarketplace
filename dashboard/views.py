@@ -40,12 +40,29 @@ def client_dashboard(request):
             Q(sender=contact, recipient=request.user)
         ).order_by('-timestamp').first()
 
+        if last_msg:
+            if last_msg.file:
+                from pathlib import Path
+                last_msg_text = f"📎 {Path(last_msg.file.name).name}"
+            else:
+                last_msg_text = last_msg.content
+            last_time = last_msg.timestamp.strftime("%I:%M %p")
+            last_ts = last_msg.timestamp
+        else:
+            last_msg_text = "No messages yet. Start chatting!"
+            last_time = ""
+            last_ts = timezone.make_aware(datetime(1970, 1, 1))
+
+        initials = (contact.first_name[:1] + contact.last_name[:1]).upper() if (contact.first_name or contact.last_name) else contact.username[:2].upper()
+        if not initials:
+            initials = "??"
+
         contacts.append({
             'user': contact,
-            'last_message': last_msg.content if last_msg else "No messages yet. Start chatting!",
-            'last_time': last_msg.timestamp.strftime("%I:%M %p") if last_msg else "",
-            'last_timestamp': last_msg.timestamp if last_msg else timezone.make_aware(datetime(1970, 1, 1)),
-            'initials': (contact.first_name[:1] + contact.last_name[:1]).upper() or contact.username[:2].upper()
+            'last_message': last_msg_text,
+            'last_time': last_time,
+            'last_timestamp': last_ts,
+            'initials': initials
         })
 
     # Sort contacts by last message timestamp (newest first)
@@ -92,12 +109,29 @@ def freelancer_dashboard(request):
             Q(sender=contact, recipient=request.user)
         ).order_by('-timestamp').first()
 
+        if last_msg:
+            if last_msg.file:
+                from pathlib import Path
+                last_msg_text = f"📎 {Path(last_msg.file.name).name}"
+            else:
+                last_msg_text = last_msg.content
+            last_time = last_msg.timestamp.strftime("%I:%M %p")
+            last_ts = last_msg.timestamp
+        else:
+            last_msg_text = "No messages yet. Start chatting!"
+            last_time = ""
+            last_ts = timezone.make_aware(datetime(1970, 1, 1))
+
+        initials = (contact.first_name[:1] + contact.last_name[:1]).upper() if (contact.first_name or contact.last_name) else contact.username[:2].upper()
+        if not initials:
+            initials = "??"
+
         contacts.append({
             'user': contact,
-            'last_message': last_msg.content if last_msg else "No messages yet. Start chatting!",
-            'last_time': last_msg.timestamp.strftime("%I:%M %p") if last_msg else "",
-            'last_timestamp': last_msg.timestamp if last_msg else timezone.make_aware(datetime(1970, 1, 1)),
-            'initials': (contact.first_name[:1] + contact.last_name[:1]).upper() or contact.username[:2].upper()
+            'last_message': last_msg_text,
+            'last_time': last_time,
+            'last_timestamp': last_ts,
+            'initials': initials
         })
 
     # Sort contacts by last message timestamp (newest first)

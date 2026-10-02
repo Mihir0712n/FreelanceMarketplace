@@ -707,16 +707,20 @@
         display: flex;
         flex-direction: column;
         height: 100%;
+        min-height: 0;
         background-color: var(--bg-secondary);
+        overflow: hidden;
     }
 
     .chat-search-bar {
         padding: 16px;
         border-bottom: 1px solid var(--border-color);
+        flex-shrink: 0;
     }
 
     .chat-list {
-        flex: 1;
+        flex: 1 1 0%;
+        min-height: 0;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
@@ -800,7 +804,11 @@
         display: flex;
         flex-direction: column;
         height: 100%;
+        min-height: 0;
+        min-width: 0;
         background-color: var(--bg-primary);
+        overflow: hidden;
+        position: relative;
     }
 
     .chat-window-header {
@@ -810,6 +818,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-shrink: 0;
     }
 
     .chat-active-user {
@@ -819,7 +828,8 @@
     }
 
     .chat-window-messages {
-        flex: 1;
+        flex: 1 1 0%;
+        min-height: 0;
         padding: 24px;
         overflow-y: auto;
         display: flex;
@@ -892,6 +902,25 @@
         display: flex;
         gap: 12px;
         align-items: center;
+        flex-shrink: 0;
+    }
+
+    .chat-file-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        padding: 10px 14px;
+        background: rgba(29, 185, 84, 0.08);
+        border: 1px solid rgba(29, 185, 84, 0.2);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        transition: all var(--transition-fast);
+    }
+
+    .chat-file-card:hover {
+        background: rgba(29, 185, 84, 0.16);
+        border-color: rgba(29, 185, 84, 0.4);
     }
 
     /* Financials & Escrow Visuals */
@@ -1211,10 +1240,27 @@
         .chat-interface {
             grid-template-columns: 1fr;
             height: 550px;
+            position: relative;
         }
 
         .chat-sidebar {
-            display: none; /* Controlled dynamically in JS */
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chat-window {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chat-interface.show-window .chat-sidebar {
+            display: none;
+        }
+
+        .chat-interface.show-window .chat-window {
+            display: flex;
         }
         
         .chat-back-btn {
@@ -1893,7 +1939,7 @@
                 <!-- Contacts column -->
                 <div class="chat-sidebar">
                     <div class="chat-search-bar">
-                        <input type="text" class="form-control-glass" style="padding: 12px 18px; font-size: 0.85rem;" placeholder="Search contacts...">
+                        <input type="text" id="chat-contact-search" class="form-control-glass" style="padding: 12px 18px; font-size: 0.85rem;" placeholder="Search contacts..." oninput="filterChatContacts(this.value)">
                     </div>
                     <div class="chat-list" id="chat-contacts-list">
                         {% for contact in contacts %}
@@ -3160,18 +3206,32 @@
     let activeContactUsername = null;
     const currentUserId = {{ request.user.id }};
 
+    function filterChatContacts(query) {
+        const q = (query || '').toLowerCase().trim();
+        const items = document.querySelectorAll('#chat-contacts-list .chat-item');
+        items.forEach(item => {
+            const name = (item.getAttribute('data-contact-name') || '').toLowerCase();
+            const username = (item.getAttribute('data-contact-username') || '').toLowerCase();
+            if (!q || name.includes(q) || username.includes(q)) {
+                item.style.display = 'flex';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+
     function formatBubbleContent(content, fileUrl, fileName) {
         if (!fileUrl) {
             return content;
         }
         
-        const lowerName = fileName.toLowerCase();
+        const lowerName = (fileName || '').toLowerCase();
         const isImage = lowerName.endsWith('.png') || lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || lowerName.endsWith('.gif') || lowerName.endsWith('.webp');
         
         if (isImage) {
             return `
                 <div class="chat-attachment-image">
-                    <a href="${fileUrl}" target="_blank">
+                    <a href="${fileUrl}" target="_blank" rel="noopener noreferrer">
                         <img src="${fileUrl}" alt="${fileName}" style="max-width: 100%; max-height: 250px; border-radius: var(--radius-sm); margin-bottom: 6px; display: block; border: 1px solid var(--border-color);">
                     </a>
                     <span style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 4px;">
@@ -3182,18 +3242,23 @@
         } else {
             let iconClass = "bi-file-earmark";
             if (lowerName.endsWith('.pdf')) iconClass = "bi-file-earmark-pdf-fill";
-            else if (lowerName.endsWith('.zip') || lowerName.endsWith('.rar') || lowerName.endsWith('.tar') || lowerName.endsWith('.gz')) iconClass = "bi-file-zip-fill";
+            else if (lowerName.endsWith('.zip') || lowerName.endsWith('.rar') || lowerName.endsWith('.tar') || lowerName.endsWith('.gz') || lowerName.endsWith('.7z')) iconClass = "bi-file-zip-fill";
             else if (lowerName.endsWith('.doc') || lowerName.endsWith('.docx')) iconClass = "bi-file-earmark-word-fill";
-            else if (lowerName.endsWith('.xls') || lowerName.endsWith('.xlsx')) iconClass = "bi-file-earmark-excel-fill";
+            else if (lowerName.endsWith('.xls') || lowerName.endsWith('.xlsx') || lowerName.endsWith('.csv')) iconClass = "bi-file-earmark-excel-fill";
             else if (lowerName.endsWith('.ppt') || lowerName.endsWith('.pptx')) iconClass = "bi-file-earmark-slides-fill";
-            else if (lowerName.endsWith('.js') || lowerName.endsWith('.py') || lowerName.endsWith('.html') || lowerName.endsWith('.css') || lowerName.endsWith('.sol')) iconClass = "bi-file-earmark-code-fill";
+            else if (lowerName.endsWith('.js') || lowerName.endsWith('.py') || lowerName.endsWith('.html') || lowerName.endsWith('.css') || lowerName.endsWith('.sol') || lowerName.endsWith('.json') || lowerName.endsWith('.sql')) iconClass = "bi-file-earmark-code-fill";
+            else if (lowerName.endsWith('.txt') || lowerName.endsWith('.md')) iconClass = "bi-file-earmark-text-fill";
+
+            const isDownloadable = !(lowerName.endsWith('.pdf') || isImage);
+            const downloadAttr = isDownloadable ? `download="${fileName}"` : '';
+            const actionText = lowerName.endsWith('.pdf') ? 'Click to view' : 'Click to download';
 
             return `
-                <a href="${fileUrl}" target="_blank" class="chat-file-card" style="display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 10px 14px; background: rgba(29, 185, 84, 0.08); border: 1px solid rgba(29, 185, 84, 0.2); border-radius: var(--radius-sm); color: var(--text-primary); transition: all var(--transition-fast);">
+                <a href="${fileUrl}" ${downloadAttr} target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 10px 14px; background: rgba(29, 185, 84, 0.08); border: 1px solid rgba(29, 185, 84, 0.2); border-radius: var(--radius-sm); color: var(--text-primary); transition: all var(--transition-fast);">
                     <i class="bi ${iconClass}" style="font-size: 1.6rem; color: var(--primary);"></i>
-                    <div style="display: flex; flex-direction: column; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">
-                        <span style="font-weight: 600; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis;">${fileName}</span>
-                        <span style="font-size: 0.75rem; color: var(--text-secondary);">Click to download</span>
+                    <div style="display: flex; flex-direction: column; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px;">
+                        <span style="font-weight: 600; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis;" title="${fileName}">${fileName}</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">${actionText}</span>
                     </div>
                 </a>
             `;
@@ -3263,12 +3328,13 @@
 
             if (isRelatedToActiveChat) {
                 const feed = document.getElementById('chat-bubble-feed');
-                const bubbleClass = data.sender_role === 'client' ? 'incoming' : 'outgoing';
+                const isMe = senderId === currentUserId;
+                const bubbleClass = isMe ? 'outgoing' : 'incoming';
                 
                 const container = document.createElement('div');
                 container.className = `chat-bubble-container ${bubbleClass}`;
                 
-                const senderDisplay = senderId === currentUserId ? "Client" : data.sender_username;
+                const senderDisplay = isMe ? "Client" : data.sender_username;
                 const bubbleHTML = formatBubbleContent(data.message, data.file_url, data.file_name);
                 
                 container.innerHTML = `
@@ -3300,7 +3366,7 @@
             // Update sidebar preview
             const previewEl = document.getElementById(`contact-preview-${contactId}`);
             if (previewEl) {
-                previewEl.innerText = data.message;
+                previewEl.innerText = data.file_name ? `📎 ${data.file_name}` : data.message;
             }
             const timeEl = document.getElementById(`contact-time-${contactId}`);
             if (timeEl) {
@@ -3355,19 +3421,30 @@
                     const feed = document.getElementById('chat-bubble-feed');
                     feed.innerHTML = '';
 
-                    data.messages.forEach(msg => {
-                        const bubbleClass = msg.sender_role === 'client' ? 'incoming' : 'outgoing';
-                        const container = document.createElement('div');
-                        container.className = `chat-bubble-container ${bubbleClass}`;
-                        const bubbleHTML = formatBubbleContent(msg.content, msg.file_url, msg.file_name);
-                        container.innerHTML = `
-                            <div class="chat-bubble">
-                                ${bubbleHTML}
+                    if (data.messages && data.messages.length > 0) {
+                        data.messages.forEach(msg => {
+                            const isMe = msg.sender_id === currentUserId;
+                            const bubbleClass = isMe ? 'outgoing' : 'incoming';
+                            const container = document.createElement('div');
+                            container.className = `chat-bubble-container ${bubbleClass}`;
+                            const bubbleHTML = formatBubbleContent(msg.content, msg.file_url, msg.file_name);
+                            container.innerHTML = `
+                                <div class="chat-bubble">
+                                    ${bubbleHTML}
+                                </div>
+                                <span class="chat-msg-time">${msg.sender_display} at ${msg.time}</span>
+                            `;
+                            feed.appendChild(container);
+                        });
+                    } else {
+                        feed.innerHTML = `
+                            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); text-align: center; padding: 40px 20px;">
+                                <i class="bi bi-chat-dots" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 12px; opacity: 0.6;"></i>
+                                <h4 style="color: var(--text-primary); margin-bottom: 6px;">Start the Conversation</h4>
+                                <p style="font-size: 0.85rem; max-width: 320px;">Send a message or attach a project file to begin collaborating.</p>
                             </div>
-                            <span class="chat-msg-time">${msg.sender_display} at ${msg.time}</span>
                         `;
-                        feed.appendChild(container);
-                    });
+                    }
                     
                     feed.scrollTop = feed.scrollHeight;
                 }
