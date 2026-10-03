@@ -1,4 +1,5 @@
 import json
+import logging
 from django.shortcuts import get_object_or_404
 from django.http import JsonResponse
 from rest_framework.decorators import api_view, permission_classes
@@ -21,14 +22,30 @@ from ai.services.portfolio_analyzer import PortfolioAnalyzerService
 from ai.services.dashboard_insights import DashboardInsightsService
 from ai.serializers import AIConversationSerializer
 
+logger = logging.getLogger(__name__)
+
 
 def get_request_data(request):
-    if request.content_type == 'application/json':
+    """
+    Safely extract parameters across JSON body, DRF request.data, POST, and GET query parameters.
+    """
+    data = {}
+    if hasattr(request, 'data') and isinstance(request.data, dict) and request.data:
+        data.update(request.data)
+    elif request.content_type == 'application/json' and request.body:
         try:
-            return json.loads(request.body.decode('utf-8'))
-        except Exception:
-            return {}
-    return request.POST or request.data
+            parsed = json.loads(request.body.decode('utf-8'))
+            if isinstance(parsed, dict):
+                data.update(parsed)
+        except Exception as e:
+            logger.debug(f"JSON parsing error: {e}")
+    if hasattr(request, 'POST') and request.POST:
+        data.update(request.POST.dict())
+    if hasattr(request, 'GET') and request.GET:
+        for k, v in request.GET.items():
+            if k not in data:
+                data[k] = v
+    return data
 
 
 @api_view(['POST'])
@@ -132,7 +149,8 @@ def project_match_view(request, project_id=None):
         project_id = data.get('project_id')
 
     if not project_id:
-        return Response({'success': False, 'status': 'error', 'message': 'project_id is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        logger.warning(f"project_match_view missing project_id from user {request.user.id}")
+        return Response({'success': False, 'status': 'error', 'message': 'Unable to calculate match. Please select a valid project.'}, status=status.HTTP_400_BAD_REQUEST)
 
     project = get_object_or_404(Project, id=project_id)
     match_result = ProjectMatchingService.match_project(request.user, project)
@@ -159,7 +177,8 @@ def project_analyze_view(request, project_id=None):
         project_id = data.get('project_id')
 
     if not project_id:
-        return Response({'success': False, 'status': 'error', 'message': 'project_id is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        logger.warning(f"project_analyze_view missing project_id from user {request.user.id}")
+        return Response({'success': False, 'status': 'error', 'message': 'Unable to analyze project. Please select a valid project.'}, status=status.HTTP_400_BAD_REQUEST)
 
     project = get_object_or_404(Project, id=project_id)
     analysis = ProjectAnalyzerService.analyze_project(request.user, project)
@@ -183,7 +202,8 @@ def generate_proposal_view(request):
     custom_instructions = data.get('custom_instructions', '')
 
     if not project_id:
-        return Response({'success': False, 'status': 'error', 'message': 'project_id is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        logger.warning(f"generate_proposal_view missing project_id from user {request.user.id}")
+        return Response({'success': False, 'status': 'error', 'message': 'Unable to generate suggestions. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
 
     project = get_object_or_404(Project, id=project_id)
     proposal_data = ProposalGeneratorService.generate_proposal(
@@ -213,11 +233,20 @@ def improve_proposal_view(request):
     mode = data.get('mode', 'improve') # improve, shorten, professional
 
     if not pitch:
-        return Response({'success': False, 'status': 'error', 'message': 'pitch/draft_text is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        logger.warning(f"improve_proposal_view empty proposal text from user {request.user.id}")
+        return Response({
+            'success': False,
+            'status': 'error',
+            'message': 'Please write or generate a proposal first.',
+            'error': 'Please write or generate a proposal first.'
+        }, status=status.HTTP_400_BAD_REQUEST)
 
     project = None
     if project_id:
-        project = Project.objects.filter(id=project_id).first()
+        try:
+            project = Project.objects.filter(id=project_id).first()
+        except Exception:
+            project = None
 
     improved_data = ProposalGeneratorService.improve_proposal(
         freelancer=request.user,
@@ -286,7 +315,8 @@ def pricing_assistant_view(request):
     project_id = data.get('project_id')
 
     if not project_id:
-        return Response({'success': False, 'status': 'error', 'message': 'project_id is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        logger.warning(f"pricing_assistant_view missing project_id from user {request.user.id}")
+        return Response({'success': False, 'status': 'error', 'message': 'Unable to generate suggestions. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
 
     project = get_object_or_404(Project, id=project_id)
     pricing = PricingAssistantService.get_pricing_estimate(request.user, project)
@@ -318,7 +348,8 @@ def interview_prep_view(request, project_id=None):
     action = data.get('action', 'generate_questions') # generate_questions, evaluate_answer
 
     if not project_id:
-        return Response({'success': False, 'status': 'error', 'message': 'project_id is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        logger.warning(f"interview_prep_view missing project_id from user {request.user.id}")
+        return Response({'success': False, 'status': 'error', 'message': 'Unable to prepare interview. Please select a valid project.'}, status=status.HTTP_400_BAD_REQUEST)
 
     project = get_object_or_404(Project, id=project_id)
 

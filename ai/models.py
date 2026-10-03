@@ -89,6 +89,8 @@ class AIProposalGeneration(models.Model):
     project = models.ForeignKey(
         Project,
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name='ai_proposals'
     )
     freelancer = models.ForeignKey(

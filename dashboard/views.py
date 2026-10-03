@@ -5,12 +5,12 @@ from django.utils import timezone
 from datetime import datetime
 from projects.models import Project
 from proposals.models import Proposal
-from chat.models import Message
+from chat.models import Message, ConnectionRequest
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
-# Create your views here.
+
 def home(request):
     return render(request, "home.html")
 
@@ -31,10 +31,27 @@ def client_dashboard(request):
     total_proposals = Proposal.objects.filter(project__client=request.user).count()
     recent_proposals = Proposal.objects.filter(project__client=request.user).select_related('project', 'freelancer').order_by('-created_at')[:10]
 
-    # Fetch real contacts (freelancers) for client
-    freelancers = User.objects.filter(role='freelancer')
+    # Auto-sync accepted proposals into connections
+    accepted_proposal_fl_ids = Proposal.objects.filter(
+        project__client=request.user, status='accepted'
+    ).values_list('freelancer_id', flat=True)
+    for fl_id in accepted_proposal_fl_ids:
+        ConnectionRequest.objects.get_or_create(
+            client=request.user, freelancer_id=fl_id,
+            defaults={'status': 'accepted'}
+        )
+
+    # Fetch ONLY accepted connected freelancers for client chat
+    accepted_connections = ConnectionRequest.objects.filter(
+        client=request.user,
+        status='accepted'
+    ).select_related('freelancer', 'freelancer__freelancer_profile')
+
+    connected_freelancer_ids = [c.freelancer_id for c in accepted_connections]
+    connected_freelancers = User.objects.filter(id__in=connected_freelancer_ids)
+
     contacts = []
-    for contact in freelancers:
+    for contact in connected_freelancers:
         last_msg = Message.objects.filter(
             Q(sender=request.user, recipient=contact) |
             Q(sender=contact, recipient=request.user)
@@ -49,7 +66,7 @@ def client_dashboard(request):
             last_time = last_msg.timestamp.strftime("%I:%M %p")
             last_ts = last_msg.timestamp
         else:
-            last_msg_text = "No messages yet. Start chatting!"
+            last_msg_text = "Connection accepted. Start chatting!"
             last_time = ""
             last_ts = timezone.make_aware(datetime(1970, 1, 1))
 
@@ -69,7 +86,15 @@ def client_dashboard(request):
     contacts.sort(key=lambda x: x['last_timestamp'], reverse=True)
 
     from accounts.models import FreelancerProfile
-    freelancer_profiles = FreelancerProfile.objects.select_related('user').prefetch_related('skills').all()
+    freelancer_profiles = list(FreelancerProfile.objects.select_related('user').prefetch_related('skills').all())
+
+    # Map connection statuses for Find Talent UI
+    connection_map = {
+        req.freelancer_id: req.status
+        for req in ConnectionRequest.objects.filter(client=request.user)
+    }
+    for fl in freelancer_profiles:
+        fl.connection_status = connection_map.get(fl.user_id, 'none')
 
     context = {
         'client_projects': client_projects,
@@ -100,10 +125,30 @@ def freelancer_dashboard(request):
     active_contracts_count = Proposal.objects.filter(freelancer=request.user, status='accepted').count()
     bid_project_ids = list(freelancer_proposals.values_list('project_id', flat=True))
 
-    # Fetch real contacts (clients) for freelancer
-    clients = User.objects.filter(role='client')
+    # Auto-sync accepted proposals into connections
+    accepted_proposal_client_ids = Proposal.objects.filter(
+        freelancer=request.user, status='accepted'
+    ).values_list('project__client_id', flat=True)
+    for cl_id in accepted_proposal_client_ids:
+        ConnectionRequest.objects.get_or_create(
+            client_id=cl_id, freelancer=request.user,
+            defaults={'status': 'accepted'}
+        )
+
+    # Incoming connection requests for freelancer
+    incoming_connections = ConnectionRequest.objects.filter(
+        freelancer=request.user
+    ).select_related('client', 'client__client_profile').order_by('-created_at')
+    
+    pending_connections = incoming_connections.filter(status='pending')
+    pending_connections_count = pending_connections.count()
+
+    # Fetch ONLY accepted connected clients for freelancer chat
+    accepted_client_ids = incoming_connections.filter(status='accepted').values_list('client_id', flat=True)
+    connected_clients = User.objects.filter(id__in=accepted_client_ids)
+
     contacts = []
-    for contact in clients:
+    for contact in connected_clients:
         last_msg = Message.objects.filter(
             Q(sender=request.user, recipient=contact) |
             Q(sender=contact, recipient=request.user)
@@ -118,7 +163,7 @@ def freelancer_dashboard(request):
             last_time = last_msg.timestamp.strftime("%I:%M %p")
             last_ts = last_msg.timestamp
         else:
-            last_msg_text = "No messages yet. Start chatting!"
+            last_msg_text = "Connection accepted. Start chatting!"
             last_time = ""
             last_ts = timezone.make_aware(datetime(1970, 1, 1))
 
@@ -170,6 +215,9 @@ def freelancer_dashboard(request):
         'active_contracts_count': active_contracts_count,
         'bid_project_ids': bid_project_ids,
         'contacts': contacts,
+        'incoming_connections': incoming_connections,
+        'pending_connections': pending_connections,
+        'pending_connections_count': pending_connections_count,
         'freelancer_profile': freelancer_profile,
     }
     return render(request, "dashboard/freelancer_dashboard.html", context)

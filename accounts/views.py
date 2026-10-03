@@ -527,9 +527,22 @@ def freelancer_profile_view(request, username):
         
     profile = get_object_or_404(FreelancerProfile, user=user)
     
+    connection_status = 'none'
+    connection_request = None
+    if request.user.is_authenticated:
+        if request.user.id == user.id:
+            connection_status = 'self'
+        elif request.user.role == 'client' or request.user.is_superuser:
+            from chat.models import ConnectionRequest
+            connection_request = ConnectionRequest.objects.filter(client=request.user, freelancer=user).first()
+            if connection_request:
+                connection_status = connection_request.status
+
     context = {
         'freelancer': user,
         'profile': profile,
+        'connection_status': connection_status,
+        'connection_request': connection_request,
     }
     return render(request, 'accounts/freelancer_profile.html', context)
 

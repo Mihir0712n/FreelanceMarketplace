@@ -312,6 +312,39 @@
                 {% endif %}
             </div>
             
+            <!-- Dynamic Connection / Contact Action for Client -->
+            <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px;" id="profile-action-container">
+                {% if request.user.is_authenticated %}
+                    {% if request.user.role == 'client' or request.user.is_superuser %}
+                        {% if connection_status == 'pending' %}
+                            <button type="button" class="btn btn-secondary w-100" id="btn-profile-connect" disabled style="opacity: 0.85; cursor: not-allowed; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;">
+                                <i class="bi bi-clock-history"></i> Request Sent
+                            </button>
+                        {% elif connection_status == 'accepted' %}
+                            <a href="/?tab=messages&contact={{ freelancer.id }}" class="btn btn-primary w-100" id="btn-profile-connect" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none;">
+                                <i class="bi bi-chat-dots-fill"></i> Message
+                            </a>
+                        {% elif connection_status == 'declined' %}
+                            <button type="button" class="btn btn-primary w-100" id="btn-profile-connect" onclick="sendProfileConnectionRequest('{{ freelancer.username }}')" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;">
+                                <i class="bi bi-arrow-repeat"></i> Connect Again
+                            </button>
+                        {% else %}
+                            <button type="button" class="btn btn-primary w-100" id="btn-profile-connect" onclick="sendProfileConnectionRequest('{{ freelancer.username }}')" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;">
+                                <i class="bi bi-person-plus-fill"></i> Connect
+                            </button>
+                        {% endif %}
+                    {% elif connection_status == 'self' %}
+                        <a href="/#settings" class="btn btn-secondary w-100" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none;">
+                            <i class="bi bi-pencil-square"></i> Edit Profile
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none;">
+                        <i class="bi bi-person-plus-fill"></i> Connect
+                    </a>
+                {% endif %}
+            </div>
+            
             <!-- Portfolio and Social Profiles -->
             <div class="social-links">
                 {% if profile.portfolio_website %}
@@ -403,4 +436,67 @@
         
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function sendProfileConnectionRequest(username) {
+    const btn = document.getElementById('btn-profile-connect');
+    const originalContent = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Sending...';
+    }
+
+    try {
+        const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+        const response = await fetch('/chat/api/connect/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ username: username })
+        });
+
+        const data = await response.json();
+        if (response.ok && (data.status === 'success' || data.connection_status === 'pending')) {
+            showApexToast(data.message || "Connection request sent successfully.", "success", "Connection Request");
+            if (btn) {
+                btn.className = "btn btn-secondary w-100";
+                btn.style.opacity = "0.85";
+                btn.style.cursor = "not-allowed";
+                btn.disabled = true;
+                btn.innerHTML = '<i class="bi bi-clock-history"></i> Request Sent';
+            }
+        } else if (data.connection_status === 'accepted') {
+            showApexToast(data.message || "You are already connected with this freelancer.", "info", "Connected");
+            if (btn) {
+                const container = document.getElementById('profile-action-container');
+                if (container) {
+                    container.innerHTML = `
+                        <a href="/?tab=messages&contact={{ freelancer.id }}" class="btn btn-primary w-100" id="btn-profile-connect" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none;">
+                            <i class="bi bi-chat-dots-fill"></i> Message
+                        </a>
+                    `;
+                }
+            }
+        } else {
+            showApexToast(data.message || "Could not send connection request.", "warning", "Notice");
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+            }
+        }
+    } catch (err) {
+        console.error("Profile connection error:", err);
+        showApexToast("Unable to send request. Please try again.", "error", "Network Error");
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalContent;
+        }
+    }
+}
+</script>
 {% endblock %}

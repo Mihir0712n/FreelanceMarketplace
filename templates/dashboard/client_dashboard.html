@@ -2261,7 +2261,15 @@
                          </div>
                          <div style="display: flex; gap: 10px;">
                              <a href="/accounts/freelancers/{{ fl.user.username }}/" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color);">View Profile</a>
-                             <button type="button" class="btn btn-primary btn-sm" onclick="inviteFreelancer('{{ fl.user.username }}')">Invite to Gig</button>
+                             {% if fl.connection_status == 'pending' %}
+                                 <button type="button" class="btn btn-secondary btn-sm" id="talent-connect-btn-{{ fl.user.username }}" disabled style="opacity:0.85; cursor:not-allowed;"><i class="bi bi-clock-history"></i> Request Sent</button>
+                             {% elif fl.connection_status == 'accepted' %}
+                                 <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithContact({{ fl.user.id }})"><i class="bi bi-chat-dots-fill"></i> Message</button>
+                             {% elif fl.connection_status == 'declined' %}
+                                 <button type="button" class="btn btn-primary btn-sm" id="talent-connect-btn-{{ fl.user.username }}" onclick="handleDashboardConnect('{{ fl.user.username }}', this, {{ fl.user.id }})"><i class="bi bi-arrow-repeat"></i> Connect Again</button>
+                             {% else %}
+                                 <button type="button" class="btn btn-primary btn-sm" id="talent-connect-btn-{{ fl.user.username }}" onclick="handleDashboardConnect('{{ fl.user.username }}', this, {{ fl.user.id }})"><i class="bi bi-person-plus-fill"></i> Connect</button>
+                             {% endif %}
                          </div>
                      </div>
                 </div>
@@ -3487,13 +3495,29 @@
         input.value = '';
     }
 
-    // Initialize WebSockets and load first contact on load
+    // Initialize WebSockets and load contact / tab on load
     document.addEventListener("DOMContentLoaded", function() {
         initWebSocket();
-        const firstContact = document.querySelector('.chat-item');
-        if (firstContact) {
-            const contactId = firstContact.getAttribute('data-contact-id');
-            selectContact(parseInt(contactId));
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        const contactParam = urlParams.get('contact');
+
+        if (tabParam) {
+            switchTab(tabParam);
+        }
+
+        if (contactParam) {
+            switchTab('messages');
+            setTimeout(() => {
+                selectContact(parseInt(contactParam));
+            }, 200);
+        } else {
+            const firstContact = document.querySelector('.chat-item');
+            if (firstContact) {
+                const contactId = firstContact.getAttribute('data-contact-id');
+                selectContact(parseInt(contactId));
+            }
         }
     });
 
@@ -3570,9 +3594,67 @@
         }
     }
 
-    // Invite freelancer helper
-    function inviteFreelancer(username) {
-        showApexToast(`Invitation sent to @${username} to bid on your open projects!`, "success", "Invitation Sent");
+    // Connect with freelancer helper
+    async function handleDashboardConnect(username, btnEl, contactId) {
+        if (!btnEl) btnEl = document.getElementById(`talent-connect-btn-${username}`);
+        const originalHtml = btnEl ? btnEl.innerHTML : '';
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Sending...';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch('/chat/api/connect/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ username: username })
+            });
+
+            const data = await response.json();
+            if (response.ok && (data.status === 'success' || data.connection_status === 'pending')) {
+                showApexToast(data.message || "Connection request sent successfully.", "success", "Connection Request");
+                if (btnEl) {
+                    btnEl.className = 'btn btn-secondary btn-sm';
+                    btnEl.style.opacity = '0.85';
+                    btnEl.style.cursor = 'not-allowed';
+                    btnEl.disabled = true;
+                    btnEl.innerHTML = '<i class="bi bi-clock-history"></i> Request Sent';
+                }
+            } else if (data.connection_status === 'accepted') {
+                showApexToast(data.message || "You are already connected with this freelancer.", "info", "Connected");
+                if (btnEl) {
+                    btnEl.className = 'btn btn-primary btn-sm';
+                    btnEl.disabled = false;
+                    btnEl.onclick = () => openChatWithContact(contactId);
+                    btnEl.innerHTML = '<i class="bi bi-chat-dots-fill"></i> Message';
+                }
+            } else {
+                showApexToast(data.message || "Could not send connection request.", "warning", "Notice");
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = originalHtml;
+                }
+            }
+        } catch (err) {
+            console.error("Dashboard connect error:", err);
+            showApexToast("Unable to send request. Please try again.", "error", "Network Error");
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = originalHtml;
+            }
+        }
+    }
+
+    function openChatWithContact(contactId) {
+        switchTab('messages');
+        setTimeout(() => {
+            selectContact(contactId);
+        }, 150);
     }
 
     // Saved Freelancers logic using localStorage

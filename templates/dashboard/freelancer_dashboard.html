@@ -1479,6 +1479,7 @@
             <li><a class="sidebar-link active" data-tab="dashboard-overview"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
             <li><a class="sidebar-link" data-tab="browse-jobs"><i class="bi bi-search"></i> Browse Jobs</a></li>
             <li><a class="sidebar-link" data-tab="my-proposals"><i class="bi bi-file-earmark-text"></i> My Proposals</a></li>
+            <li><a class="sidebar-link" data-tab="connection-requests"><i class="bi bi-people"></i> Connection Requests {% if pending_connections_count %}<span class="badge conn-pending-badge" style="background:var(--primary); color:#000; font-size:0.72rem; border-radius:99px; padding:2px 7px; margin-left:6px; font-weight:700;">{{ pending_connections_count }}</span>{% endif %}</a></li>
             <li><a class="sidebar-link" data-tab="messages"><i class="bi bi-chat-text"></i> Messages</a></li>
             <li><a class="sidebar-link" data-tab="earnings"><i class="bi bi-wallet2"></i> Earnings</a></li>
             <li><a class="sidebar-link" data-tab="settings"><i class="bi bi-gear"></i> Settings</a></li>
@@ -1541,6 +1542,52 @@
                     <span class="status-badge active"><i class="bi bi-patch-check-fill"></i> APEX VETTED</span>
                 </div>
             </div>
+
+            <!-- Incoming Connection Requests Alert Section -->
+            {% if pending_connections %}
+            <div class="panel-card" style="margin-bottom: 24px; border: 1px solid rgba(29, 185, 84, 0.35); background: rgba(29, 185, 84, 0.04);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="bi bi-people-fill" style="color: var(--primary); font-size: 1.25rem;"></i>
+                        <h3 style="margin: 0; font-weight: 700; color: var(--text-primary); font-size: 1.15rem;">Incoming Connection Requests ({{ pending_connections_count }})</h3>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('connection-requests')">View All</button>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+                    {% for req in pending_connections %}
+                    <div class="client-posting-card" id="overview-conn-card-{{ req.id }}" style="padding: 16px; margin-bottom: 0; background: var(--bg-secondary);">
+                        <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 12px;">
+                            <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--bg-tertiary); overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border-color); flex-shrink: 0;">
+                                {% if req.client.profile_picture %}
+                                <img src="{{ req.client.profile_picture.url }}" alt="{{ req.client.username }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                <span style="font-weight: 700; color: var(--text-muted);">{{ req.client.username|slice:":2"|upper }}</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h4 style="font-weight: 700; color: var(--text-primary); margin: 0 0 2px 0; font-size: 0.95rem;">{{ req.client.get_full_name|default:req.client.username }}</h4>
+                                <p style="color: var(--text-secondary); font-size: 0.8rem; margin: 0;">Wants to connect with you &bull; {{ req.created_at|date:"M d, Y" }}</p>
+                            </div>
+                        </div>
+                        {% if req.client.client_profile.company_name or req.client.client_profile.job_title %}
+                        <p style="color: var(--text-secondary); font-size: 0.82rem; line-height: 1.4; margin-bottom: 14px;">
+                            {{ req.client.client_profile.company_name }}{% if req.client.client_profile.job_title %} &bull; {{ req.client.client_profile.job_title }}{% endif %}
+                        </p>
+                        {% endif %}
+                        <div id="overview-conn-actions-{{ req.id }}" style="display: flex; gap: 8px;">
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-accept-conn-ov-{{ req.id }}" onclick="acceptConnectionRequest({{ req.id }}, '{{ req.client.username }}', {{ req.client.id }})">
+                                <i class="bi bi-check-lg"></i> Accept
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-decline-conn-ov-{{ req.id }}" onclick="declineConnectionRequest({{ req.id }})">
+                                <i class="bi bi-x-lg"></i> Decline
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
 
             <!-- Quick Metrics -->
             <div class="stats-grid">
@@ -1888,6 +1935,100 @@
                           {% endif %}
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             CONNECTION REQUESTS PANEL
+             ============================================== -->
+        <div id="connection-requests" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Connection Requests</h1>
+                    <p style="color: var(--text-secondary);">Manage client connection requests to establish direct collaboration and unlock messaging channels.</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
+                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0;">
+                        <i class="bi bi-people-fill" style="color: var(--primary); margin-right: 8px;"></i> Incoming Client Requests
+                    </h3>
+                    <span class="status-badge active" style="font-size: 0.8rem;">{{ pending_connections_count }} Pending</span>
+                </div>
+
+                <div class="overview-projects-list" id="connection-requests-grid">
+                    {% for req in incoming_connections %}
+                    <div class="client-posting-card" id="conn-card-{{ req.id }}" style="padding: 20px; position: relative; display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+                            <div style="display: flex; gap: 16px; align-items: center;">
+                                <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--bg-tertiary); overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border-color); flex-shrink: 0;">
+                                    {% if req.client.profile_picture %}
+                                    <img src="{{ req.client.profile_picture.url }}" alt="{{ req.client.username }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% else %}
+                                    <span style="font-weight: 700; font-size: 1.2rem; color: var(--text-muted);">{{ req.client.username|slice:":2"|upper }}</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h4 style="font-weight: 700; color: var(--text-primary); margin: 0 0 4px 0; font-size: 1.05rem;">{{ req.client.get_full_name|default:req.client.username }}</h4>
+                                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">
+                                        @{{ req.client.username }} &bull; Wants to connect with you
+                                    </p>
+                                </div>
+                            </div>
+                            <div>
+                                {% if req.status == 'pending' %}
+                                    <span class="status-badge active" style="background: rgba(234, 179, 8, 0.15); color: var(--warning); border: 1px solid rgba(234, 179, 8, 0.3);">Pending Response</span>
+                                {% elif req.status == 'accepted' %}
+                                    <span class="status-badge active" style="background: rgba(29, 185, 84, 0.15); color: var(--success); border: 1px solid rgba(29, 185, 84, 0.3);">Connected</span>
+                                {% elif req.status == 'declined' %}
+                                    <span class="status-badge" style="background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3);">Declined</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if req.client.client_profile %}
+                        <div style="background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); padding: 12px 14px; border: 1px solid var(--border-color);">
+                            <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px;">
+                                {% if req.client.client_profile.company_name %}
+                                <span><i class="bi bi-building" style="color: var(--primary);"></i> {{ req.client.client_profile.company_name }}</span>
+                                {% endif %}
+                                {% if req.client.client_profile.job_title %}
+                                <span><i class="bi bi-briefcase" style="color: var(--primary);"></i> {{ req.client.client_profile.job_title }}</span>
+                                {% endif %}
+                                {% if req.client.client_profile.city and req.client.client_profile.country %}
+                                <span><i class="bi bi-geo-alt" style="color: var(--primary);"></i> {{ req.client.client_profile.city }}, {{ req.client.client_profile.country }}</span>
+                                {% endif %}
+                                <span><i class="bi bi-clock" style="color: var(--text-muted);"></i> Requested on {{ req.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            {% if req.client.client_profile.bio %}
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.4;">{{ req.client.client_profile.bio|truncatechars:180 }}</p>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div style="display: flex; justify-content: flex-end; gap: 10px; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px;" id="conn-actions-{{ req.id }}">
+                            {% if req.status == 'pending' %}
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-decline-conn-{{ req.id }}" onclick="declineConnectionRequest({{ req.id }})">
+                                    <i class="bi bi-x-lg"></i> Decline
+                                </button>
+                                <button type="button" class="btn btn-primary btn-sm" id="btn-accept-conn-{{ req.id }}" onclick="acceptConnectionRequest({{ req.id }}, '{{ req.client.username }}', {{ req.client.id }})">
+                                    <i class="bi bi-check-lg"></i> Accept Request
+                                </button>
+                            {% elif req.status == 'accepted' %}
+                                <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithContact({{ req.client.id }})">
+                                    <i class="bi bi-chat-dots-fill"></i> Message Client
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="text-align: center; color: var(--text-secondary); padding: 40px;">
+                        <i class="bi bi-inbox" style="font-size: 2.5rem; color: var(--text-muted); display: block; margin-bottom: 10px;"></i>
+                        <p style="font-size: 0.95rem; margin-bottom: 0;">No incoming connection requests at this time.</p>
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
         </div>
@@ -2941,14 +3082,22 @@
 
     function aiCopyProposalPitch() {
         const pitchEl = document.getElementById('proposal-bid-pitch');
-        if (!pitchEl || !pitchEl.value.trim()) {
-            showApexToast("No pitch content to copy yet.", "warning", "Clipboard");
+        const pitchText = pitchEl ? pitchEl.value.trim() : '';
+        if (!pitchText) {
+            showApexToast("Please write or generate a proposal first.", "warning", "Proposal Required");
             return;
         }
-        navigator.clipboard.writeText(pitchEl.value.trim()).then(() => {
-            showApexToast("Proposal pitch copied to clipboard.", "success", "Copied");
-        }).catch(() => {
-            showApexToast("Could not access clipboard.", "error", "Clipboard Error");
+        navigator.clipboard.writeText(pitchText).then(() => {
+            showApexToast("Proposal copied successfully.", "success", "Clipboard");
+        }).catch((err) => {
+            console.error("Clipboard copy failed:", err);
+            try {
+                pitchEl.select();
+                document.execCommand('copy');
+                showApexToast("Proposal copied successfully.", "success", "Clipboard");
+            } catch (e) {
+                showApexToast("Could not access clipboard.", "error", "Clipboard Error");
+            }
         });
     }
 
@@ -2956,7 +3105,7 @@
     async function aiPricingEstimate() {
         const projectId = document.getElementById('proposal-project-id')?.value || currentProposalProjectId;
         if (!projectId) {
-            showApexToast("Please select a project first.", "warning", "Project Required");
+            showApexToast("Unable to generate suggestions. Please select a project.", "warning", "Selection Required");
             return;
         }
 
@@ -2981,8 +3130,8 @@
 
             const data = await response.json();
             if (response.ok && data.status === 'success') {
-                const suggestedBid = data.suggested_bid || (data.pricing_strategy && data.pricing_strategy.suggested_bid);
-                const suggestedTimeline = data.suggested_timeline || (data.pricing_strategy && data.pricing_strategy.suggested_timeline);
+                const suggestedBid = data.suggested_bid || (data.pricing_strategy && data.pricing_strategy.suggested_bid) || (data.data && data.data.recommended_bid);
+                const suggestedTimeline = data.suggested_timeline || (data.pricing_strategy && data.pricing_strategy.suggested_timeline) || (data.data && data.data.suggested_timeline);
 
                 if (suggestedBid) {
                     document.getElementById('proposal-bid-rate').value = Math.round(suggestedBid);
@@ -3004,13 +3153,13 @@
                     }
                 }
 
-                showApexToast(`AI Suggestion: $${Math.round(suggestedBid || 0)} (${suggestedTimeline || '2 to 4 weeks'}). ${data.rationale || ''}`, "success", "💰 AI Pricing Estimate");
+                showApexToast(`Suggested Bid: $${Math.round(suggestedBid || 0).toLocaleString()} | Timeline: ${suggestedTimeline || '2 to 4 weeks'}`, "success", "💰 AI Pricing Suggestion");
             } else {
-                showApexToast(data.message || "Could not calculate pricing estimate.", "error", "Pricing Estimate");
+                showApexToast(data.message || "Unable to generate suggestions. Please try again.", "error", "Pricing Estimate");
             }
         } catch (err) {
-            console.error(err);
-            showApexToast("Network error calculating pricing estimate.", "error", "Pricing Error");
+            console.error("Pricing Estimate Error:", err);
+            showApexToast("Unable to generate suggestions. Please try again.", "error", "Pricing Error");
         } finally {
             if (statusBar) statusBar.style.display = 'none';
         }
@@ -3020,7 +3169,7 @@
     async function aiGenerateProposal() {
         const projectId = document.getElementById('proposal-project-id')?.value || currentProposalProjectId;
         if (!projectId) {
-            showApexToast("Please select a valid project first.", "warning", "Project Required");
+            showApexToast("Unable to generate suggestions. Please try again.", "warning", "Project Required");
             return;
         }
 
@@ -3052,15 +3201,16 @@
 
             const data = await response.json();
             if (response.ok && data.status === 'success' && data.proposal) {
-                pitchEl.value = data.proposal.pitch || data.proposal.cover_letter || '';
+                const generatedPitch = data.proposal.pitch || data.pitch || data.proposal.cover_letter || '';
+                pitchEl.value = generatedPitch;
                 updatePitchCharCount(pitchEl.value);
                 showApexToast("Tailored proposal draft generated based on your verified skills & experience!", "success", "✨ Pitch Generated");
             } else {
-                showApexToast(data.message || "Failed to generate AI proposal.", "error", "AI Error");
+                showApexToast(data.message || "Unable to generate proposal. Please try again.", "error", "AI Error");
             }
         } catch (err) {
-            console.error(err);
-            showApexToast("Network error while communicating with AI.", "error", "AI Connection Error");
+            console.error("AI Proposal Generation Error:", err);
+            showApexToast("Unable to generate proposal. Please try again.", "error", "AI Connection Error");
         } finally {
             if (statusBar) statusBar.style.display = 'none';
             if (genBtn) genBtn.disabled = false;
@@ -3070,10 +3220,11 @@
     // 3. AI Proposal Pitch Improver
     async function aiImproveProposal(mode = 'improve') {
         const pitchEl = document.getElementById('proposal-bid-pitch');
-        const currentPitch = pitchEl?.value?.trim() || '';
+        const currentPitch = pitchEl ? pitchEl.value.trim() : '';
+        const projectId = document.getElementById('proposal-project-id')?.value || currentProposalProjectId;
 
         if (!currentPitch) {
-            showApexToast("Please write or generate a draft proposal first before improving.", "warning", "Draft Required");
+            showApexToast("Please write or generate a proposal first.", "warning", "Proposal Required");
             return;
         }
 
@@ -3101,6 +3252,7 @@
                 },
                 body: JSON.stringify({
                     draft_text: currentPitch,
+                    project_id: projectId,
                     mode: mode
                 })
             });
@@ -3109,13 +3261,18 @@
             if (response.ok && data.status === 'success' && data.improved_pitch) {
                 pitchEl.value = data.improved_pitch;
                 updatePitchCharCount(pitchEl.value);
-                showApexToast(`Proposal pitch successfully updated (${mode} mode)!`, "success", "✨ AI Refined");
+                const modeSuccessTitles = {
+                    'improve': '⚡ Proposal Enhanced',
+                    'shorten': '✂️ Proposal Shortened',
+                    'professional': '👔 Professional Tone Applied'
+                };
+                showApexToast(`Proposal successfully updated!`, "success", modeSuccessTitles[mode] || "✨ AI Refined");
             } else {
-                showApexToast(data.message || "Failed to improve proposal.", "error", "Refinement Notice");
+                showApexToast(data.message || "Unable to refine proposal. Please try again.", "error", "Refinement Notice");
             }
         } catch (err) {
-            console.error(err);
-            showApexToast("Network error during proposal refinement.", "error", "AI Error");
+            console.error("AI Proposal Improvement Error:", err);
+            showApexToast("Unable to refine proposal. Please try again.", "error", "AI Error");
         } finally {
             if (statusBar) statusBar.style.display = 'none';
         }
@@ -4009,13 +4166,173 @@
         input.value = '';
     }
 
-    // Initialize WebSockets and load first contact on load
+    // Helper to programmatically switch dashboard tabs
+    function switchTab(tabId) {
+        const sidebarLink = document.querySelector(`.sidebar-link[data-tab="${tabId}"]`);
+        if (sidebarLink) {
+            sidebarLink.click();
+        }
+    }
+
+    // Accept incoming connection request
+    async function acceptConnectionRequest(requestId, clientUsername, clientId) {
+        const btnAccept = document.getElementById(`btn-accept-conn-${requestId}`) || document.getElementById(`btn-accept-conn-ov-${requestId}`);
+        const btnDecline = document.getElementById(`btn-decline-conn-${requestId}`) || document.getElementById(`btn-decline-conn-ov-${requestId}`);
+        const origText = btnAccept ? btnAccept.innerHTML : '';
+        if (btnAccept) {
+            btnAccept.disabled = true;
+            btnAccept.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Accepting...';
+        }
+        if (btnDecline) btnDecline.disabled = true;
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch(`/chat/api/connections/${requestId}/accept/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            const data = await response.json();
+            if (response.ok && data.status === 'success') {
+                showApexToast(data.message || "Connection accepted! You can now chat.", "success", "Connection Accepted");
+                
+                const actionsContainer = document.getElementById(`conn-actions-${requestId}`);
+                if (actionsContainer) {
+                    actionsContainer.innerHTML = `
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithContact(${clientId})">
+                            <i class="bi bi-chat-dots-fill"></i> Message Client
+                        </button>
+                    `;
+                }
+                const overviewActions = document.getElementById(`overview-conn-actions-${requestId}`);
+                if (overviewActions) {
+                    overviewActions.innerHTML = `
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithContact(${clientId})">
+                            <i class="bi bi-chat-dots-fill"></i> Message
+                        </button>
+                    `;
+                }
+                
+                // Decrement badge count
+                const badges = document.querySelectorAll('.conn-pending-badge');
+                badges.forEach(b => {
+                    let count = parseInt(b.innerText || '1') - 1;
+                    if (count <= 0) b.style.display = 'none';
+                    else b.innerText = count;
+                });
+            } else {
+                showApexToast(data.message || "Failed to accept connection.", "error", "Error");
+                if (btnAccept) {
+                    btnAccept.disabled = false;
+                    btnAccept.innerHTML = origText;
+                }
+                if (btnDecline) btnDecline.disabled = false;
+            }
+        } catch (err) {
+            console.error("Accept connection error:", err);
+            showApexToast("Unable to accept request. Please try again.", "error", "Network Error");
+            if (btnAccept) {
+                btnAccept.disabled = false;
+                btnAccept.innerHTML = origText;
+            }
+            if (btnDecline) btnDecline.disabled = false;
+        }
+    }
+
+    // Decline incoming connection request
+    async function declineConnectionRequest(requestId) {
+        const btnAccept = document.getElementById(`btn-accept-conn-${requestId}`) || document.getElementById(`btn-accept-conn-ov-${requestId}`);
+        const btnDecline = document.getElementById(`btn-decline-conn-${requestId}`) || document.getElementById(`btn-decline-conn-ov-${requestId}`);
+        if (btnDecline) {
+            btnDecline.disabled = true;
+            btnDecline.innerHTML = '<i class="bi bi-arrow-repeat spin"></i>';
+        }
+        if (btnAccept) btnAccept.disabled = true;
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch(`/chat/api/connections/${requestId}/decline/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            const data = await response.json();
+            if (response.ok && data.status === 'success') {
+                showApexToast("Connection request declined.", "info", "Request Declined");
+                const card = document.getElementById(`conn-card-${requestId}`);
+                if (card) {
+                    card.style.opacity = '0.5';
+                    const actionContainer = document.getElementById(`conn-actions-${requestId}`);
+                    if (actionContainer) {
+                        actionContainer.innerHTML = `<span class="badge" style="background: rgba(239,68,68,0.15); color: var(--danger); padding: 4px 10px; border-radius: 99px; font-size: 0.8rem;">Declined</span>`;
+                    }
+                }
+                const overviewCard = document.getElementById(`overview-conn-card-${requestId}`);
+                if (overviewCard) overviewCard.remove();
+
+                const badges = document.querySelectorAll('.conn-pending-badge');
+                badges.forEach(b => {
+                    let count = parseInt(b.innerText || '1') - 1;
+                    if (count <= 0) b.style.display = 'none';
+                    else b.innerText = count;
+                });
+            } else {
+                showApexToast(data.message || "Failed to decline connection.", "error", "Error");
+                if (btnDecline) {
+                    btnDecline.disabled = false;
+                    btnDecline.innerHTML = '<i class="bi bi-x-lg"></i> Decline';
+                }
+                if (btnAccept) btnAccept.disabled = false;
+            }
+        } catch (err) {
+            console.error("Decline connection error:", err);
+            showApexToast("Unable to decline request. Please try again.", "error", "Network Error");
+            if (btnDecline) {
+                btnDecline.disabled = false;
+                btnDecline.innerHTML = '<i class="bi bi-x-lg"></i> Decline';
+            }
+            if (btnAccept) btnAccept.disabled = false;
+        }
+    }
+
+    function openChatWithContact(contactId) {
+        switchTab('messages');
+        setTimeout(() => {
+            selectContact(contactId);
+        }, 150);
+    }
+
+    // Initialize WebSockets and load contact / tab on load
     document.addEventListener("DOMContentLoaded", function() {
         initWebSocket();
-        const firstContact = document.querySelector('.chat-item');
-        if (firstContact) {
-            const contactId = firstContact.getAttribute('data-contact-id');
-            selectContact(parseInt(contactId));
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        const contactParam = urlParams.get('contact');
+
+        if (tabParam) {
+            switchTab(tabParam);
+        }
+
+        if (contactParam) {
+            switchTab('messages');
+            setTimeout(() => {
+                selectContact(parseInt(contactParam));
+            }, 200);
+        } else {
+            const firstContact = document.querySelector('.chat-item');
+            if (firstContact) {
+                const contactId = firstContact.getAttribute('data-contact-id');
+                selectContact(parseInt(contactId));
+            }
         }
     });
 

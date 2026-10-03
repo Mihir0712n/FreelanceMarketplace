@@ -2,14 +2,15 @@ import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
 from django.contrib.auth import get_user_model
-from .models import Message
+from .models import Message, are_users_connected
 
 User = get_user_model()
+
 
 class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         self.user = self.scope["user"]
-        
+
         # Check authentication
         if not self.user.is_authenticated:
             await self.close()
@@ -42,9 +43,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
             if not message or not recipient_id:
                 return
 
-            # Save message to database
+            # Save message to database (validates permissions)
             msg_obj = await self.save_message(recipient_id, message)
-            
+
             if msg_obj:
                 from django.utils import timezone
                 local_time = timezone.localtime(msg_obj.timestamp)
@@ -74,6 +75,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     f'user_{recipient_id}',
                     payload
                 )
+            else:
+                await self.send(text_data=json.dumps({
+                    'type': 'chat_error',
+                    'message': 'You must be connected with this user to send messages.'
+                }))
         except Exception as e:
             print("WebSocket receive error:", e)
 
@@ -95,6 +101,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
     def save_message(self, recipient_id, content):
         try:
             recipient = User.objects.get(id=recipient_id)
+            if not are_users_connected(self.user, recipient):
+                return None
             return Message.objects.create(
                 sender=self.user,
                 recipient=recipient,
