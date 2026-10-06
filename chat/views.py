@@ -30,7 +30,7 @@ def get_chat_history(request, contact_id):
     messages = Message.objects.filter(
         Q(sender=request.user, recipient=contact) |
         Q(sender=contact, recipient=request.user)
-    ).order_by('timestamp')
+    ).select_related('sender', 'recipient', 'meeting', 'meeting__project').order_by('timestamp')
 
     message_list = []
     for msg in messages:
@@ -49,12 +49,35 @@ def get_chat_history(request, contact_id):
         file_url = msg.file.url if msg.file else None
         file_name = Path(msg.file.name).name if msg.file else None
 
+        meeting_data = None
+        if msg.meeting:
+            m = msg.meeting
+            can_join, join_msg, _ = m.check_joinability(request.user)
+            meeting_data = {
+                'id': str(m.id),
+                'meeting_code': m.meeting_code,
+                'title': m.title,
+                'project_id': m.project_id,
+                'project_title': m.project.title,
+                'scheduled_date': m.scheduled_date.strftime('%d %B %Y') if m.scheduled_date else '',
+                'scheduled_time': m.scheduled_time.strftime('%I:%M %p') if m.scheduled_time else '',
+                'duration_minutes': m.duration_minutes,
+                'status': m.status,
+                'status_display': m.get_status_display(),
+                'url': f"/meetings/{m.id}/",
+                'is_joinable': can_join,
+                'join_message': join_msg,
+            }
+
         message_list.append({
+            'id': msg.id,
             'sender_id': msg.sender.id,
             'sender_username': msg.sender.username,
             'sender_display': sender_display,
             'sender_role': getattr(msg.sender, 'role', ''),
             'content': msg.content,
+            'message_type': getattr(msg, 'message_type', 'text'),
+            'meeting': meeting_data,
             'time': time_str,
             'file_url': file_url,
             'file_name': file_name

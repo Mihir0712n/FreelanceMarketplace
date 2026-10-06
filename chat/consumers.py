@@ -88,6 +88,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
         # Send message to WebSocket client
         await self.send(text_data=json.dumps({
             'message': event['message'],
+            'message_type': event.get('message_type', 'text'),
+            'meeting': event.get('meeting'),
             'sender_id': event['sender_id'],
             'sender_username': event['sender_username'],
             'sender_role': event['sender_role'],

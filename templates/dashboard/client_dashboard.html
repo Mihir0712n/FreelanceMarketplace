@@ -4,6 +4,7 @@
 {% block title %}Client Dashboard | ApexLancer AI{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/meeting.css' %}">
 <style>
     .dashboard-container {
         min-height: calc(100vh - 80px);
@@ -1982,7 +1983,13 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <button class="btn btn-primary btn-sm schedule-meeting-btn" onclick="openScheduleMeetingModal('now')" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: linear-gradient(135deg, var(--primary), #004b44);">
+                                <i class="bi bi-lightning-charge-fill" style="color: #ffd54f;"></i> Meet Right Now
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="openScheduleMeetingModal('later')" style="border: 1px solid var(--border-color); padding: 10px 16px; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="bi bi-calendar-event"></i> Schedule Later
+                            </button>
                             <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); padding: 10px 18px;" data-target-tab="escrow-financials">Fund Escrow</button>
                         </div>
                     </div>
@@ -2022,13 +2029,88 @@
 
                     <!-- Chat input section -->
                     <div class="chat-input-row">
-                        <button class="btn btn-secondary" onclick="triggerAttachmentUpload();" style="border: none; padding: 10px; background: none; color: var(--text-secondary);"><i class="bi bi-paperclip" style="font-size: 1.25rem;"></i></button>
+                        <button class="btn btn-secondary" onclick="triggerAttachmentUpload();" title="Attach file" style="border: none; padding: 10px; background: none; color: var(--text-secondary);"><i class="bi bi-paperclip" style="font-size: 1.25rem;"></i></button>
+                        <button class="btn btn-secondary" onclick="openScheduleMeetingModal('now');" title="Start Meeting Right Now" style="border: none; padding: 10px; background: none; color: #ffd54f;"><i class="bi bi-lightning-charge-fill" style="font-size: 1.25rem;"></i></button>
+                        <button class="btn btn-secondary" onclick="openScheduleMeetingModal('later');" title="Schedule Meeting" style="border: none; padding: 10px; background: none; color: var(--primary);"><i class="bi bi-camera-video" style="font-size: 1.25rem;"></i></button>
                         <input type="file" id="chat-file-input" style="display: none;" onchange="handleAttachmentUpload(this);">
                         <input type="text" class="form-control-glass" style="flex: 1;" placeholder="Write your message here..." id="chat-text-input" onkeypress="if(event.key === 'Enter') sendChatMessage();">
                         <button class="btn btn-primary" style="padding: 12px 24px;" onclick="sendChatMessage()"><i class="bi bi-send-fill"></i> Send</button>
                     </div>
                 </div>
 
+            </div>
+        </div>
+
+        <!-- Schedule Meeting Modal -->
+        <div class="schedule-modal-backdrop" id="schedule-meeting-modal" onclick="if(event.target === this) closeScheduleMeetingModal()">
+            <div class="schedule-modal-dialog">
+                <div class="schedule-modal-header">
+                    <h3 class="schedule-modal-title">
+                        <i class="bi bi-camera-video-fill" style="color: var(--primary);"></i> <span id="meet-modal-title-text">Start Video Meeting</span>
+                    </h3>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="closeScheduleMeetingModal()" style="border: none; background: none; font-size: 1.2rem; color: var(--text-secondary);">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="schedule-modal-body">
+                    <!-- Right Now vs Schedule Later Toggle -->
+                    <div style="display: flex; gap: 6px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                        <button type="button" class="btn btn-sm" id="timing-mode-now-btn" onclick="setMeetingTimingMode('now')" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--primary); color: #131313; font-weight: 700;">
+                            <i class="bi bi-lightning-charge-fill" style="color: #ffd54f;"></i> Right Now
+                        </button>
+                        <button type="button" class="btn btn-sm" id="timing-mode-later-btn" onclick="setMeetingTimingMode('later')" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; color: var(--text-secondary); font-weight: 600;">
+                            <i class="bi bi-calendar-event"></i> Schedule Later
+                        </button>
+                    </div>
+
+                    <!-- Right Now Banner -->
+                    <div id="meet-instant-banner" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(29, 185, 84, 0.1); border: 1px solid rgba(29, 185, 84, 0.25); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.85rem;">
+                        <i class="bi bi-broadcast" style="color: var(--primary); font-size: 1.2rem;"></i>
+                        <span><strong>Instant Start:</strong> Room will open immediately for you, and a join card will appear in chat for the other participant.</span>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Meeting Title *</label>
+                        <input type="text" id="meet-title-input" class="form-control-glass" style="width: 100%;" placeholder="e.g. Project Discussion" value="Project Discussion">
+                    </div>
+
+                    <div>
+                        <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Project *</label>
+                        <select id="meet-project-select" class="form-control-glass" style="width: 100%;">
+                            <option value="">Loading projects...</option>
+                        </select>
+                    </div>
+
+                    <div id="meet-datetime-row" style="display: none; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Date *</label>
+                            <input type="date" id="meet-date-input" class="form-control-glass" style="width: 100%;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Start Time *</label>
+                            <input type="time" id="meet-time-input" class="form-control-glass" style="width: 100%;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Duration</label>
+                        <select id="meet-duration-select" class="form-control-glass" style="width: 100%;">
+                            <option value="15">15 minutes</option>
+                            <option value="30" selected>30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60">1 hour (60 mins)</option>
+                            <option value="90">1.5 hours (90 mins)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="meet-error-alert" style="display: none; padding: 10px 14px; background: rgba(255,82,82,0.15); border: 1px solid rgba(255,82,82,0.3); border-radius: var(--radius-sm); color: #ff5252; font-size: 0.85rem;"></div>
+                </div>
+                <div class="schedule-modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeScheduleMeetingModal()">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btn-submit-meeting" onclick="submitScheduleMeeting()">
+                        <i class="bi bi-lightning-charge-fill"></i> <span id="btn-submit-meeting-text">Start Meeting Now</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -3228,9 +3310,59 @@
         });
     }
 
-    function formatBubbleContent(content, fileUrl, fileName) {
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function formatBubbleContent(content, fileUrl, fileName, messageType, meeting) {
+        if (messageType === 'meeting' && meeting) {
+            let joinBtnHtml = '';
+            if (meeting.status === 'ended') {
+                joinBtnHtml = `<button class="btn btn-secondary btn-sm" disabled style="opacity: 0.6; cursor: not-allowed; padding: 6px 14px;"><i class="bi bi-slash-circle"></i> Meeting Ended</button>`;
+            } else if (meeting.status === 'cancelled') {
+                joinBtnHtml = `<button class="btn btn-secondary btn-sm" disabled style="opacity: 0.6; cursor: not-allowed; padding: 6px 14px;"><i class="bi bi-x-circle"></i> Cancelled</button>`;
+            } else {
+                joinBtnHtml = `<a href="${meeting.url}" class="meeting-join-link" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video-fill"></i> Join Meeting</a>`;
+            }
+
+            return `
+                <div class="chat-meeting-card">
+                    <div class="meeting-card-header">
+                        <div class="meeting-card-title-group">
+                            <i class="bi bi-camera-video-fill meeting-card-icon"></i>
+                            <div>
+                                <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--primary); font-weight: 700; letter-spacing: 0.5px;">Video Meeting</div>
+                                <h4 class="meeting-card-title">${escapeHtml(meeting.title)}</h4>
+                            </div>
+                        </div>
+                        <span class="meeting-card-status-badge status-${meeting.status}">${escapeHtml(meeting.status_display || meeting.status)}</span>
+                    </div>
+                    <div class="meeting-card-meta">
+                        <div class="meeting-card-meta-item">
+                            <i class="bi bi-calendar3"></i> <span>${escapeHtml(meeting.scheduled_date)}</span>
+                        </div>
+                        <div class="meeting-card-meta-item">
+                            <i class="bi bi-clock"></i> <span>${escapeHtml(meeting.scheduled_time)}</span>
+                        </div>
+                        <div class="meeting-card-meta-item">
+                            <i class="bi bi-stopwatch"></i> <span>${escapeHtml(meeting.duration_minutes)} mins</span>
+                        </div>
+                        <div class="meeting-card-meta-item">
+                            <i class="bi bi-shield-check"></i> <code>${escapeHtml(meeting.meeting_code)}</code>
+                        </div>
+                    </div>
+                    <div class="meeting-card-footer">
+                        ${joinBtnHtml}
+                    </div>
+                </div>
+            `;
+        }
+
         if (!fileUrl) {
-            return content;
+            return escapeHtml(content);
         }
         
         const lowerName = (fileName || '').toLowerCase();
@@ -3343,7 +3475,7 @@
                 container.className = `chat-bubble-container ${bubbleClass}`;
                 
                 const senderDisplay = isMe ? "Client" : data.sender_username;
-                const bubbleHTML = formatBubbleContent(data.message, data.file_url, data.file_name);
+                const bubbleHTML = formatBubbleContent(data.message, data.file_url, data.file_name, data.message_type, data.meeting);
                 
                 container.innerHTML = `
                     <div class="chat-bubble">
@@ -3435,7 +3567,7 @@
                             const bubbleClass = isMe ? 'outgoing' : 'incoming';
                             const container = document.createElement('div');
                             container.className = `chat-bubble-container ${bubbleClass}`;
-                            const bubbleHTML = formatBubbleContent(msg.content, msg.file_url, msg.file_name);
+                            const bubbleHTML = formatBubbleContent(msg.content, msg.file_url, msg.file_name, msg.message_type, msg.meeting);
                             container.innerHTML = `
                                 <div class="chat-bubble">
                                     ${bubbleHTML}
@@ -3493,6 +3625,214 @@
         }));
 
         input.value = '';
+    }
+
+    // ==============================================
+    // SCHEDULE / INSTANT MEETING MODAL CONTROLLERS
+    // ==============================================
+    let currentMeetingTimingMode = 'now';
+
+    function setMeetingTimingMode(mode) {
+        currentMeetingTimingMode = mode;
+        const nowBtn = document.getElementById('timing-mode-now-btn');
+        const laterBtn = document.getElementById('timing-mode-later-btn');
+        const instantBanner = document.getElementById('meet-instant-banner');
+        const datetimeRow = document.getElementById('meet-datetime-row');
+        const submitText = document.getElementById('btn-submit-meeting-text');
+        const modalTitle = document.getElementById('meet-modal-title-text');
+
+        if (mode === 'now') {
+            if (nowBtn) {
+                nowBtn.style.background = 'var(--primary)';
+                nowBtn.style.color = '#131313';
+                nowBtn.style.fontWeight = '700';
+            }
+            if (laterBtn) {
+                laterBtn.style.background = 'transparent';
+                laterBtn.style.color = 'var(--text-secondary)';
+                laterBtn.style.fontWeight = '600';
+            }
+            if (instantBanner) instantBanner.style.display = 'flex';
+            if (datetimeRow) datetimeRow.style.display = 'none';
+            if (submitText) submitText.innerText = 'Start Meeting Now';
+            if (modalTitle) modalTitle.innerText = 'Start Instant Video Meeting';
+        } else {
+            if (laterBtn) {
+                laterBtn.style.background = 'var(--primary)';
+                laterBtn.style.color = '#131313';
+                laterBtn.style.fontWeight = '700';
+            }
+            if (nowBtn) {
+                nowBtn.style.background = 'transparent';
+                nowBtn.style.color = 'var(--text-secondary)';
+                nowBtn.style.fontWeight = '600';
+            }
+            if (instantBanner) instantBanner.style.display = 'none';
+            if (datetimeRow) datetimeRow.style.display = 'grid';
+            if (submitText) submitText.innerText = 'Schedule Meeting';
+            if (modalTitle) modalTitle.innerText = 'Schedule Project Meeting';
+        }
+    }
+
+    function openScheduleMeetingModal(initialMode = 'now') {
+        if (!activeContactId) {
+            showApexToast("Please select a contact to schedule a meeting with.", "warning", "No Contact Selected");
+            return;
+        }
+
+        const modal = document.getElementById('schedule-meeting-modal');
+        const errAlert = document.getElementById('meet-error-alert');
+        if (errAlert) errAlert.style.display = 'none';
+
+        setMeetingTimingMode(initialMode);
+
+        // Set default date to today
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const dateInput = document.getElementById('meet-date-input');
+        if (dateInput) {
+            dateInput.min = `${yyyy}-${mm}-${dd}`;
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        // Set default time to next 15-minute slot
+        const timeInput = document.getElementById('meet-time-input');
+        if (timeInput) {
+            const mins = now.getMinutes();
+            const roundedMins = Math.ceil(mins / 15) * 15;
+            now.setMinutes(roundedMins);
+            now.setSeconds(0);
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mmFormatted = String(now.getMinutes()).padStart(2, '0');
+            timeInput.value = `${hh}:${mmFormatted}`;
+        }
+
+        // Load projects shared with this contact
+        const projectSelect = document.getElementById('meet-project-select');
+        projectSelect.innerHTML = '<option value="">Loading projects...</option>';
+
+        fetch(`/meetings/api/projects-for-contact/?contact_id=${activeContactId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success' && data.projects && data.projects.length > 0) {
+                    projectSelect.innerHTML = '';
+                    data.projects.forEach((p, idx) => {
+                        const opt = document.createElement('option');
+                        opt.value = p.id;
+                        opt.textContent = `${p.title} (${p.status})`;
+                        if (idx === 0) opt.selected = true;
+                        projectSelect.appendChild(opt);
+                    });
+                } else {
+                    projectSelect.innerHTML = '<option value="">No shared projects found</option>';
+                }
+            })
+            .catch(err => {
+                console.error('Error fetching projects for contact:', err);
+                projectSelect.innerHTML = '<option value="">Error loading projects</option>';
+            });
+
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeScheduleMeetingModal() {
+        const modal = document.getElementById('schedule-meeting-modal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    async function submitScheduleMeeting() {
+        const title = (document.getElementById('meet-title-input').value || '').trim();
+        const projectId = document.getElementById('meet-project-select').value;
+        const date = document.getElementById('meet-date-input').value;
+        const time = document.getElementById('meet-time-input').value;
+        const duration = document.getElementById('meet-duration-select').value;
+        const errAlert = document.getElementById('meet-error-alert');
+        const submitBtn = document.getElementById('btn-submit-meeting');
+
+        if (errAlert) errAlert.style.display = 'none';
+
+        if (!title) {
+            showMeetError('Meeting title is required.');
+            return;
+        }
+        if (!projectId) {
+            showMeetError('Please select a project for this meeting.');
+            return;
+        }
+
+        const isInstant = (currentMeetingTimingMode === 'now');
+
+        if (!isInstant) {
+            if (!date) {
+                showMeetError('Date is required.');
+                return;
+            }
+            if (!time) {
+                showMeetError('Start time is required.');
+                return;
+            }
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Starting...';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const res = await fetch('/meetings/create/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    project_id: projectId,
+                    recipient_id: activeContactId,
+                    title: title,
+                    date: date,
+                    time: time,
+                    duration: duration,
+                    is_instant: isInstant
+                })
+            });
+
+            const data = await res.json();
+            if (data.status === 'success') {
+                closeScheduleMeetingModal();
+                if (isInstant && data.meeting && data.meeting.url) {
+                    showApexToast('Meeting started! Opening your meeting room...', 'success', 'Live Meeting Started');
+                    window.open(data.meeting.url, '_blank');
+                } else {
+                    showApexToast('Meeting scheduled successfully! The meeting card has been posted to the chat.', 'success', 'Meeting Created');
+                }
+            } else {
+                showMeetError(data.message || 'Failed to start meeting.');
+            }
+        } catch (e) {
+            console.error('Error creating meeting:', e);
+            showMeetError('Network error while scheduling meeting.');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = isInstant ? 
+                    '<i class="bi bi-lightning-charge-fill"></i> <span id="btn-submit-meeting-text">Start Meeting Now</span>' : 
+                    '<i class="bi bi-calendar-plus-fill"></i> <span id="btn-submit-meeting-text">Schedule Meeting</span>';
+            }
+        }
+    }
+
+    function showMeetError(msg) {
+        const errAlert = document.getElementById('meet-error-alert');
+        if (errAlert) {
+            errAlert.innerText = msg;
+            errAlert.style.display = 'block';
+        } else {
+            showApexToast(msg, 'warning', 'Notice');
+        }
     }
 
     // Initialize WebSockets and load contact / tab on load

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 import os
+import json
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -63,6 +64,7 @@ INSTALLED_APPS = [
     'payments',
     'notifications',
     'channels',
+    'meetings',
     'chat',
     'ai',
 ]
@@ -233,9 +235,39 @@ GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
 # ASGI and Channels settings for WebSockets
 ASGI_APPLICATION = 'config.asgi.application'
 
-CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels.layers.InMemoryChannelLayer',
-    },
-}
+REDIS_URL = os.getenv('REDIS_URL')
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels_redis.core.RedisChannelLayer',
+            'CONFIG': {
+                'hosts': [REDIS_URL],
+            },
+        },
+    }
+else:
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels.layers.InMemoryChannelLayer',
+        },
+    }
+
+# WebRTC & Meeting Configuration
+MEETING_EARLY_JOIN_MINUTES = int(os.getenv('MEETING_EARLY_JOIN_MINUTES', '15'))
+
+DEFAULT_ICE_SERVERS = [
+    {'urls': 'stun:stun.l.google.com:19302'},
+    {'urls': 'stun:stun1.l.google.com:19302'},
+    {'urls': 'stun:stun2.l.google.com:19302'},
+]
+
+RTC_ICE_SERVERS_ENV = os.getenv('RTC_ICE_SERVERS')
+if RTC_ICE_SERVERS_ENV:
+    try:
+        WEBRTC_ICE_SERVERS = json.loads(RTC_ICE_SERVERS_ENV)
+    except Exception:
+        WEBRTC_ICE_SERVERS = [{'urls': s.strip()} for s in RTC_ICE_SERVERS_ENV.split(',') if s.strip()]
+else:
+    WEBRTC_ICE_SERVERS = DEFAULT_ICE_SERVERS
+
 

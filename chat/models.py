@@ -55,6 +55,11 @@ def are_users_connected(user1, user2):
 
 
 class Message(models.Model):
+    MESSAGE_TYPE_CHOICES = (
+        ('text', 'Text'),
+        ('meeting', 'Meeting'),
+    )
+
     sender = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -67,6 +72,18 @@ class Message(models.Model):
     )
     content = models.TextField()
     file = models.FileField(upload_to='chat_attachments/', blank=True, null=True)
+    message_type = models.CharField(
+        max_length=20,
+        choices=MESSAGE_TYPE_CHOICES,
+        default='text'
+    )
+    meeting = models.ForeignKey(
+        'meetings.Meeting',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='chat_messages'
+    )
     timestamp = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
 
@@ -74,4 +91,4 @@ class Message(models.Model):
         ordering = ['timestamp']
 
     def __str__(self):
-        return f"{self.sender.username} -> {self.recipient.username}: {self.content[:30]}"
+        return f"{self.sender.username} -> {self.recipient.username} ({self.message_type}): {self.content[:30]}"

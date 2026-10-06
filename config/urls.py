@@ -46,6 +46,7 @@ urlpatterns = [
     path('proposals/', include('proposals.urls', namespace='proposals')),
     path('chatbot/', include('chatbot.urls', namespace='chatbot')),
     path('chat/', include('chat.urls', namespace='chat')),
+    path('meetings/', include('meetings.urls', namespace='meetings')),
     path('api/ai/', include('ai.urls', namespace='ai')),
     re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
     path("", include("dashboard.urls")),
