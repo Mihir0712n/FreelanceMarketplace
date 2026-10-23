@@ -139,7 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
             title: "Machine Learning Engineer",
             avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=120&h=120",
             match: "99.4%",
-            rate: "$95",
+            rate: "₹95",
             skills: ["Python", "PyTorch", "OpenAI API", "Data Pipelines"],
             scope: `// PROJECT SCOPE OF WORK & MILESTONES
 // PROJECT: AI Chatbot Integration
@@ -158,14 +158,14 @@ document.addEventListener("DOMContentLoaded", () => {
    - Test chat responses for data safety and prompt limits.
 
 4. PROJECT APPROVAL
-   - $1,800.00 Milestone deposits are released upon client review and acceptance of completed work.`
+   - ₹1,800.00 Milestone deposits are released upon client review and acceptance of completed work.`
         },
         "fullstack": {
             name: "Sarah Chen",
             title: "Full-Stack Web Developer",
             avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=120&h=120",
             match: "98.7%",
-            rate: "$80",
+            rate: "₹80",
             skills: ["React", "Next.js", "Django REST", "PostgreSQL"],
             scope: `// PROJECT SCOPE OF WORK & MILESTONES
 // PROJECT: Custom Web Application
@@ -184,14 +184,14 @@ document.addEventListener("DOMContentLoaded", () => {
    - Test deposits and escrow milestone hold/release systems.
 
 4. FINAL HANDOFF
-   - $2,240.00 project budget released upon final frontend site approval and deployment checks.`
+   - ₹2,240.00 project budget released upon final frontend site approval and deployment checks.`
         },
         "uiux": {
             name: "Liam O'Connor",
             title: "Product & UI/UX Designer",
             avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=120&h=120",
             match: "96.5%",
-            rate: "$75",
+            rate: "₹75",
             skills: ["Figma", "Wireframing", "Brand Identity", "Responsive Grids"],
             scope: `// PROJECT SCOPE OF WORK & MILESTONES
 // PROJECT: Product Rebrand & Design System
@@ -210,7 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
    - Export clean image assets and design specs for web developers.
 
 4. ESCROW STIPULATIONS
-   - $1,500.00 project budget. Milestone 1 released after Figma layout approval, final payment upon asset delivery.`
+   - ₹1,500.00 project budget. Milestone 1 released after Figma layout approval, final payment upon asset delivery.`
         }
     };
 
@@ -253,17 +253,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     </h5>
                     
                     <div class="matched-freelancer-card">
-                        <img src="${data.avatar}" alt="${data.name}" class="freelancer-avatar">
+                        <img src="₹{data.avatar}" alt="₹{data.name}" class="freelancer-avatar">
                         <div class="freelancer-details">
-                            <h4>${data.name} <span class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 6px;">VERIFIED</span></h4>
-                            <p>${data.title}</p>
+                            <h4>₹{data.name} <span class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 6px;">VERIFIED</span></h4>
+                            <p>₹{data.title}</p>
                             <div class="skill-tags">
-                                ${data.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join("")}
+                                ₹{data.skills.map(skill => `<span class="skill-tag">₹{skill}</span>`).join("")}
                             </div>
                         </div>
                         <div class="freelancer-meta">
-                            <span class="match-score" style="color: var(--primary);">${data.match} Match</span>
-                            <span class="hourly-rate">${data.rate}<span>/hr</span></span>
+                            <span class="match-score" style="color: var(--primary);">₹{data.match} Match</span>
+                            <span class="hourly-rate">₹{data.rate}<span>/hr</span></span>
                         </div>
                     </div>
                     
@@ -274,7 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="scope-document" id="scope-doc-text"></div>
                     
                     <div style="margin-top: 16px; display:flex; justify-content:flex-end;">
-                        <a href="/accounts/register/" class="btn btn-primary btn-sm">Hire ${data.name.split(" ")[0]} Now</a>
+                        <a href="/accounts/register/" class="btn btn-primary btn-sm">Hire ₹{data.name.split(" ")[0]} Now</a>
                     </div>
                 `;
 
@@ -312,7 +312,7 @@ window.showApexToast = function(message, type = 'info', title = '', duration = 4
 
     const toast = document.createElement('div');
     const normalizedType = ['success', 'error', 'danger', 'warning', 'info', 'ai'].includes(type) ? type : 'info';
-    toast.className = `apex-toast toast-${normalizedType}`;
+    toast.className = `apex-toast toast-₹{normalizedType}`;
 
     let iconHtml = '<i class="bi bi-info-circle-fill"></i>';
     let defaultTitle = 'Apex Notification';
@@ -334,13 +334,13 @@ window.showApexToast = function(message, type = 'info', title = '', duration = 4
     const finalTitle = title || defaultTitle;
 
     toast.innerHTML = `
-        <div class="toast-icon">${iconHtml}</div>
+        <div class="toast-icon">₹{iconHtml}</div>
         <div class="toast-body">
-            <div class="toast-title">${finalTitle}</div>
-            <div class="toast-message">${message}</div>
+            <div class="toast-title">₹{finalTitle}</div>
+            <div class="toast-message">₹{message}</div>
         </div>
         <button type="button" class="toast-close" aria-label="Close">&times;</button>
-        <div class="toast-progress" style="animation-duration: ${duration}ms;"></div>
+        <div class="toast-progress" style="animation-duration: ₹{duration}ms;"></div>
     `;
 
     container.appendChild(toast);

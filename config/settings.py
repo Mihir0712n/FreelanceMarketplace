@@ -22,17 +22,28 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-7^3nkp5&noj+3dyn_vd%eckwyu=17-*7b0x-b@mwp6^)_b=o31'
+# Set DJANGO_SECRET_KEY in your .env file. The fallback is for local dev only.
+SECRET_KEY = os.getenv(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-dev-only-change-me',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+# Your PC's LAN IP (from `ipconfig` -> Wi-Fi -> IPv4 Address).
+# It is assigned by your router, so update it in .env if it changes.
+LAN_IP = os.getenv('LAN_IP', '10.151.14.162')
+
+ALLOWED_HOSTS = [
+    LAN_IP,
+    'localhost',
+    '127.0.0.1',
+]
 
 
 # Application definition
@@ -45,7 +56,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    
+
     # Required by django-allauth
     'django.contrib.sites',
     'allauth',
@@ -163,12 +174,15 @@ AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
+# Google OAuth credentials come from .env:
+#   GOOGLE_CLIENT_ID=...
+#   GOOGLE_CLIENT_SECRET=...
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'APPS': [
             {
-                'client_id': '576079231387-49ll3urlmmc3gqrq82rq5s3r8q11bkdg.apps.googleusercontent.com',
-                'secret': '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',
+                'client_id': os.getenv('GOOGLE_CLIENT_ID', ''),
+                'secret': os.getenv('GOOGLE_CLIENT_SECRET', ''),
                 'key': ''
             },
         ],
@@ -195,6 +209,7 @@ ACCOUNT_EMAIL_VERIFICATION = 'none'
 
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
+
 # Session & CSRF Cookie Settings
 SESSION_COOKIE_AGE = 1209600  # 2 weeks
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
@@ -216,6 +231,7 @@ CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1',
     'http://localhost',
     'http://0.0.0.0:8000',
+    f'http://{LAN_IP}:8000',  # phone access over the same Wi-Fi
 ]
 
 # Django REST Framework Settings
@@ -269,5 +285,3 @@ if RTC_ICE_SERVERS_ENV:
         WEBRTC_ICE_SERVERS = [{'urls': s.strip()} for s in RTC_ICE_SERVERS_ENV.split(',') if s.strip()]
 else:
     WEBRTC_ICE_SERVERS = DEFAULT_ICE_SERVERS
-
-

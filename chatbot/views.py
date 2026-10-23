@@ -66,7 +66,7 @@ def extract_json_spec(raw_text):
     cleaned = raw_text.strip()
     # Strip markdown code blocks
     cleaned = re.sub(r'^```(?:json)?\s*', '', cleaned, flags=re.MULTILINE)
-    cleaned = re.sub(r'```\s*$', '', cleaned, flags=re.MULTILINE).strip()
+    cleaned = re.sub(r'```\s*₹', '', cleaned, flags=re.MULTILINE).strip()
 
     # Direct parse attempt
     try:
@@ -142,9 +142,9 @@ def generate_smart_fallback_spec(prompt_input):
 
     # Extract budget if mentioned
     budget = 4500
-    budget_m = re.search(r'\$\s*([0-9,]+(?:\.[0-9]+)?)', text)
+    budget_m = re.search(r'\₹\s*([0-9,]+(?:\.[0-9]+)?)', text)
     if not budget_m:
-        budget_m = re.search(r'([0-9,]+)\s*(?:usd|dollars|\$)', text, re.IGNORECASE)
+        budget_m = re.search(r'([0-9,]+)\s*(?:usd|dollars|\₹)', text, re.IGNORECASE)
     if not budget_m:
         budget_m = re.search(r'\b([0-9]+)\s*k\b', text, re.IGNORECASE)
 
@@ -609,9 +609,9 @@ def export_project_pdf(request):
 
     # 3. Key Project Metadata Table
     try:
-        formatted_budget = f"${float(budget):,.2f} USD"
+        formatted_budget = f"₹{float(budget):,.2f} USD"
     except Exception:
-        formatted_budget = f"${budget} USD"
+        formatted_budget = f"₹{budget} USD"
 
     now_str = datetime.now().strftime("%B %d, %Y")
     meta_data = [
@@ -675,7 +675,7 @@ def export_project_pdf(request):
         milestone_rows = [
             [
                 Paragraph("<b>Phase / Milestone Deliverable</b>", table_header_style),
-                Paragraph("<b>Escrow Amount ($ USD)</b>", table_header_style),
+                Paragraph("<b>Escrow Amount (₹ USD)</b>", table_header_style),
                 Paragraph("<b>Status / Verification</b>", table_header_style)
             ]
         ]
@@ -683,9 +683,9 @@ def export_project_pdf(request):
             m_title = m.get('title') if isinstance(m, dict) else str(m)
             m_amount = m.get('amount', 0) if isinstance(m, dict) else 0
             try:
-                m_amount_str = f"${float(m_amount):,.2f}"
+                m_amount_str = f"₹{float(m_amount):,.2f}"
             except Exception:
-                m_amount_str = f"${m_amount}"
+                m_amount_str = f"₹{m_amount}"
 
             milestone_rows.append([
                 Paragraph(f"<b>Milestone {idx}:</b> {m_title}", table_cell_style),

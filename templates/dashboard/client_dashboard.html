@@ -1596,7 +1596,7 @@
                 <div class="stat-card">
                     <div class="stat-glow" style="background: radial-gradient(circle, rgba(20,168,0,0.15) 0%, transparent 70%);"></div>
                     <div class="stat-label">Funds In Escrow</div>
-                    <div class="stat-val" id="overview-escrow-balance">${{ total_budget|floatformat:2 }}</div>
+                    <div class="stat-val" id="overview-escrow-balance">₹{{ total_budget|floatformat:2 }}</div>
                     <div class="stat-desc">Allocated project budgets</div>
                 </div>
 
@@ -1646,7 +1646,7 @@
                                     </div>
                                     <div class="posting-budget-block">
                                         <div class="posting-budget-label">Escrow Budget</div>
-                                        <div class="posting-budget-val">${{ project.budget|floatformat:2 }}</div>
+                                        <div class="posting-budget-val">₹{{ project.budget|floatformat:2 }}</div>
                                     </div>
                                 </div>
 
@@ -1726,7 +1726,7 @@
                     </div>
 
                     <div class="ai-generator-input-wrapper">
-                        <textarea id="ai-project-prompt-input" class="form-control-glass ai-generator-textarea" rows="2" placeholder="Describe your rough project idea (e.g. 'Build a decentralized NFT staking platform with daily APY rewards, smart contract audit, and React frontend, budget ~$4500')..."></textarea>
+                        <textarea id="ai-project-prompt-input" class="form-control-glass ai-generator-textarea" rows="2" placeholder="Describe your rough project idea (e.g. 'Build a decentralized NFT staking platform with daily APY rewards, smart contract audit, and React frontend, budget ~₹4500')..."></textarea>
                         <div class="ai-generator-btn-group">
                             <button type="button" id="btn-ai-generate-project" class="btn btn-primary" onclick="generateProjectWithAI();">
                                 <i class="bi bi-magic"></i> Auto-Generate Spec
@@ -1823,7 +1823,7 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Total Budget ($ USD) <span style="color:var(--danger);">*</span></label>
+                            <label class="form-label">Total Budget (₹ USD) <span style="color:var(--danger);">*</span></label>
                             <input type="number" id="project-budget" name="budget" class="form-control-glass" placeholder="e.g. 5000" min="1" step="any" required>
                         </div>
                     </div>
@@ -1836,7 +1836,7 @@
                         <div id="milestones-container">
                             <div class="milestone-builder-item">
                                 <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone 1: Core development & setup" value="Milestone 1: Core development & setup">
-                                <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount ($)" value="1000" min="0">
+                                <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" value="1000" min="0">
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 10px 14px;"><i class="bi bi-trash-fill text-danger"></i></button>
                             </div>
                         </div>
@@ -1891,7 +1891,7 @@
                                 </div>
                                 <div style="text-align: right; min-width: 150px;">
                                     <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Escrow Budget</div>
-                                    <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">${{ project.budget|floatformat:2 }}</div>
+                                    <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">₹{{ project.budget|floatformat:2 }}</div>
                                     <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Ref: #prj-{{ project.id }} &bull; {{ project.created_at|date:"M d, Y" }}</div>
                                 </div>
                             </div>
@@ -2133,7 +2133,7 @@
                     <div class="smart-wallet-glow"></div>
                     <div class="smart-wallet-content">
                         <span class="smart-wallet-label">Smart Contract Wallet Balance</span>
-                        <h2 class="smart-wallet-amount" id="wallet-balance-amount">$1,500.00</h2>
+                        <h2 class="smart-wallet-amount" id="wallet-balance-amount">₹1,500.00</h2>
                         <span class="smart-wallet-extra">Funded via Stripe / Web3 Provider</span>
                     </div>
                     <button class="btn btn-primary smart-wallet-deposit-btn" onclick="simulateAddFunds()">
@@ -2145,11 +2145,11 @@
                 <div class="panel-card" style="padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 10px;">
                     <div>
                         <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Active Locked Escrow</div>
-                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--secondary);" id="locked-escrow-amount">$4,250.00</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--secondary);" id="locked-escrow-amount">₹4,250.00</div>
                     </div>
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px;">
                         <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Spending</div>
-                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">$12,400.00</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">₹12,400.00</div>
                     </div>
                 </div>
 
@@ -2171,13 +2171,13 @@
                                 <div class="escrow-address">0x71C...3d2a (Polygon Network)</div>
                             </div>
                             <div style="text-align: right;">
-                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--success);">$1,000.00</div>
+                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--success);">₹1,000.00</div>
                                 <span style="font-size: 0.75rem; color: var(--text-secondary);">1 Milestone Remaining</span>
                             </div>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
                             <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart contract verified audit score: 98/100</span>
-                            <button class="btn btn-secondary btn-sm" style="padding: 8px 16px;" onclick="releaseMilestoneDirectly('$1,000')">Release Final MS</button>
+                            <button class="btn btn-secondary btn-sm" style="padding: 8px 16px;" onclick="releaseMilestoneDirectly('₹1,000')">Release Final MS</button>
                         </div>
                     </div>
 
@@ -2189,13 +2189,13 @@
                                 <div class="escrow-address">0xab9...eef8 (Polygon Network)</div>
                             </div>
                             <div style="text-align: right;">
-                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--success);">$1,250.00</div>
+                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--success);">₹1,250.00</div>
                                 <span style="font-size: 0.75rem; color: var(--text-secondary);">1 Milestone Remaining</span>
                             </div>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
                             <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart contract verified audit score: 95/100</span>
-                            <button class="btn btn-secondary btn-sm" style="padding: 8px 16px;" onclick="releaseMilestoneDirectly('$1,250')">Release MS</button>
+                            <button class="btn btn-secondary btn-sm" style="padding: 8px 16px;" onclick="releaseMilestoneDirectly('₹1,250')">Release MS</button>
                         </div>
                     </div>
 
@@ -2225,21 +2225,21 @@
                             <td>July 29, 2026</td>
                             <td>Funded Escrow Account (LlamaIndex AI RAG)</td>
                             <td>Deposit #dep-3392</td>
-                            <td style="color: var(--danger); font-weight: 600;">-$1,250.00</td>
+                            <td style="color: var(--danger); font-weight: 600;">-₹1,250.00</td>
                             <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
                           </tr>
                           <tr>
                             <td>July 20, 2026</td>
                             <td>Released Milestone 2 (Decentralized Escrow)</td>
                             <td>Release #rel-8812</td>
-                            <td style="color: var(--danger); font-weight: 600;">-$1,000.00</td>
+                            <td style="color: var(--danger); font-weight: 600;">-₹1,000.00</td>
                             <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
                           </tr>
                           <tr>
                             <td>July 18, 2026</td>
                             <td>Deposited Funds via Stripe Checkout</td>
                             <td>Deposit #dep-1102</td>
-                            <td style="color: var(--success); font-weight: 600;">+$5,000.00</td>
+                            <td style="color: var(--success); font-weight: 600;">+₹5,000.00</td>
                             <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
                           </tr>
                         </tbody>
@@ -2284,7 +2284,7 @@
                         <input type="text" class="form-control-glass" id="talent-filter-country" placeholder="e.g. India, United States" oninput="filterTalentGrid()">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Max Hourly Rate ($ USD/hr)</label>
+                        <label class="form-label">Max Hourly Rate (₹ USD/hr)</label>
                         <input type="number" class="form-control-glass" id="talent-filter-rate" placeholder="e.g. 50" oninput="filterTalentGrid()">
                     </div>
                 </div>
@@ -2339,7 +2339,7 @@
                      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
                          <div>
                              <span style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Hourly Rate</span>
-                             <div style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary);">${{ fl.hourly_rate|floatformat:0 }}/hr</div>
+                             <div style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary);">₹{{ fl.hourly_rate|floatformat:0 }}/hr</div>
                          </div>
                          <div style="display: flex; gap: 10px;">
                              <a href="/accounts/freelancers/{{ fl.user.username }}/" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color);">View Profile</a>
@@ -2699,7 +2699,7 @@
                 const targetTab = this.getAttribute("data-target-tab");
                 if (!targetTab) return;
                 
-                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${targetTab}"]`);
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="₹{targetTab}"]`);
                 if (matchedSidebarLink) {
                     matchedSidebarLink.click();
                 }
@@ -2710,7 +2710,7 @@
         function checkHashTab() {
             if (window.location.hash) {
                 const targetTab = window.location.hash.substring(1);
-                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${targetTab}"]`);
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="₹{targetTab}"]`);
                 if (matchedSidebarLink) {
                     matchedSidebarLink.click();
                 }
@@ -2723,7 +2723,7 @@
         document.querySelectorAll('.nav-link[data-nav-tab]').forEach(navLink => {
             navLink.addEventListener('click', function(e) {
                 const tab = this.getAttribute('data-nav-tab');
-                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${tab}"]`);
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="₹{tab}"]`);
                 if (matchedSidebarLink) {
                     e.preventDefault();
                     matchedSidebarLink.click();
@@ -2849,8 +2849,8 @@
                             const newRow = document.createElement('div');
                             newRow.className = 'milestone-builder-item';
                             newRow.innerHTML = `
-                                <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ${idx+1}: Describe deliverable..." value="${(m.title || '').replace(/"/g, '&quot;')}" required>
-                                <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount ($)" value="${m.amount || ''}" required>
+                                <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ₹{idx+1}: Describe deliverable..." value="₹{(m.title || '').replace(/"/g, '&quot;')}" required>
+                                <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" value="₹{m.amount || ''}" required>
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 12px 16px;"><i class="bi bi-trash-fill text-danger"></i></button>
                             `;
                             container.appendChild(newRow);
@@ -2932,7 +2932,7 @@
                 a.style.display = 'none';
                 a.href = downloadUrl;
                 const safeName = title.toLowerCase().replace(/[^a-z0-9]/g, '_').substring(0, 30);
-                a.download = `ApexLancer_${safeName}_Spec.pdf`;
+                a.download = `ApexLancer_₹{safeName}_Spec.pdf`;
                 document.body.appendChild(a);
                 a.click();
                 window.URL.revokeObjectURL(downloadUrl);
@@ -2959,8 +2959,8 @@
         const newRow = document.createElement('div');
         newRow.className = 'milestone-builder-item';
         newRow.innerHTML = `
-            <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ${itemCount}: Describe deliverable..." required>
-            <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount ($)" required>
+            <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ₹{itemCount}: Describe deliverable..." required>
+            <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" required>
             <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 12px 16px;"><i class="bi bi-trash-fill text-danger"></i></button>
         `;
         container.appendChild(newRow);
@@ -3038,10 +3038,10 @@
                 let skillsHtml = '';
                 if (p.skills_list && p.skills_list.length > 0) {
                     p.skills_list.forEach(skill => {
-                        skillsHtml += `<span class="project-tag">${skill}</span> `;
+                        skillsHtml += `<span class="project-tag">₹{skill}</span> `;
                     });
                 } else {
-                    skillsHtml = `<span class="project-tag">${p.category}</span>`;
+                    skillsHtml = `<span class="project-tag">₹{p.category}</span>`;
                 }
 
                 // Prepend new project card in My Projects
@@ -3049,30 +3049,30 @@
                 const newCard = document.createElement('div');
                 newCard.className = 'panel-card';
                 newCard.style.padding = '24px';
-                newCard.id = `project-card-${p.id}`;
+                newCard.id = `project-card-₹{p.id}`;
                 newCard.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
                         <div>
                             <span class="status-badge active" style="margin-bottom: 10px;">
-                                <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> ${p.status_display || 'Open'}
+                                <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> ₹{p.status_display || 'Open'}
                             </span>
-                            <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 8px;">${p.title}</h3>
-                            <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 700px; margin-bottom: 12px;">${p.description}</p>
-                            <div>${skillsHtml}</div>
+                            <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 8px;">₹{p.title}</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 700px; margin-bottom: 12px;">₹{p.description}</p>
+                            <div>₹{skillsHtml}</div>
                         </div>
                         <div style="text-align: right; min-width: 150px;">
                             <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Escrow Budget</div>
-                            <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">$${parseFloat(p.budget).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Ref: #prj-${p.id} &bull; Just now</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">₹₹{parseFloat(p.budget).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Ref: #prj-₹{p.id} &bull; Just now</div>
                         </div>
                     </div>
                     <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                         <div style="font-size: 0.85rem; color: var(--text-secondary);">
-                            <span><i class="bi bi-clock"></i> Duration: ${p.duration}</span>
-                            <span style="margin-left: 15px;"><i class="bi bi-cash-stack"></i> Model: ${p.payment_model}</span>
+                            <span><i class="bi bi-clock"></i> Duration: ₹{p.duration}</span>
+                            <span style="margin-left: 15px;"><i class="bi bi-cash-stack"></i> Model: ₹{p.payment_model}</span>
                         </div>
                         <div>
-                            <button class="btn btn-primary btn-sm" onclick="openProjectProposalsModal(${p.id}, '${p.title.replace(/'/g, "\\'")}')">
+                            <button class="btn btn-primary btn-sm" onclick="openProjectProposalsModal(₹{p.id}, '₹{p.title.replace(/'/g, "\\'")}')">
                                 <i class="bi bi-people-fill"></i> View Received Proposals (0)
                             </button>
                         </div>
@@ -3088,41 +3088,41 @@
 
                     const newOverviewCard = document.createElement('div');
                     newOverviewCard.className = 'client-posting-card';
-                    newOverviewCard.id = `overview-card-${p.id}`;
+                    newOverviewCard.id = `overview-card-₹{p.id}`;
                     newOverviewCard.innerHTML = `
                         <div class="posting-card-header">
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
                                     <span class="status-badge active">
-                                        <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> ${p.status_display || 'Open'}
+                                        <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> ₹{p.status_display || 'Open'}
                                     </span>
-                                    <span class="posting-ref">Ref: #prj-${p.id}</span>
+                                    <span class="posting-ref">Ref: #prj-₹{p.id}</span>
                                 </div>
-                                <h4 class="posting-title">${p.title}</h4>
+                                <h4 class="posting-title">₹{p.title}</h4>
                             </div>
                             <div class="posting-budget-block">
                                 <div class="posting-budget-label">Escrow Budget</div>
-                                <div class="posting-budget-val">$${parseFloat(p.budget).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                                <div class="posting-budget-val">₹₹{parseFloat(p.budget).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
                             </div>
                         </div>
 
                         <div class="job-meta" style="margin-top: 8px;">
-                            <span><i class="bi bi-clock"></i> ${p.duration || 'Flexible'}</span>
-                            <span><i class="bi bi-cash-stack"></i> ${p.payment_model}</span>
-                            <span><i class="bi bi-layers"></i> ${(p.milestones || []).length} Milestones</span>
+                            <span><i class="bi bi-clock"></i> ₹{p.duration || 'Flexible'}</span>
+                            <span><i class="bi bi-cash-stack"></i> ₹{p.payment_model}</span>
+                            <span><i class="bi bi-layers"></i> ₹{(p.milestones || []).length} Milestones</span>
                             <span><i class="bi bi-calendar-check"></i> Just now</span>
                         </div>
 
-                        ${p.description ? `
+                        ₹{p.description ? `
                             <div class="job-desc-wrapper">
-                                <p class="job-desc-short">${p.description.length > 120 ? p.description.substring(0, 120) + '...' : p.description}</p>
+                                <p class="job-desc-short">₹{p.description.length > 120 ? p.description.substring(0, 120) + '...' : p.description}</p>
                             </div>
                         ` : ''}
 
                         <div class="posting-card-footer">
-                            <div class="tag-container">${skillsHtml}</div>
+                            <div class="tag-container">₹{skillsHtml}</div>
                             <div class="posting-action-btn">
-                                <button class="btn btn-primary btn-sm" onclick="openProjectProposalsModal(${p.id}, '${p.title.replace(/'/g, "\\'")}')">
+                                <button class="btn btn-primary btn-sm" onclick="openProjectProposalsModal(₹{p.id}, '₹{p.title.replace(/'/g, "\\'")}')">
                                     <i class="bi bi-people-fill"></i> View Proposals (0)
                                 </button>
                             </div>
@@ -3163,15 +3163,15 @@
     async function openProjectProposalsModal(projectId, projectTitle) {
         activeModalProjectId = projectId;
         activeModalProjectTitle = projectTitle;
-        document.getElementById('client-modal-project-title').innerText = `Proposals for: ${projectTitle}`;
-        document.getElementById('client-modal-project-subtitle').innerText = `Project Ref: #prj-${projectId}`;
+        document.getElementById('client-modal-project-title').innerText = `Proposals for: ₹{projectTitle}`;
+        document.getElementById('client-modal-project-subtitle').innerText = `Project Ref: #prj-₹{projectId}`;
         
         const container = document.getElementById('client-proposals-list-container');
         container.innerHTML = '<div style="text-align:center; padding: 30px; color: var(--text-secondary);"><i class="bi bi-arrow-repeat spin"></i> Loading proposals...</div>';
         document.getElementById('client-proposals-modal-wrapper').style.display = 'flex';
 
         try {
-            const response = await fetch(`/projects/api/${projectId}/proposals/`);
+            const response = await fetch(`/projects/api/₹{projectId}/proposals/`);
             const data = await response.json();
             
             if (data.status === 'success') {
@@ -3194,23 +3194,23 @@
                         <div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px;">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                                 <div>
-                                    <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;"><i class="bi bi-person-circle"></i> ${prop.freelancer_username}</div>
-                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Submitted on ${prop.created_at} &bull; Est. Timeline: ${prop.estimated_timeline}</div>
+                                    <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;"><i class="bi bi-person-circle"></i> ₹{prop.freelancer_username}</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Submitted on ₹{prop.created_at} &bull; Est. Timeline: ₹{prop.estimated_timeline}</div>
                                 </div>
                                 <div style="text-align: right;">
-                                    <div style="font-size: 1.25rem; font-weight: 800; color: var(--secondary);">$${prop.bid_amount.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
-                                    <span class="status-badge ${badgeClass}" style="margin-top: 4px;">
-                                        <span style="width:6px; height:6px; background-color:${badgeColor}; border-radius:50%;"></span> ${prop.status_display}
+                                    <div style="font-size: 1.25rem; font-weight: 800; color: var(--secondary);">₹₹{prop.bid_amount.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+                                    <span class="status-badge ₹{badgeClass}" style="margin-top: 4px;">
+                                        <span style="width:6px; height:6px; background-color:₹{badgeColor}; border-radius:50%;"></span> ₹{prop.status_display}
                                     </span>
                                 </div>
                             </div>
                             <div style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px; background: rgba(255,255,255,0.02); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-                                ${prop.pitch.replace(/\n/g, '<br>')}
+                                ₹{prop.pitch.replace(/\n/g, '<br>')}
                             </div>
-                            ${prop.status === 'pending' ? `
+                            ₹{prop.status === 'pending' ? `
                                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                                    <button class="btn btn-secondary btn-sm" onclick="updateProposalStatus(${prop.id}, 'rejected', ${projectId}, '${projectTitle.replace(/'/g, "\\'")}')" style="color: var(--danger); border-color: var(--border-color);">Decline</button>
-                                    <button class="btn btn-primary btn-sm" onclick="updateProposalStatus(${prop.id}, 'accepted', ${projectId}, '${projectTitle.replace(/'/g, "\\'")}')"><i class="bi bi-check-circle-fill"></i> Accept & Hire</button>
+                                    <button class="btn btn-secondary btn-sm" onclick="updateProposalStatus(₹{prop.id}, 'rejected', ₹{projectId}, '₹{projectTitle.replace(/'/g, "\\'")}')" style="color: var(--danger); border-color: var(--border-color);">Decline</button>
+                                    <button class="btn btn-primary btn-sm" onclick="updateProposalStatus(₹{prop.id}, 'accepted', ₹{projectId}, '₹{projectTitle.replace(/'/g, "\\'")}')"><i class="bi bi-check-circle-fill"></i> Accept & Hire</button>
                                 </div>
                             ` : ''}
                         </div>
@@ -3218,7 +3218,7 @@
                 });
                 container.innerHTML = html;
             } else {
-                container.innerHTML = `<div style="color: var(--danger); padding: 20px; text-align: center;">${data.message || 'Error loading proposals.'}</div>`;
+                container.innerHTML = `<div style="color: var(--danger); padding: 20px; text-align: center;">₹{data.message || 'Error loading proposals.'}</div>`;
             }
         } catch (e) {
             console.error(e);
@@ -3233,7 +3233,7 @@
     async function updateProposalStatus(proposalId, newStatus, projectId, projectTitle) {
         try {
             const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
-            const response = await fetch(`/proposals/${proposalId}/status/`, {
+            const response = await fetch(`/proposals/₹{proposalId}/status/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -3325,7 +3325,7 @@
             } else if (meeting.status === 'cancelled') {
                 joinBtnHtml = `<button class="btn btn-secondary btn-sm" disabled style="opacity: 0.6; cursor: not-allowed; padding: 6px 14px;"><i class="bi bi-x-circle"></i> Cancelled</button>`;
             } else {
-                joinBtnHtml = `<a href="${meeting.url}" class="meeting-join-link" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video-fill"></i> Join Meeting</a>`;
+                joinBtnHtml = `<a href="₹{meeting.url}" class="meeting-join-link" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video-fill"></i> Join Meeting</a>`;
             }
 
             return `
@@ -3335,27 +3335,27 @@
                             <i class="bi bi-camera-video-fill meeting-card-icon"></i>
                             <div>
                                 <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--primary); font-weight: 700; letter-spacing: 0.5px;">Video Meeting</div>
-                                <h4 class="meeting-card-title">${escapeHtml(meeting.title)}</h4>
+                                <h4 class="meeting-card-title">₹{escapeHtml(meeting.title)}</h4>
                             </div>
                         </div>
-                        <span class="meeting-card-status-badge status-${meeting.status}">${escapeHtml(meeting.status_display || meeting.status)}</span>
+                        <span class="meeting-card-status-badge status-₹{meeting.status}">₹{escapeHtml(meeting.status_display || meeting.status)}</span>
                     </div>
                     <div class="meeting-card-meta">
                         <div class="meeting-card-meta-item">
-                            <i class="bi bi-calendar3"></i> <span>${escapeHtml(meeting.scheduled_date)}</span>
+                            <i class="bi bi-calendar3"></i> <span>₹{escapeHtml(meeting.scheduled_date)}</span>
                         </div>
                         <div class="meeting-card-meta-item">
-                            <i class="bi bi-clock"></i> <span>${escapeHtml(meeting.scheduled_time)}</span>
+                            <i class="bi bi-clock"></i> <span>₹{escapeHtml(meeting.scheduled_time)}</span>
                         </div>
                         <div class="meeting-card-meta-item">
-                            <i class="bi bi-stopwatch"></i> <span>${escapeHtml(meeting.duration_minutes)} mins</span>
+                            <i class="bi bi-stopwatch"></i> <span>₹{escapeHtml(meeting.duration_minutes)} mins</span>
                         </div>
                         <div class="meeting-card-meta-item">
-                            <i class="bi bi-shield-check"></i> <code>${escapeHtml(meeting.meeting_code)}</code>
+                            <i class="bi bi-shield-check"></i> <code>₹{escapeHtml(meeting.meeting_code)}</code>
                         </div>
                     </div>
                     <div class="meeting-card-footer">
-                        ${joinBtnHtml}
+                        ₹{joinBtnHtml}
                     </div>
                 </div>
             `;
@@ -3371,11 +3371,11 @@
         if (isImage) {
             return `
                 <div class="chat-attachment-image">
-                    <a href="${fileUrl}" target="_blank" rel="noopener noreferrer">
-                        <img src="${fileUrl}" alt="${fileName}" style="max-width: 100%; max-height: 250px; border-radius: var(--radius-sm); margin-bottom: 6px; display: block; border: 1px solid var(--border-color);">
+                    <a href="₹{fileUrl}" target="_blank" rel="noopener noreferrer">
+                        <img src="₹{fileUrl}" alt="₹{fileName}" style="max-width: 100%; max-height: 250px; border-radius: var(--radius-sm); margin-bottom: 6px; display: block; border: 1px solid var(--border-color);">
                     </a>
                     <span style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 4px;">
-                        <i class="bi bi-image"></i> ${fileName}
+                        <i class="bi bi-image"></i> ₹{fileName}
                     </span>
                 </div>
             `;
@@ -3390,15 +3390,15 @@
             else if (lowerName.endsWith('.txt') || lowerName.endsWith('.md')) iconClass = "bi-file-earmark-text-fill";
 
             const isDownloadable = !(lowerName.endsWith('.pdf') || isImage);
-            const downloadAttr = isDownloadable ? `download="${fileName}"` : '';
+            const downloadAttr = isDownloadable ? `download="₹{fileName}"` : '';
             const actionText = lowerName.endsWith('.pdf') ? 'Click to view' : 'Click to download';
 
             return `
-                <a href="${fileUrl}" ${downloadAttr} target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 10px 14px; background: rgba(29, 185, 84, 0.08); border: 1px solid rgba(29, 185, 84, 0.2); border-radius: var(--radius-sm); color: var(--text-primary); transition: all var(--transition-fast);">
-                    <i class="bi ${iconClass}" style="font-size: 1.6rem; color: var(--primary);"></i>
+                <a href="₹{fileUrl}" ₹{downloadAttr} target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 10px 14px; background: rgba(29, 185, 84, 0.08); border: 1px solid rgba(29, 185, 84, 0.2); border-radius: var(--radius-sm); color: var(--text-primary); transition: all var(--transition-fast);">
+                    <i class="bi ₹{iconClass}" style="font-size: 1.6rem; color: var(--primary);"></i>
                     <div style="display: flex; flex-direction: column; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px;">
-                        <span style="font-weight: 600; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis;" title="${fileName}">${fileName}</span>
-                        <span style="font-size: 0.75rem; color: var(--text-secondary);">${actionText}</span>
+                        <span style="font-weight: 600; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis;" title="₹{fileName}">₹{fileName}</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">₹{actionText}</span>
                     </div>
                 </a>
             `;
@@ -3452,7 +3452,7 @@
 
     function initWebSocket() {
         const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
-        const wsUrl = `${wsScheme}://${window.location.host}/ws/chat/`;
+        const wsUrl = `₹{wsScheme}://₹{window.location.host}/ws/chat/`;
         
         chatSocket = new WebSocket(wsUrl);
 
@@ -3472,26 +3472,26 @@
                 const bubbleClass = isMe ? 'outgoing' : 'incoming';
                 
                 const container = document.createElement('div');
-                container.className = `chat-bubble-container ${bubbleClass}`;
+                container.className = `chat-bubble-container ₹{bubbleClass}`;
                 
                 const senderDisplay = isMe ? "Client" : data.sender_username;
                 const bubbleHTML = formatBubbleContent(data.message, data.file_url, data.file_name, data.message_type, data.meeting);
                 
                 container.innerHTML = `
                     <div class="chat-bubble">
-                        ${bubbleHTML}
+                        ₹{bubbleHTML}
                     </div>
-                    <span class="chat-msg-time">${senderDisplay} at ${data.time}</span>
+                    <span class="chat-msg-time">₹{senderDisplay} at ₹{data.time}</span>
                 `;
                 feed.appendChild(container);
                 feed.scrollTop = feed.scrollHeight;
             } else {
                 // Show notification if message is from another user
                 if (senderId !== currentUserId) {
-                    showApexToast(data.message, "info", `New message from ${data.sender_username}`);
+                    showApexToast(data.message, "info", `New message from ₹{data.sender_username}`);
 
                     // Add an unread dot
-                    const contactItem = document.getElementById(`contact-item-${senderId}`);
+                    const contactItem = document.getElementById(`contact-item-₹{senderId}`);
                     if (contactItem) {
                         let unreadDot = contactItem.querySelector('.unread-dot');
                         if (!unreadDot) {
@@ -3504,18 +3504,18 @@
             }
 
             // Update sidebar preview
-            const previewEl = document.getElementById(`contact-preview-${contactId}`);
+            const previewEl = document.getElementById(`contact-preview-₹{contactId}`);
             if (previewEl) {
-                previewEl.innerText = data.file_name ? `📎 ${data.file_name}` : data.message;
+                previewEl.innerText = data.file_name ? `📎 ₹{data.file_name}` : data.message;
             }
-            const timeEl = document.getElementById(`contact-time-${contactId}`);
+            const timeEl = document.getElementById(`contact-time-₹{contactId}`);
             if (timeEl) {
                 timeEl.innerText = data.time;
             }
 
             // Move contact to the top of the sidebar list
             const contactList = document.getElementById('chat-contacts-list');
-            const contactItem = document.getElementById(`contact-item-${contactId}`);
+            const contactItem = document.getElementById(`contact-item-₹{contactId}`);
             if (contactList && contactItem) {
                 contactList.insertBefore(contactItem, contactList.firstChild);
             }
@@ -3531,7 +3531,7 @@
         activeContactId = contactId;
         
         // Find selected contact details from dataset
-        const contactItem = document.getElementById(`contact-item-${contactId}`);
+        const contactItem = document.getElementById(`contact-item-₹{contactId}`);
         if (!contactItem) return;
 
         const contactUsername = contactItem.getAttribute('data-contact-username');
@@ -3554,7 +3554,7 @@
         document.getElementById('chat-header-avatar').innerText = contactInitials;
 
         // Load chat history from DB
-        fetch(`/chat/api/messages/${contactId}/`)
+        fetch(`/chat/api/messages/₹{contactId}/`)
             .then(response => response.json())
             .then(data => {
                 if (data.status === 'success') {
@@ -3566,13 +3566,13 @@
                             const isMe = msg.sender_id === currentUserId;
                             const bubbleClass = isMe ? 'outgoing' : 'incoming';
                             const container = document.createElement('div');
-                            container.className = `chat-bubble-container ${bubbleClass}`;
+                            container.className = `chat-bubble-container ₹{bubbleClass}`;
                             const bubbleHTML = formatBubbleContent(msg.content, msg.file_url, msg.file_name, msg.message_type, msg.meeting);
                             container.innerHTML = `
                                 <div class="chat-bubble">
-                                    ${bubbleHTML}
+                                    ₹{bubbleHTML}
                                 </div>
-                                <span class="chat-msg-time">${msg.sender_display} at ${msg.time}</span>
+                                <span class="chat-msg-time">₹{msg.sender_display} at ₹{msg.time}</span>
                             `;
                             feed.appendChild(container);
                         });
@@ -3693,8 +3693,8 @@
         const dd = String(now.getDate()).padStart(2, '0');
         const dateInput = document.getElementById('meet-date-input');
         if (dateInput) {
-            dateInput.min = `${yyyy}-${mm}-${dd}`;
-            dateInput.value = `${yyyy}-${mm}-${dd}`;
+            dateInput.min = `₹{yyyy}-₹{mm}-₹{dd}`;
+            dateInput.value = `₹{yyyy}-₹{mm}-₹{dd}`;
         }
 
         // Set default time to next 15-minute slot
@@ -3706,14 +3706,14 @@
             now.setSeconds(0);
             const hh = String(now.getHours()).padStart(2, '0');
             const mmFormatted = String(now.getMinutes()).padStart(2, '0');
-            timeInput.value = `${hh}:${mmFormatted}`;
+            timeInput.value = `₹{hh}:₹{mmFormatted}`;
         }
 
         // Load projects shared with this contact
         const projectSelect = document.getElementById('meet-project-select');
         projectSelect.innerHTML = '<option value="">Loading projects...</option>';
 
-        fetch(`/meetings/api/projects-for-contact/?contact_id=${activeContactId}`)
+        fetch(`/meetings/api/projects-for-contact/?contact_id=₹{activeContactId}`)
             .then(res => res.json())
             .then(data => {
                 if (data.status === 'success' && data.projects && data.projects.length > 0) {
@@ -3721,7 +3721,7 @@
                     data.projects.forEach((p, idx) => {
                         const opt = document.createElement('option');
                         opt.value = p.id;
-                        opt.textContent = `${p.title} (${p.status})`;
+                        opt.textContent = `₹{p.title} (₹{p.status})`;
                         if (idx === 0) opt.selected = true;
                         projectSelect.appendChild(opt);
                     });
@@ -3864,9 +3864,9 @@
     // Release Milestone Action Simulation
     function releaseMilestoneDirectly(amountStr) {
         const numAmount = parseFloat(amountStr.replace(/[^0-9.]/g, ''));
-        const conf = confirm(`Are you sure you want to release ${amountStr} from escrow to your contractor?`);
+        const conf = confirm(`Are you sure you want to release ₹{amountStr} from escrow to your contractor?`);
         if (conf) {
-            showApexToast(`Transaction Hash: 0x77d...228a. Released ${amountStr} to Contractor Wallet.`, "success", "Smart Contract Released");
+            showApexToast(`Transaction Hash: 0x77d...228a. Released ₹{amountStr} to Contractor Wallet.`, "success", "Smart Contract Released");
             
             // Deduct locked escrow total in UI
             const lockedEl = document.getElementById('locked-escrow-amount');
@@ -3875,8 +3875,8 @@
             let currentLocked = parseFloat(lockedEl.innerText.replace(/[^0-9.]/g, ''));
             let newLocked = currentLocked - numAmount;
             
-            lockedEl.innerText = `$${newLocked.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-            overviewEscrowEl.innerText = `$${newLocked.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            lockedEl.innerText = `₹₹{newLocked.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            overviewEscrowEl.innerText = `₹₹{newLocked.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
             // Log new transaction row in financials ledger
             const tbody = document.getElementById('transaction-ledger-tbody');
@@ -3884,10 +3884,10 @@
             const now = new Date();
             const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
             newRow.innerHTML = `
-                <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+                <td>₹{months[now.getMonth()]} ₹{now.getDate()}, 2026</td>
                 <td>Released Milestone Payout (Simulated Contract)</td>
-                <td>Release #rel-${Math.floor(1000 + Math.random() * 9000)}</td>
-                <td style="color: var(--danger); font-weight: 600;">-${amountStr}.00</td>
+                <td>Release #rel-₹{Math.floor(1000 + Math.random() * 9000)}</td>
+                <td style="color: var(--danger); font-weight: 600;">-₹{amountStr}.00</td>
                 <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
             `;
             tbody.insertBefore(newRow, tbody.firstChild);
@@ -3896,20 +3896,20 @@
 
     // Deposit Wallet Funds Simulator
     function simulateAddFunds() {
-        const amountStr = prompt("Enter amount to add to your smart contract wallet ($ USD):", "2500");
+        const amountStr = prompt("Enter amount to add to your smart contract wallet (₹ USD):", "2500");
         if (!amountStr || isNaN(amountStr)) return;
         const amountVal = parseFloat(amountStr);
         if (amountVal <= 0) return;
 
         // Perform simulated load
-        showApexToast(`Added $${amountVal.toLocaleString()} via Stripe gateway.`, "success", "Payment Successful");
+        showApexToast(`Added ₹₹{amountVal.toLocaleString()} via Stripe gateway.`, "success", "Payment Successful");
 
         // Adjust wallet balances
         const balanceEl = document.getElementById('wallet-balance-amount');
         let currentBalance = parseFloat(balanceEl.innerText.replace(/[^0-9.]/g, ''));
         let newBalance = currentBalance + amountVal;
         
-        balanceEl.innerText = `$${newBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        balanceEl.innerText = `₹₹{newBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
         // Log transaction
         const tbody = document.getElementById('transaction-ledger-tbody');
@@ -3917,10 +3917,10 @@
         const now = new Date();
         const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         newRow.innerHTML = `
-            <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+            <td>₹{months[now.getMonth()]} ₹{now.getDate()}, 2026</td>
             <td>Deposited Funds via Stripe Gateway</td>
-            <td>Deposit #dep-${Math.floor(1000 + Math.random() * 9000)}</td>
-            <td style="color: var(--success); font-weight: 600;">+$${amountVal.toLocaleString()}.00</td>
+            <td>Deposit #dep-₹{Math.floor(1000 + Math.random() * 9000)}</td>
+            <td style="color: var(--success); font-weight: 600;">+₹₹{amountVal.toLocaleString()}.00</td>
             <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
         `;
         tbody.insertBefore(newRow, tbody.firstChild);
@@ -3928,7 +3928,7 @@
 
     // Helper to programmatically switch dashboard tabs
     function switchTab(tabId) {
-        const sidebarLink = document.querySelector(`.sidebar-link[data-tab="${tabId}"]`);
+        const sidebarLink = document.querySelector(`.sidebar-link[data-tab="₹{tabId}"]`);
         if (sidebarLink) {
             sidebarLink.click();
         }
@@ -3936,7 +3936,7 @@
 
     // Connect with freelancer helper
     async function handleDashboardConnect(username, btnEl, contactId) {
-        if (!btnEl) btnEl = document.getElementById(`talent-connect-btn-${username}`);
+        if (!btnEl) btnEl = document.getElementById(`talent-connect-btn-₹{username}`);
         const originalHtml = btnEl ? btnEl.innerHTML : '';
         if (btnEl) {
             btnEl.disabled = true;
@@ -4023,10 +4023,10 @@
     function toggleSaveFreelancer(username) {
         if (savedFreelancersList.includes(username)) {
             savedFreelancersList = savedFreelancersList.filter(u => u !== username);
-            showApexToast(`Removed @${username} from Saved Talent.`, "info", "Removed Bookmark");
+            showApexToast(`Removed @₹{username} from Saved Talent.`, "info", "Removed Bookmark");
         } else {
             savedFreelancersList.push(username);
-            showApexToast(`Saved @${username} to Saved Talent.`, "success", "Freelancer Bookmarked");
+            showApexToast(`Saved @₹{username} to Saved Talent.`, "success", "Freelancer Bookmarked");
         }
         localStorage.setItem('saved_freelancers_list', JSON.stringify(savedFreelancersList));
         updateSavedFreelancerUI();

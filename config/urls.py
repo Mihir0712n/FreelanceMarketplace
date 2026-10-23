@@ -48,11 +48,11 @@ urlpatterns = [
     path('chat/', include('chat.urls', namespace='chat')),
     path('meetings/', include('meetings.urls', namespace='meetings')),
     path('api/ai/', include('ai.urls', namespace='ai')),
-    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    re_path(r'^media/(?P<path>.*)₹', serve, {'document_root': settings.MEDIA_ROOT}),
     path("", include("dashboard.urls")),
     
     # Catch-all redirect to homepage for invalid/wrong URLs
-    re_path(r'^.*$', catch_all_redirect),
+    re_path(r'^.*₹', catch_all_redirect),
 ]
 
 

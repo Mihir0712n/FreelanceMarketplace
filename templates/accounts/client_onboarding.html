@@ -709,12 +709,12 @@
                 <div class="form-group">
                     <label>Typical Project Budget</label>
                     <select name="typical_project_budget" class="form-control" style="background-color: var(--bg-tertiary); color: var(--text-primary);">
-                        <option value="Under $500" {% if profile.typical_project_budget == "Under $500" %}selected{% endif %}>Under $500</option>
-                        <option value="$500 – $1,000" {% if profile.typical_project_budget == "$500 – $1,000" %}selected{% endif %}>$500 – $1,000</option>
-                        <option value="$1,000 – $5,000" {% if profile.typical_project_budget == "$1,000 – $5,000" or not profile.typical_project_budget %}selected{% endif %}>$1,000 – $5,000</option>
-                        <option value="$5,000 – $10,000" {% if profile.typical_project_budget == "$5,000 – $10,000" %}selected{% endif %}>$5,000 – $10,000</option>
-                        <option value="$10,000 – $25,000" {% if profile.typical_project_budget == "$10,000 – $25,000" %}selected{% endif %}>$10,000 – $25,000</option>
-                        <option value="$25,000+" {% if profile.typical_project_budget == "$25,000+" %}selected{% endif %}>$25,000+</option>
+                        <option value="Under ₹500" {% if profile.typical_project_budget == "Under ₹500" %}selected{% endif %}>Under ₹500</option>
+                        <option value="₹500 – ₹1,000" {% if profile.typical_project_budget == "₹500 – ₹1,000" %}selected{% endif %}>₹500 – ₹1,000</option>
+                        <option value="₹1,000 – ₹5,000" {% if profile.typical_project_budget == "₹1,000 – ₹5,000" or not profile.typical_project_budget %}selected{% endif %}>₹1,000 – ₹5,000</option>
+                        <option value="₹5,000 – ₹10,000" {% if profile.typical_project_budget == "₹5,000 – ₹10,000" %}selected{% endif %}>₹5,000 – ₹10,000</option>
+                        <option value="₹10,000 – ₹25,000" {% if profile.typical_project_budget == "₹10,000 – ₹25,000" %}selected{% endif %}>₹10,000 – ₹25,000</option>
+                        <option value="₹25,000+" {% if profile.typical_project_budget == "₹25,000+" %}selected{% endif %}>₹25,000+</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -1011,8 +1011,8 @@
             const badge = document.createElement('span');
             badge.className = 'tag-badge';
             badge.innerHTML = `
-                ${skill.name}
-                <span class="tag-remove" onclick="removeSkillBadge(${skill.id})">&times;</span>
+                ₹{skill.name}
+                <span class="tag-remove" onclick="removeSkillBadge(₹{skill.id})">&times;</span>
             `;
             wrapper.appendChild(badge);
             
@@ -1175,7 +1175,7 @@
             if (response.ok && data.status === 'success') {
                 hasLinkedPayment = true;
                 if (window.showApexToast) {
-                    showApexToast(`Successfully linked ${brand} •••• ${lastFour}!`, "success", "Payment Set Up");
+                    showApexToast(`Successfully linked ₹{brand} •••• ₹{lastFour}!`, "success", "Payment Set Up");
                 }
                 
                 if (andThenSubmit) {

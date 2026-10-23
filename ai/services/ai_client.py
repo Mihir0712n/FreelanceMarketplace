@@ -26,7 +26,7 @@ def extract_json(raw_text):
     cleaned = raw_text.strip()
     # Strip markdown code blocks
     cleaned = re.sub(r'^```(?:json)?\s*', '', cleaned, flags=re.MULTILINE)
-    cleaned = re.sub(r'```\s*$', '', cleaned, flags=re.MULTILINE).strip()
+    cleaned = re.sub(r'```\s*₹', '', cleaned, flags=re.MULTILINE).strip()
 
     # Direct parse attempt
     try:

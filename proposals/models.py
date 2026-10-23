@@ -33,4 +33,4 @@ class Proposal(models.Model):
         unique_together = ('project', 'freelancer')
 
     def __str__(self):
-        return f"{self.freelancer.username} - {self.project.title} (${self.bid_amount})"
+        return f"{self.freelancer.username} - {self.project.title} (₹{self.bid_amount})"
