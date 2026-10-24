@@ -151,7 +151,7 @@ class FreelancerProfile(models.Model):
         blank=True,
         null=True
     )
-    currency = models.CharField(max_length=10, default='USD')
+    currency = models.CharField(max_length=10, default='INR')
     country = models.CharField(max_length=100, blank=True, null=True)
     city = models.CharField(max_length=100, blank=True, null=True)
     timezone = models.CharField(max_length=100, blank=True, null=True)
@@ -266,4 +266,4 @@ def save_user_profile(sender, instance, **kwargs):
     if instance.role == 'client':
         ClientProfile.objects.get_or_create(user=instance)
     elif instance.role == 'freelancer':
-        FreelancerProfile.objects.get_or_create(user=instance)
+        FreelancerProfile.objects.get_or_create(user=instance)

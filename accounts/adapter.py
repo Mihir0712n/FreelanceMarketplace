@@ -99,4 +99,3 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
                     return reverse('freelancer_onboarding')
                 return reverse('freelancer_dashboard')
         return reverse('home')
-

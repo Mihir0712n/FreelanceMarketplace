@@ -2245,7 +2245,7 @@
                     <div style="z-index: 1;">
                         <span style="font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Withdrawable Balance (Escrow Settled)</span>
                         <h2 style="font-size: 2.5rem; font-weight: 800; color: #fff; margin-top: 8px; margin-bottom: 12px;" id="wallet-balance-amount">₹3,150.00</h2>
-                        <span style="font-size: 0.8rem; color: var(--text-secondary);">Direct Payout in USD / Polygon Network Stablecoin</span>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">Direct Payout in INR / Polygon Network Stablecoin</span>
                     </div>
                     <button class="btn btn-primary" style="z-index: 1;" onclick="simulateWithdraw()">
                         <i class="bi bi-wallet2"></i> Withdraw Funds
@@ -2398,7 +2398,7 @@
                                     <input type="text" class="form-control-glass" name="title" value="{{ freelancer_profile.title|default_if_none:'' }}" id="freelancer-title-input" required>
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">Hourly Rate (₹ USD)</label>
+                                    <label class="form-label">Hourly Rate (₹ INR)</label>
                                     <input type="number" class="form-control-glass" name="hourly_rate" value="{{ freelancer_profile.hourly_rate|floatformat:0 }}" id="freelancer-rate-input" required>
                                 </div>
                             </div>
@@ -2574,7 +2574,7 @@
 
             <div class="form-row">
                 <div class="form-group">
-                    <label class="form-label">Bid Amount (₹ USD) <span style="color:var(--danger);">*</span></label>
+                    <label class="form-label">Bid Amount (₹ INR) <span style="color:var(--danger);">*</span></label>
                     <input type="number" class="form-control-glass" id="proposal-bid-rate" min="1" step="any" required>
                 </div>
                 <div class="form-group">
@@ -2944,7 +2944,7 @@
                 const targetTab = this.getAttribute("data-target-tab");
                 if (!targetTab) return;
                 
-                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="₹{targetTab}"]`);
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${targetTab}"]`);
                 if (matchedSidebarLink) {
                     matchedSidebarLink.click();
                 }
@@ -2955,7 +2955,7 @@
         function checkHashTab() {
             if (window.location.hash) {
                 const targetTab = window.location.hash.substring(1);
-                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="₹{targetTab}"]`);
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${targetTab}"]`);
                 if (matchedSidebarLink) {
                     matchedSidebarLink.click();
                 }
@@ -2968,7 +2968,7 @@
         document.querySelectorAll('.nav-link[data-nav-tab]').forEach(navLink => {
             navLink.addEventListener('click', function(e) {
                 const tab = this.getAttribute('data-nav-tab');
-                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="₹{tab}"]`);
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${tab}"]`);
                 if (matchedSidebarLink) {
                     e.preventDefault();
                     matchedSidebarLink.click();
@@ -3014,8 +3014,8 @@
         currentProposalProjectId = projectId;
         currentProposalTitle = title;
         document.getElementById('proposal-project-id').value = projectId;
-        document.getElementById('modal-project-title').innerText = `Submit Proposal: ₹{title}`;
-        document.getElementById('modal-project-budget').innerText = `Pre-funded Escrow Budget: ₹{budgetStr}`;
+        document.getElementById('modal-project-title').innerText = `Submit Proposal: ${title}`;
+        document.getElementById('modal-project-budget').innerText = `Pre-funded Escrow Budget: ${budgetStr}`;
         const rawBudget = parseInt(budgetStr.toString().replace(/[^0-9]/g, '')) || 0;
         document.getElementById('proposal-bid-rate').value = rawBudget;
         document.getElementById('proposal-modal-wrapper').style.display = 'flex';
@@ -3100,13 +3100,13 @@
                     const newRow = document.createElement('tr');
                     newRow.innerHTML = `
                         <td>
-                            <div style="font-weight: 600; color: var(--text-primary);">₹{prop.project_title}</div>
-                            <span style="font-size: 0.75rem; color: var(--text-muted);">Ref: #prj-₹{prop.project_id}</span>
+                            <div style="font-weight: 600; color: var(--text-primary);">${prop.project_title}</div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Ref: #prj-${prop.project_id}</span>
                         </td>
-                        <td>₹₹{parseFloat(bid).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                        <td>₹₹{parseFloat(bid).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                        <td>₹{prop.created_at}</td>
-                        <td><span class="status-badge active"><span style="width:6px; height:6px; background-color:var(--warning); border-radius:50%;"></span> ₹{prop.status_display || 'Pending'}</span></td>
+                        <td>₹${parseFloat(bid).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                        <td>₹${parseFloat(bid).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                        <td>${prop.created_at}</td>
+                        <td><span class="status-badge active"><span style="width:6px; height:6px; background-color:var(--warning); border-radius:50%;"></span> ${prop.status_display || 'Pending'}</span></td>
                     `;
                     tbody.insertBefore(newRow, tbody.firstChild);
                 }
@@ -3119,7 +3119,7 @@
                 }
 
                 // Update job card button in Browse Gigs feed
-                const jobActionContainer = document.getElementById(`job-action-container-₹{projectId}`);
+                const jobActionContainer = document.getElementById(`job-action-container-${projectId}`);
                 if (jobActionContainer) {
                     jobActionContainer.innerHTML = `
                         <span class="badge" style="background: rgba(16,185,129,0.15); color: var(--success); padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
@@ -3128,7 +3128,7 @@
                     `;
                 }
 
-                showApexToast(`Your bid of ₹₹{parseFloat(bid).toLocaleString()} has been submitted to the client.`, "success", "Bid Submitted");
+                showApexToast(`Your bid of ₹${parseFloat(bid).toLocaleString()} has been submitted to the client.`, "success", "Bid Submitted");
 
                 closeProposalModal();
                 // Shift view to proposals list
@@ -3153,7 +3153,7 @@
     function updatePitchCharCount(val) {
         const counter = document.getElementById('proposal-char-count');
         if (counter) {
-            counter.innerText = `₹{(val || '').length} chars`;
+            counter.innerText = `${(val || '').length} chars`;
         }
     }
 
@@ -3224,7 +3224,7 @@
                     if (durDropdown) {
                         const sel = durDropdown.querySelector('.selected-option');
                         if (sel) {
-                            sel.innerHTML = `<i class="bi bi-calendar-event" style="margin-right: 8px; color: var(--primary);"></i> ₹{suggestedTimeline}`;
+                            sel.innerHTML = `<i class="bi bi-calendar-event" style="margin-right: 8px; color: var(--primary);"></i> ${suggestedTimeline}`;
                             sel.dataset.value = suggestedTimeline;
                         }
                         durDropdown.querySelectorAll('.dropdown-option').forEach(opt => {
@@ -3235,7 +3235,7 @@
                     }
                 }
 
-                showApexToast(`Suggested Bid: ₹₹{Math.round(suggestedBid || 0).toLocaleString()} | Timeline: ₹{suggestedTimeline || '2 to 4 weeks'}`, "success", "💰 AI Pricing Suggestion");
+                showApexToast(`Suggested Bid: ₹${Math.round(suggestedBid || 0).toLocaleString()} | Timeline: ${suggestedTimeline || '2 to 4 weeks'}`, "success", "💰 AI Pricing Suggestion");
             } else {
                 showApexToast(data.message || "Unable to generate suggestions. Please try again.", "error", "Pricing Estimate");
             }
@@ -3377,7 +3377,7 @@
         const loadingState = document.getElementById('ai-analyzer-loading-state');
         const contentArea = document.getElementById('ai-analyzer-content-area');
 
-        if (titleEl) titleEl.innerText = `Analysis: ₹{projectTitle}`;
+        if (titleEl) titleEl.innerText = `Analysis: ${projectTitle}`;
         if (loadingState) loadingState.style.display = 'block';
         if (contentArea) {
             contentArea.style.display = 'none';
@@ -3386,7 +3386,7 @@
         if (modal) modal.style.display = 'flex';
 
         try {
-            const response = await fetch(`/api/ai/projects/₹{projectId}/analyze/`);
+            const response = await fetch(`/api/ai/projects/${projectId}/analyze/`);
             const data = await response.json();
 
             if (response.ok && data.status === 'success' && data.analysis) {
@@ -3396,34 +3396,34 @@
                 const riskLevel = a.risk_level || 'Low';
                 const suggestedBid = a.suggested_bid || (a.bid_suggestion ? a.bid_suggestion.range : 'Negotiable');
 
-                const deliverablesHtml = (a.key_deliverables || []).map(d => `<li style="margin-bottom:6px; color:var(--text-secondary);"><i class="bi bi-check2-circle" style="color:var(--primary); margin-right:6px;"></i> ₹{d}</li>`).join('') || '<li style="color:var(--text-muted);">Standard full-stack implementation</li>';
-                const risksHtml = (a.risks || []).map(r => `<li style="margin-bottom:6px; color:#f87171;"><i class="bi bi-exclamation-triangle" style="margin-right:6px;"></i> ₹{r}</li>`).join('') || '<li style="color:var(--text-muted);">No critical technical blockers detected.</li>';
-                const questionsHtml = (a.questions_to_ask_client || []).map((q, idx) => `<div style="padding:10px 14px; background:var(--bg-primary); border:1px solid var(--border-color); border-radius:var(--radius-sm); margin-bottom:8px; font-size:0.88rem; color:var(--text-primary); display:flex; gap:10px; align-items:flex-start;"><span style="color:var(--secondary); font-weight:700;">Q₹{idx+1}.</span> <span>₹{q}</span></div>`).join('') || '<p style="color:var(--text-muted); font-size:0.85rem;">Clarify exact staging environment and API keys.</p>';
-                const techStackHtml = (a.recommended_tech_stack || []).map(t => `<span class="ai-skill-pill-match" style="margin-right:6px; margin-bottom:6px; display:inline-block;">₹{t}</span>`).join('');
+                const deliverablesHtml = (a.key_deliverables || []).map(d => `<li style="margin-bottom:6px; color:var(--text-secondary);"><i class="bi bi-check2-circle" style="color:var(--primary); margin-right:6px;"></i> ${d}</li>`).join('') || '<li style="color:var(--text-muted);">Standard full-stack implementation</li>';
+                const risksHtml = (a.risks || []).map(r => `<li style="margin-bottom:6px; color:#f87171;"><i class="bi bi-exclamation-triangle" style="margin-right:6px;"></i> ${r}</li>`).join('') || '<li style="color:var(--text-muted);">No critical technical blockers detected.</li>';
+                const questionsHtml = (a.questions_to_ask_client || []).map((q, idx) => `<div style="padding:10px 14px; background:var(--bg-primary); border:1px solid var(--border-color); border-radius:var(--radius-sm); margin-bottom:8px; font-size:0.88rem; color:var(--text-primary); display:flex; gap:10px; align-items:flex-start;"><span style="color:var(--secondary); font-weight:700;">Q${idx+1}.</span> <span>${q}</span></div>`).join('') || '<p style="color:var(--text-muted); font-size:0.85rem;">Clarify exact staging environment and API keys.</p>';
+                const techStackHtml = (a.recommended_tech_stack || []).map(t => `<span class="ai-skill-pill-match" style="margin-right:6px; margin-bottom:6px; display:inline-block;">${t}</span>`).join('');
 
                 contentArea.innerHTML = `
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px;">
                         <div style="background: var(--bg-tertiary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
                             <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Complexity</div>
-                            <div style="font-size: 1.1rem; font-weight: 700; color: #60a5fa; margin-top: 4px;">₹{complexity}</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: #60a5fa; margin-top: 4px;">${complexity}</div>
                         </div>
                         <div style="background: var(--bg-tertiary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
                             <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Est. Effort</div>
-                            <div style="font-size: 1.1rem; font-weight: 700; color: #34d399; margin-top: 4px;">₹{effortHours} hrs</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: #34d399; margin-top: 4px;">${effortHours} hrs</div>
                         </div>
                         <div style="background: var(--bg-tertiary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
                             <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Risk Profile</div>
-                            <div style="font-size: 1.1rem; font-weight: 700; color: ₹{riskLevel === 'High' ? '#f87171' : (riskLevel === 'Medium' ? '#facc15' : '#34d399')}; margin-top: 4px;">₹{riskLevel}</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: ${riskLevel === 'High' ? '#f87171' : (riskLevel === 'Medium' ? '#facc15' : '#34d399')}; margin-top: 4px;">${riskLevel}</div>
                         </div>
                         <div style="background: var(--bg-tertiary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
                             <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Suggested Bid</div>
-                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-top: 4px;">₹{typeof suggestedBid === 'number' ? '₹' + suggestedBid.toLocaleString() : suggestedBid}</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-top: 4px;">${typeof suggestedBid === 'number' ? '₹' + suggestedBid.toLocaleString() : suggestedBid}</div>
                         </div>
                     </div>
 
                     <div style="margin-bottom: 20px;">
                         <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Recommended Tech Stack &amp; Libraries</h4>
-                        <div>₹{techStackHtml || '<span style="color:var(--text-muted); font-size:0.85rem;">Standard stack</span>'}</div>
+                        <div>${techStackHtml || '<span style="color:var(--text-muted); font-size:0.85rem;">Standard stack</span>'}</div>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
@@ -3432,7 +3432,7 @@
                                 <i class="bi bi-list-check" style="color: var(--primary);"></i> Key Deliverables
                             </h4>
                             <ul style="list-style: none; padding-left: 0; margin: 0; font-size: 0.88rem;">
-                                ₹{deliverablesHtml}
+                                ${deliverablesHtml}
                             </ul>
                         </div>
                         <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
@@ -3440,7 +3440,7 @@
                                 <i class="bi bi-shield-exclamation"></i> Potential Risks &amp; Gotchas
                             </h4>
                             <ul style="list-style: none; padding-left: 0; margin: 0; font-size: 0.88rem;">
-                                ₹{risksHtml}
+                                ${risksHtml}
                             </ul>
                         </div>
                     </div>
@@ -3449,7 +3449,7 @@
                         <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
                             <i class="bi bi-chat-right-quote" style="color: var(--secondary);"></i> Strategic Questions to Ask Client
                         </h4>
-                        <div>₹{questionsHtml}</div>
+                        <div>${questionsHtml}</div>
                     </div>
                 `;
 
@@ -3461,7 +3461,7 @@
                         <div style="color: var(--danger); padding: 20px;">
                             <i class="bi bi-exclamation-triangle-fill" style="font-size: 2rem; display: block; margin-bottom: 8px;"></i>
                             <h4>Analysis Error</h4>
-                            <p>₹{data.message || 'Could not analyze project at this time.'}</p>
+                            <p>${data.message || 'Could not analyze project at this time.'}</p>
                         </div>
                     `;
                 }
@@ -3501,7 +3501,7 @@
         const loadingState = document.getElementById('ai-interview-loading-state');
         const contentArea = document.getElementById('ai-interview-content-area');
 
-        if (titleEl) titleEl.innerText = `Interview Prep: ₹{projectTitle}`;
+        if (titleEl) titleEl.innerText = `Interview Prep: ${projectTitle}`;
         if (loadingState) loadingState.style.display = 'block';
         if (contentArea) {
             contentArea.style.display = 'none';
@@ -3510,7 +3510,7 @@
         if (modal) modal.style.display = 'flex';
 
         try {
-            const response = await fetch(`/api/ai/interview/₹{projectId}/questions/`);
+            const response = await fetch(`/api/ai/interview/${projectId}/questions/`);
             const data = await response.json();
 
             if (response.ok && data.status === 'success' && data.questions) {
@@ -3518,19 +3518,19 @@
                 
                 let questionsListHtml = '';
                 data.questions.forEach((q, idx) => {
-                    const categoryPill = `<span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); font-weight:600;">₹{q.category || 'Technical'}</span>`;
+                    const categoryPill = `<span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); font-weight:600;">${q.category || 'Technical'}</span>`;
                     questionsListHtml += `
                         <div style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 12px;">
                             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
-                                <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Q₹{idx+1}. ₹{q.question}</div>
-                                ₹{categoryPill}
+                                <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Q${idx+1}. ${q.question}</div>
+                                ${categoryPill}
                             </div>
                             <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">
-                                <strong style="color: #60a5fa;">Why client asks this:</strong> ₹{q.why_asked || q.intent || 'To test practical competence with the stack.'}
+                                <strong style="color: #60a5fa;">Why client asks this:</strong> ${q.why_asked || q.intent || 'To test practical competence with the stack.'}
                             </div>
                             <details style="background: var(--bg-primary); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.85rem;">
                                 <summary style="color: var(--secondary); cursor: pointer; font-weight: 600;">View Recommended High-Scoring Answer</summary>
-                                <p style="color: var(--text-secondary); margin-top: 8px; margin-bottom: 0; line-height: 1.4;">₹{q.ideal_answer || q.key_talking_points || 'Emphasize past experience, clean architecture, automated testing, and escrow milestone deliverable validation.'}</p>
+                                <p style="color: var(--text-secondary); margin-top: 8px; margin-bottom: 0; line-height: 1.4;">${q.ideal_answer || q.key_talking_points || 'Emphasize past experience, clean architecture, automated testing, and escrow milestone deliverable validation.'}</p>
                             </details>
                         </div>
                     `;
@@ -3541,7 +3541,7 @@
                         <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
                             <i class="bi bi-question-circle-fill" style="color: #a855f7;"></i> Predicted Client Questions
                         </h4>
-                        <div>₹{questionsListHtml}</div>
+                        <div>${questionsListHtml}</div>
                     </div>
 
                     <!-- Interactive Answer Evaluator Box -->
@@ -3552,7 +3552,7 @@
                         <p style="color: var(--text-secondary); font-size: 0.82rem; margin-bottom: 12px;">Type your practice answer to any question above and get instant AI scoring &amp; improvement tips.</p>
                         
                         <div class="form-group" style="margin-bottom: 10px;">
-                            <input type="text" class="form-control-glass" id="ai-practice-q-text" placeholder="Paste or type question here..." value="₹{data.questions[0] ? data.questions[0].question.replace(/"/g, '&quot;') : ''}" style="margin-bottom: 8px;">
+                            <input type="text" class="form-control-glass" id="ai-practice-q-text" placeholder="Paste or type question here..." value="${data.questions[0] ? data.questions[0].question.replace(/"/g, '&quot;') : ''}" style="margin-bottom: 8px;">
                             <textarea class="form-control-glass" rows="3" id="ai-practice-a-text" placeholder="Type your answer here... (e.g. 'I architected a similar solution using WebSockets and PostgreSQL indexing to handle 50k concurrent requests...')"></textarea>
                         </div>
                         <button type="button" class="btn btn-secondary btn-sm" id="btn-eval-answer" style="border-color: rgba(168,85,247,0.4); color: #c084fc;" onclick="aiSubmitInterviewAnswer()">
@@ -3568,7 +3568,7 @@
                 if (contentArea) contentArea.style.display = 'block';
             } else {
                 if (loadingState) {
-                    loadingState.innerHTML = `<p style="color: var(--danger);">₹{data.message || 'Failed to generate interview questions.'}</p>`;
+                    loadingState.innerHTML = `<p style="color: var(--danger);">${data.message || 'Failed to generate interview questions.'}</p>`;
                 }
             }
         } catch (err) {
@@ -3615,33 +3615,33 @@
             if (response.ok && data.status === 'success' && data.evaluation) {
                 const ev = data.evaluation;
                 const score = ev.score || 8;
-                const strengthsHtml = (ev.strengths || []).map(s => `<li style="color:#34d399; margin-bottom:4px;">&check; ₹{s}</li>`).join('') || '<li>Good clarity</li>';
-                const weaknessesHtml = (ev.weaknesses || ev.areas_for_improvement || []).map(w => `<li style="color:#f87171; margin-bottom:4px;">&bull; ₹{w}</li>`).join('') || '<li>Could add specific metrics or numbers</li>';
+                const strengthsHtml = (ev.strengths || []).map(s => `<li style="color:#34d399; margin-bottom:4px;">&check; ${s}</li>`).join('') || '<li>Good clarity</li>';
+                const weaknessesHtml = (ev.weaknesses || ev.areas_for_improvement || []).map(w => `<li style="color:#f87171; margin-bottom:4px;">&bull; ${w}</li>`).join('') || '<li>Could add specific metrics or numbers</li>';
 
                 feedbackDiv.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                         <span style="font-weight: 700; color: var(--text-primary);">AI Evaluation Result</span>
-                        <span class="status-badge" style="background: rgba(16,185,129,0.15); color: #34d399; font-size: 0.85rem; font-weight: 700;">Score: ₹{score}/10</span>
+                        <span class="status-badge" style="background: rgba(16,185,129,0.15); color: #34d399; font-size: 0.85rem; font-weight: 700;">Score: ${score}/10</span>
                     </div>
-                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">₹{ev.feedback || ''}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">${ev.feedback || ''}</div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.82rem; margin-bottom: 10px;">
                         <div>
                             <strong style="color: #34d399;">Strengths:</strong>
-                            <ul style="padding-left: 16px; margin: 4px 0 0 0;">₹{strengthsHtml}</ul>
+                            <ul style="padding-left: 16px; margin: 4px 0 0 0;">${strengthsHtml}</ul>
                         </div>
                         <div>
                             <strong style="color: #f87171;">Improvements:</strong>
-                            <ul style="padding-left: 16px; margin: 4px 0 0 0;">₹{weaknessesHtml}</ul>
+                            <ul style="padding-left: 16px; margin: 4px 0 0 0;">${weaknessesHtml}</ul>
                         </div>
                     </div>
-                    ₹{ev.model_answer ? `
+                    ${ev.model_answer ? `
                         <div style="margin-top: 8px; padding: 8px 12px; background: var(--bg-secondary); border-radius: var(--radius-sm); font-size: 0.82rem; color: var(--text-secondary);">
-                            <strong style="color: #60a5fa;">Suggested Polish:</strong> ₹{ev.model_answer}
+                            <strong style="color: #60a5fa;">Suggested Polish:</strong> ${ev.model_answer}
                         </div>
                     ` : ''}
                 `;
                 feedbackDiv.style.display = 'block';
-                showApexToast(`Evaluation complete! Score: ₹{score}/10`, "success", "Interview Feedback");
+                showApexToast(`Evaluation complete! Score: ${score}/10`, "success", "Interview Feedback");
             } else {
                 showApexToast(data.message || "Failed to evaluate answer.", "error", "Evaluation Error");
             }
@@ -3718,15 +3718,15 @@
                 const s = data.skill_analysis;
                 const matchRate = s.market_alignment_percentage || s.match_rate || 78;
 
-                const strongSkillsHtml = (s.strong_skills || s.current_skills || []).map(sk => `<span class="ai-skill-pill-match" style="margin-right:6px; margin-bottom:6px; display:inline-block;">&check; ₹{sk}</span>`).join('') || '<span style="color:var(--text-muted);">None specified</span>';
-                const missingSkillsHtml = (s.high_demand_missing_skills || s.missing_skills || []).map(sk => `<span class="ai-skill-pill-miss" style="margin-right:6px; margin-bottom:6px; display:inline-block;">&bull; ₹{sk}</span>`).join('') || '<span style="color:var(--text-muted);">Skills aligned with market</span>';
+                const strongSkillsHtml = (s.strong_skills || s.current_skills || []).map(sk => `<span class="ai-skill-pill-match" style="margin-right:6px; margin-bottom:6px; display:inline-block;">&check; ${sk}</span>`).join('') || '<span style="color:var(--text-muted);">None specified</span>';
+                const missingSkillsHtml = (s.high_demand_missing_skills || s.missing_skills || []).map(sk => `<span class="ai-skill-pill-miss" style="margin-right:6px; margin-bottom:6px; display:inline-block;">&bull; ${sk}</span>`).join('') || '<span style="color:var(--text-muted);">Skills aligned with market</span>';
                 
                 const roadmapHtml = (s.learning_roadmap || []).map((step, idx) => `
                     <div style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start;">
-                        <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--secondary-glow); color: var(--secondary); font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">₹{idx+1}</div>
+                        <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--secondary-glow); color: var(--secondary); font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${idx+1}</div>
                         <div>
-                            <div style="font-weight: 700; color: var(--text-primary); font-size: 0.92rem; margin-bottom: 2px;">₹{step.skill || step.title || step}</div>
-                            <div style="font-size: 0.82rem; color: var(--text-secondary);">₹{step.action || step.description || 'Build a showcase project and link GitHub repository.'}</div>
+                            <div style="font-weight: 700; color: var(--text-primary); font-size: 0.92rem; margin-bottom: 2px;">${step.skill || step.title || step}</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">${step.action || step.description || 'Build a showcase project and link GitHub repository.'}</div>
                         </div>
                     </div>
                 `).join('') || '<p style="color:var(--text-muted);">Continue polishing current full-stack portfolio.</p>';
@@ -3734,22 +3734,22 @@
                 contentArea.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 16px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
                         <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(234,179,8,0.15); border: 2px solid #facc15; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: #facc15;">
-                            ₹{matchRate}%
+                            ${matchRate}%
                         </div>
                         <div>
                             <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;">Marketplace Alignment Score</div>
-                            <div style="font-size: 0.82rem; color: var(--text-secondary);">₹{s.summary || 'Your profile is highly competitive for modern Web & AI freelance contracts.'}</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">${s.summary || 'Your profile is highly competitive for modern Web & AI freelance contracts.'}</div>
                         </div>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
                         <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                             <h4 style="font-size: 0.92rem; font-weight: 700; color: #34d399; margin-bottom: 10px;">Your In-Demand Skills</h4>
-                            <div>₹{strongSkillsHtml}</div>
+                            <div>${strongSkillsHtml}</div>
                         </div>
                         <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                             <h4 style="font-size: 0.92rem; font-weight: 700; color: #facc15; margin-bottom: 10px;">High-ROI Skills to Learn</h4>
-                            <div>₹{missingSkillsHtml}</div>
+                            <div>${missingSkillsHtml}</div>
                         </div>
                     </div>
 
@@ -3757,7 +3757,7 @@
                         <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
                             <i class="bi bi-signpost-split-fill" style="color: #facc15;"></i> Personalized Learning Roadmap
                         </h4>
-                        <div>₹{roadmapHtml}</div>
+                        <div>${roadmapHtml}</div>
                     </div>
                 `;
 
@@ -3765,7 +3765,7 @@
                 if (contentArea) contentArea.style.display = 'block';
             } else {
                 if (loadingState) {
-                    loadingState.innerHTML = `<p style="color: var(--danger);">₹{data.message || 'Could not analyze skills.'}</p>`;
+                    loadingState.innerHTML = `<p style="color: var(--danger);">${data.message || 'Could not analyze skills.'}</p>`;
                 }
             }
         } catch (err) {
@@ -3797,33 +3797,33 @@
                 const aud = data.audit;
                 const score = aud.completeness_score || 85;
 
-                const strengthsHtml = (aud.strengths || []).map(s => `<li style="color:#34d399; margin-bottom:6px;">&check; ₹{s}</li>`).join('') || '<li style="color:var(--text-muted);">Verified profile configuration</li>';
-                const improvementsHtml = (aud.improvements || aud.areas_to_improve || []).map(i => `<li style="color:#f87171; margin-bottom:6px;">&bull; ₹{i}</li>`).join('') || '<li style="color:var(--text-muted);">Add more live production portfolio URLs</li>';
+                const strengthsHtml = (aud.strengths || []).map(s => `<li style="color:#34d399; margin-bottom:6px;">&check; ${s}</li>`).join('') || '<li style="color:var(--text-muted);">Verified profile configuration</li>';
+                const improvementsHtml = (aud.improvements || aud.areas_to_improve || []).map(i => `<li style="color:#f87171; margin-bottom:6px;">&bull; ${i}</li>`).join('') || '<li style="color:var(--text-muted);">Add more live production portfolio URLs</li>';
                 const actionItemsHtml = (aud.action_items || []).map((a, idx) => `
                     <div style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 8px; font-size: 0.88rem; color: var(--text-primary); display: flex; gap: 8px; align-items: center;">
-                        <span style="color: var(--primary); font-weight: 700;">₹{idx+1}.</span> <span>₹{a}</span>
+                        <span style="color: var(--primary); font-weight: 700;">${idx+1}.</span> <span>${a}</span>
                     </div>
                 `).join('') || '<p style="color:var(--text-muted); font-size:0.85rem;">Keep bids tailored with escrow milestone breakdowns.</p>';
 
                 contentArea.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 16px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
                         <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(16,185,129,0.15); border: 2px solid #34d399; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: #34d399;">
-                            ₹{score}%
+                            ${score}%
                         </div>
                         <div>
                             <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;">Profile Conversion Power</div>
-                            <div style="font-size: 0.82rem; color: var(--text-secondary);">₹{aud.summary || 'Your profile has strong foundation. Follow the checklist below to optimize proposal win rates.'}</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary);">${aud.summary || 'Your profile has strong foundation. Follow the checklist below to optimize proposal win rates.'}</div>
                         </div>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
                         <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                             <h4 style="font-size: 0.92rem; font-weight: 700; color: #34d399; margin-bottom: 10px;">Identified Strengths</h4>
-                            <ul style="list-style:none; padding-left:0; margin:0; font-size:0.85rem;">₹{strengthsHtml}</ul>
+                            <ul style="list-style:none; padding-left:0; margin:0; font-size:0.85rem;">${strengthsHtml}</ul>
                         </div>
                         <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                             <h4 style="font-size: 0.92rem; font-weight: 700; color: #f87171; margin-bottom: 10px;">Gaps to Address</h4>
-                            <ul style="list-style:none; padding-left:0; margin:0; font-size:0.85rem;">₹{improvementsHtml}</ul>
+                            <ul style="list-style:none; padding-left:0; margin:0; font-size:0.85rem;">${improvementsHtml}</ul>
                         </div>
                     </div>
 
@@ -3831,7 +3831,7 @@
                         <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
                             <i class="bi bi-check-all" style="color: #34d399;"></i> Priority Action Checklist
                         </h4>
-                        <div>₹{actionItemsHtml}</div>
+                        <div>${actionItemsHtml}</div>
                     </div>
                 `;
 
@@ -3839,7 +3839,7 @@
                 if (contentArea) contentArea.style.display = 'block';
             } else {
                 if (loadingState) {
-                    loadingState.innerHTML = `<p style="color: var(--danger);">₹{data.message || 'Could not audit portfolio.'}</p>`;
+                    loadingState.innerHTML = `<p style="color: var(--danger);">${data.message || 'Could not audit portfolio.'}</p>`;
                 }
             }
         } catch (err) {
@@ -3923,7 +3923,7 @@
 
     // Withdraw Wallet Funds Simulator
     function simulateWithdrawFunds() {
-        const amountStr = prompt("Enter amount to withdraw to your linked Web3 wallet (₹ USD):", "1500");
+        const amountStr = prompt("Enter amount to withdraw to your linked Web3 wallet (₹ INR):", "1500");
         if (!amountStr || isNaN(amountStr)) return;
         const amountVal = parseFloat(amountStr);
         if (amountVal <= 0) return;
@@ -3937,13 +3937,13 @@
         }
 
         const payoutAddress = "0x71C2d43236e7883a992a7b1b36bb3ea6c65e883a";
-        const conf = confirm(`Confirm transfer of ₹₹{amountVal.toLocaleString()} to Polygon wallet ₹{payoutAddress}?`);
+        const conf = confirm(`Confirm transfer of ₹${amountVal.toLocaleString()} to Polygon wallet ${payoutAddress}?`);
         if (conf) {
             showApexToast(`Hash: 0x9a8...339b. Settled in under 5 seconds.`, "success", "Withdrawal Sent");
 
             // Deduct withdrawable balance in UI
             let newBalance = currentBalance - amountVal;
-            balanceEl.innerText = `₹₹{newBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            balanceEl.innerText = `₹${newBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
             // Log new transaction row in financials ledger
             const tbody = document.getElementById('transaction-ledger-tbody');
@@ -3951,10 +3951,10 @@
             const now = new Date();
             const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
             newRow.innerHTML = `
-                <td>₹{months[now.getMonth()]} ₹{now.getDate()}, 2026</td>
+                <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
                 <td>Withdrawal payout to Polygon Wallet</td>
-                <td>Withdrawal #wd-₹{Math.floor(1000 + Math.random() * 9000)}</td>
-                <td style="color: var(--danger); font-weight: 600;">-₹₹{amountVal.toLocaleString()}.00</td>
+                <td>Withdrawal #wd-${Math.floor(1000 + Math.random() * 9000)}</td>
+                <td style="color: var(--danger); font-weight: 600;">-₹${amountVal.toLocaleString()}.00</td>
                 <td><span style="font-size: 0.75rem; background-color: rgba(16,185,129,0.1); color:var(--success); padding: 6px 14px; border-radius: var(--radius-full); font-weight: 600;">Settled</span></td>
             `;
             tbody.insertBefore(newRow, tbody.firstChild);
@@ -3996,7 +3996,7 @@
             } else if (meeting.status === 'cancelled') {
                 joinBtnHtml = `<button class="btn btn-secondary btn-sm" disabled style="opacity: 0.6; cursor: not-allowed; padding: 6px 14px;"><i class="bi bi-x-circle"></i> Cancelled</button>`;
             } else {
-                joinBtnHtml = `<a href="₹{meeting.url}" class="meeting-join-link" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video-fill"></i> Join Meeting</a>`;
+                joinBtnHtml = `<a href="${meeting.url}" class="meeting-join-link" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video-fill"></i> Join Meeting</a>`;
             }
 
             return `
@@ -4006,27 +4006,27 @@
                             <i class="bi bi-camera-video-fill meeting-card-icon"></i>
                             <div>
                                 <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--primary); font-weight: 700; letter-spacing: 0.5px;">Video Meeting</div>
-                                <h4 class="meeting-card-title">₹{escapeHtml(meeting.title)}</h4>
+                                <h4 class="meeting-card-title">${escapeHtml(meeting.title)}</h4>
                             </div>
                         </div>
-                        <span class="meeting-card-status-badge status-₹{meeting.status}">₹{escapeHtml(meeting.status_display || meeting.status)}</span>
+                        <span class="meeting-card-status-badge status-${meeting.status}">${escapeHtml(meeting.status_display || meeting.status)}</span>
                     </div>
                     <div class="meeting-card-meta">
                         <div class="meeting-card-meta-item">
-                            <i class="bi bi-calendar3"></i> <span>₹{escapeHtml(meeting.scheduled_date)}</span>
+                            <i class="bi bi-calendar3"></i> <span>${escapeHtml(meeting.scheduled_date)}</span>
                         </div>
                         <div class="meeting-card-meta-item">
-                            <i class="bi bi-clock"></i> <span>₹{escapeHtml(meeting.scheduled_time)}</span>
+                            <i class="bi bi-clock"></i> <span>${escapeHtml(meeting.scheduled_time)}</span>
                         </div>
                         <div class="meeting-card-meta-item">
-                            <i class="bi bi-stopwatch"></i> <span>₹{escapeHtml(meeting.duration_minutes)} mins</span>
+                            <i class="bi bi-stopwatch"></i> <span>${escapeHtml(meeting.duration_minutes)} mins</span>
                         </div>
                         <div class="meeting-card-meta-item">
-                            <i class="bi bi-shield-check"></i> <code>₹{escapeHtml(meeting.meeting_code)}</code>
+                            <i class="bi bi-shield-check"></i> <code>${escapeHtml(meeting.meeting_code)}</code>
                         </div>
                     </div>
                     <div class="meeting-card-footer">
-                        ₹{joinBtnHtml}
+                        ${joinBtnHtml}
                     </div>
                 </div>
             `;
@@ -4042,11 +4042,11 @@
         if (isImage) {
             return `
                 <div class="chat-attachment-image">
-                    <a href="₹{fileUrl}" target="_blank" rel="noopener noreferrer">
-                        <img src="₹{fileUrl}" alt="₹{fileName}" style="max-width: 100%; max-height: 250px; border-radius: var(--radius-sm); margin-bottom: 6px; display: block; border: 1px solid var(--border-color);">
+                    <a href="${fileUrl}" target="_blank" rel="noopener noreferrer">
+                        <img src="${fileUrl}" alt="${fileName}" style="max-width: 100%; max-height: 250px; border-radius: var(--radius-sm); margin-bottom: 6px; display: block; border: 1px solid var(--border-color);">
                     </a>
                     <span style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 4px;">
-                        <i class="bi bi-image"></i> ₹{fileName}
+                        <i class="bi bi-image"></i> ${fileName}
                     </span>
                 </div>
             `;
@@ -4061,15 +4061,15 @@
             else if (lowerName.endsWith('.txt') || lowerName.endsWith('.md')) iconClass = "bi-file-earmark-text-fill";
 
             const isDownloadable = !(lowerName.endsWith('.pdf') || isImage);
-            const downloadAttr = isDownloadable ? `download="₹{fileName}"` : '';
+            const downloadAttr = isDownloadable ? `download="${fileName}"` : '';
             const actionText = lowerName.endsWith('.pdf') ? 'Click to view' : 'Click to download';
 
             return `
-                <a href="₹{fileUrl}" ₹{downloadAttr} target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 10px 14px; background: rgba(20, 168, 0, 0.08); border: 1px solid rgba(20, 168, 0, 0.2); border-radius: var(--radius-sm); color: var(--text-primary); transition: all var(--transition-fast);">
-                    <i class="bi ₹{iconClass}" style="font-size: 1.6rem; color: var(--secondary);"></i>
+                <a href="${fileUrl}" ${downloadAttr} target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 10px 14px; background: rgba(20, 168, 0, 0.08); border: 1px solid rgba(20, 168, 0, 0.2); border-radius: var(--radius-sm); color: var(--text-primary); transition: all var(--transition-fast);">
+                    <i class="bi ${iconClass}" style="font-size: 1.6rem; color: var(--secondary);"></i>
                     <div style="display: flex; flex-direction: column; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px;">
-                        <span style="font-weight: 600; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis;" title="₹{fileName}">₹{fileName}</span>
-                        <span style="font-size: 0.75rem; color: var(--text-secondary);">₹{actionText}</span>
+                        <span style="font-weight: 600; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis;" title="${fileName}">${fileName}</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">${actionText}</span>
                     </div>
                 </a>
             `;
@@ -4123,7 +4123,7 @@
 
     function initWebSocket() {
         const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
-        const wsUrl = `₹{wsScheme}://₹{window.location.host}/ws/chat/`;
+        const wsUrl = `${wsScheme}://${window.location.host}/ws/chat/`;
         
         chatSocket = new WebSocket(wsUrl);
 
@@ -4143,26 +4143,26 @@
                 const bubbleClass = isMe ? 'outgoing' : 'incoming';
                 
                 const container = document.createElement('div');
-                container.className = `chat-bubble-container ₹{bubbleClass}`;
+                container.className = `chat-bubble-container ${bubbleClass}`;
                 
                 const senderDisplay = isMe ? "Me" : data.sender_username;
                 const bubbleHTML = formatBubbleContent(data.message, data.file_url, data.file_name, data.message_type, data.meeting);
                 
                 container.innerHTML = `
                     <div class="chat-bubble">
-                        ₹{bubbleHTML}
+                        ${bubbleHTML}
                     </div>
-                    <span class="chat-msg-time">₹{senderDisplay} at ₹{data.time}</span>
+                    <span class="chat-msg-time">${senderDisplay} at ${data.time}</span>
                 `;
                 feed.appendChild(container);
                 feed.scrollTop = feed.scrollHeight;
             } else {
                 // Show notification if message is from another user
                 if (senderId !== currentUserId) {
-                    showApexToast(data.message, "info", `New message from ₹{data.sender_username}`);
+                    showApexToast(data.message, "info", `New message from ${data.sender_username}`);
 
                     // Add an unread dot
-                    const contactItem = document.getElementById(`contact-item-₹{senderId}`);
+                    const contactItem = document.getElementById(`contact-item-${senderId}`);
                     if (contactItem) {
                         let unreadDot = contactItem.querySelector('.unread-dot');
                         if (!unreadDot) {
@@ -4175,18 +4175,18 @@
             }
 
             // Update sidebar preview
-            const previewEl = document.getElementById(`contact-preview-₹{contactId}`);
+            const previewEl = document.getElementById(`contact-preview-${contactId}`);
             if (previewEl) {
-                previewEl.innerText = data.file_name ? `📎 ₹{data.file_name}` : data.message;
+                previewEl.innerText = data.file_name ? `📎 ${data.file_name}` : data.message;
             }
-            const timeEl = document.getElementById(`contact-time-₹{contactId}`);
+            const timeEl = document.getElementById(`contact-time-${contactId}`);
             if (timeEl) {
                 timeEl.innerText = data.time;
             }
 
             // Move contact to the top of the sidebar list
             const contactList = document.getElementById('chat-contacts-list');
-            const contactItem = document.getElementById(`contact-item-₹{contactId}`);
+            const contactItem = document.getElementById(`contact-item-${contactId}`);
             if (contactList && contactItem) {
                 contactList.insertBefore(contactItem, contactList.firstChild);
             }
@@ -4202,7 +4202,7 @@
         activeContactId = contactId;
         
         // Find selected contact details from dataset
-        const contactItem = document.getElementById(`contact-item-₹{contactId}`);
+        const contactItem = document.getElementById(`contact-item-${contactId}`);
         if (!contactItem) return;
 
         const contactUsername = contactItem.getAttribute('data-contact-username');
@@ -4225,7 +4225,7 @@
         document.getElementById('chat-header-avatar').innerText = contactInitials;
 
         // Load chat history from DB
-        fetch(`/chat/api/messages/₹{contactId}/`)
+        fetch(`/chat/api/messages/${contactId}/`)
             .then(response => response.json())
             .then(data => {
                 if (data.status === 'success') {
@@ -4237,13 +4237,13 @@
                             const isMe = msg.sender_id === currentUserId;
                             const bubbleClass = isMe ? 'outgoing' : 'incoming';
                             const container = document.createElement('div');
-                            container.className = `chat-bubble-container ₹{bubbleClass}`;
+                            container.className = `chat-bubble-container ${bubbleClass}`;
                             const bubbleHTML = formatBubbleContent(msg.content, msg.file_url, msg.file_name, msg.message_type, msg.meeting);
                             container.innerHTML = `
                                 <div class="chat-bubble">
-                                    ₹{bubbleHTML}
+                                    ${bubbleHTML}
                                 </div>
-                                <span class="chat-msg-time">₹{msg.sender_id === currentUserId ? 'Me' : msg.sender_display} at ₹{msg.time}</span>
+                                <span class="chat-msg-time">${msg.sender_id === currentUserId ? 'Me' : msg.sender_display} at ${msg.time}</span>
                             `;
                             feed.appendChild(container);
                         });
@@ -4364,8 +4364,8 @@
         const dd = String(now.getDate()).padStart(2, '0');
         const dateInput = document.getElementById('meet-date-input');
         if (dateInput) {
-            dateInput.min = `₹{yyyy}-₹{mm}-₹{dd}`;
-            dateInput.value = `₹{yyyy}-₹{mm}-₹{dd}`;
+            dateInput.min = `${yyyy}-${mm}-${dd}`;
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
         }
 
         // Set default time to next 15-minute slot
@@ -4377,14 +4377,14 @@
             now.setSeconds(0);
             const hh = String(now.getHours()).padStart(2, '0');
             const mmFormatted = String(now.getMinutes()).padStart(2, '0');
-            timeInput.value = `₹{hh}:₹{mmFormatted}`;
+            timeInput.value = `${hh}:${mmFormatted}`;
         }
 
         // Load projects shared with this contact
         const projectSelect = document.getElementById('meet-project-select');
         projectSelect.innerHTML = '<option value="">Loading projects...</option>';
 
-        fetch(`/meetings/api/projects-for-contact/?contact_id=₹{activeContactId}`)
+        fetch(`/meetings/api/projects-for-contact/?contact_id=${activeContactId}`)
             .then(res => res.json())
             .then(data => {
                 if (data.status === 'success' && data.projects && data.projects.length > 0) {
@@ -4392,7 +4392,7 @@
                     data.projects.forEach((p, idx) => {
                         const opt = document.createElement('option');
                         opt.value = p.id;
-                        opt.textContent = `₹{p.title} (₹{p.status})`;
+                        opt.textContent = `${p.title} (${p.status})`;
                         if (idx === 0) opt.selected = true;
                         projectSelect.appendChild(opt);
                     });
@@ -4507,7 +4507,7 @@
 
     // Helper to programmatically switch dashboard tabs
     function switchTab(tabId) {
-        const sidebarLink = document.querySelector(`.sidebar-link[data-tab="₹{tabId}"]`);
+        const sidebarLink = document.querySelector(`.sidebar-link[data-tab="${tabId}"]`);
         if (sidebarLink) {
             sidebarLink.click();
         }
@@ -4515,8 +4515,8 @@
 
     // Accept incoming connection request
     async function acceptConnectionRequest(requestId, clientUsername, clientId) {
-        const btnAccept = document.getElementById(`btn-accept-conn-₹{requestId}`) || document.getElementById(`btn-accept-conn-ov-₹{requestId}`);
-        const btnDecline = document.getElementById(`btn-decline-conn-₹{requestId}`) || document.getElementById(`btn-decline-conn-ov-₹{requestId}`);
+        const btnAccept = document.getElementById(`btn-accept-conn-${requestId}`) || document.getElementById(`btn-accept-conn-ov-${requestId}`);
+        const btnDecline = document.getElementById(`btn-decline-conn-${requestId}`) || document.getElementById(`btn-decline-conn-ov-${requestId}`);
         const origText = btnAccept ? btnAccept.innerHTML : '';
         if (btnAccept) {
             btnAccept.disabled = true;
@@ -4526,7 +4526,7 @@
 
         try {
             const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
-            const response = await fetch(`/chat/api/connections/₹{requestId}/accept/`, {
+            const response = await fetch(`/chat/api/connections/${requestId}/accept/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -4539,18 +4539,18 @@
             if (response.ok && data.status === 'success') {
                 showApexToast(data.message || "Connection accepted! You can now chat.", "success", "Connection Accepted");
                 
-                const actionsContainer = document.getElementById(`conn-actions-₹{requestId}`);
+                const actionsContainer = document.getElementById(`conn-actions-${requestId}`);
                 if (actionsContainer) {
                     actionsContainer.innerHTML = `
-                        <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithContact(₹{clientId})">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithContact(${clientId})">
                             <i class="bi bi-chat-dots-fill"></i> Message Client
                         </button>
                     `;
                 }
-                const overviewActions = document.getElementById(`overview-conn-actions-₹{requestId}`);
+                const overviewActions = document.getElementById(`overview-conn-actions-${requestId}`);
                 if (overviewActions) {
                     overviewActions.innerHTML = `
-                        <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithContact(₹{clientId})">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithContact(${clientId})">
                             <i class="bi bi-chat-dots-fill"></i> Message
                         </button>
                     `;
@@ -4584,8 +4584,8 @@
 
     // Decline incoming connection request
     async function declineConnectionRequest(requestId) {
-        const btnAccept = document.getElementById(`btn-accept-conn-₹{requestId}`) || document.getElementById(`btn-accept-conn-ov-₹{requestId}`);
-        const btnDecline = document.getElementById(`btn-decline-conn-₹{requestId}`) || document.getElementById(`btn-decline-conn-ov-₹{requestId}`);
+        const btnAccept = document.getElementById(`btn-accept-conn-${requestId}`) || document.getElementById(`btn-accept-conn-ov-${requestId}`);
+        const btnDecline = document.getElementById(`btn-decline-conn-${requestId}`) || document.getElementById(`btn-decline-conn-ov-${requestId}`);
         if (btnDecline) {
             btnDecline.disabled = true;
             btnDecline.innerHTML = '<i class="bi bi-arrow-repeat spin"></i>';
@@ -4594,7 +4594,7 @@
 
         try {
             const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
-            const response = await fetch(`/chat/api/connections/₹{requestId}/decline/`, {
+            const response = await fetch(`/chat/api/connections/${requestId}/decline/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -4606,15 +4606,15 @@
             const data = await response.json();
             if (response.ok && data.status === 'success') {
                 showApexToast("Connection request declined.", "info", "Request Declined");
-                const card = document.getElementById(`conn-card-₹{requestId}`);
+                const card = document.getElementById(`conn-card-${requestId}`);
                 if (card) {
                     card.style.opacity = '0.5';
-                    const actionContainer = document.getElementById(`conn-actions-₹{requestId}`);
+                    const actionContainer = document.getElementById(`conn-actions-${requestId}`);
                     if (actionContainer) {
                         actionContainer.innerHTML = `<span class="badge" style="background: rgba(239,68,68,0.15); color: var(--danger); padding: 4px 10px; border-radius: 99px; font-size: 0.8rem;">Declined</span>`;
                     }
                 }
-                const overviewCard = document.getElementById(`overview-conn-card-₹{requestId}`);
+                const overviewCard = document.getElementById(`overview-conn-card-${requestId}`);
                 if (overviewCard) overviewCard.remove();
 
                 const badges = document.querySelectorAll('.conn-pending-badge');
@@ -4677,7 +4677,7 @@
 
     // Withdraw Earnings Action Simulation
     function simulateWithdraw() {
-        const amountStr = prompt("Enter amount to withdraw to your linked Polygon wallet / Bank (₹ USD):", "1500");
+        const amountStr = prompt("Enter amount to withdraw to your linked Polygon wallet / Bank (₹ INR):", "1500");
         if (!amountStr || isNaN(amountStr)) return;
         const amountVal = parseFloat(amountStr);
         if (amountVal <= 0) return;
@@ -4691,13 +4691,13 @@
         }
 
         const payoutAddress = "0x71C2d43236e7883a992a7b1b36bb3ea6c65e883a";
-        const conf = confirm(`Confirm transfer of ₹₹{amountVal.toLocaleString()} to Polygon wallet ₹{payoutAddress}?`);
+        const conf = confirm(`Confirm transfer of ₹${amountVal.toLocaleString()} to Polygon wallet ${payoutAddress}?`);
         if (conf) {
             alert(`Withdrawal Transaction Sent! Hash: 0x9a8...339b. Settled in under 5 seconds.`);
 
             // Deduct withdrawable balance in UI
             let newBalance = currentBalance - amountVal;
-            balanceEl.innerText = `₹₹{newBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            balanceEl.innerText = `₹${newBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
             // Log new transaction row in financials ledger
             const tbody = document.getElementById('transaction-ledger-tbody');
@@ -4705,10 +4705,10 @@
             const now = new Date();
             const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
             newRow.innerHTML = `
-                <td>₹{months[now.getMonth()]} ₹{now.getDate()}, 2026</td>
+                <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
                 <td>Withdrawal payout to Polygon Wallet</td>
-                <td>Withdrawal #wd-₹{Math.floor(1000 + Math.random() * 9000)}</td>
-                <td style="color: var(--danger); font-weight: 600;">-₹₹{amountVal.toLocaleString()}.00</td>
+                <td>Withdrawal #wd-${Math.floor(1000 + Math.random() * 9000)}</td>
+                <td style="color: var(--danger); font-weight: 600;">-₹${amountVal.toLocaleString()}.00</td>
                 <td><span style="font-size: 0.75rem; background-color: rgba(16,185,129,0.1); color:var(--success); padding: 6px 14px; border-radius: var(--radius-full); font-weight: 600;">Settled</span></td>
             `;
             tbody.insertBefore(newRow, tbody.firstChild);

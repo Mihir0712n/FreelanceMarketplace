@@ -455,7 +455,7 @@
         
         // Set the role in session via our AJAX view
         try {
-            const response = await fetch(`/accounts/set-role-session/?role=₹{role}`);
+            const response = await fetch(`/accounts/set-role-session/?role=${role}`);
             if (response.ok) {
                 document.getElementById('google-signup-form').submit();
             } else {

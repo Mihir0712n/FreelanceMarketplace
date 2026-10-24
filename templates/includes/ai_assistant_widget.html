@@ -553,33 +553,33 @@
             .replace(/>/g, "&gt;");
 
         // Code blocks
-        html = html.replace(/```([\s\S]*?)```/g, '<pre style="background:#090d12; padding:10px; border-radius:6px; overflow-x:auto; margin:8px 0;"><code>₹1</code></pre>');
+        html = html.replace(/```([\s\S]*?)```/g, '<pre style="background:#090d12; padding:10px; border-radius:6px; overflow-x:auto; margin:8px 0;"><code>$1</code></pre>');
 
         // Inline code
-        html = html.replace(/`([^`]+)`/g, '<code>₹1</code>');
+        html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
 
         // Bold
-        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>₹1</strong>');
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
         // Italic
-        html = html.replace(/\*([^*]+)\*/g, '<em>₹1</em>');
+        html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
         // Headers
-        html = html.replace(/^### (.*₹)/gim, '<h4 style="font-size:0.95rem; font-weight:700; color:#ffffff; margin:8px 0 4px;">₹1</h4>');
-        html = html.replace(/^## (.*₹)/gim, '<h3 style="font-size:1.02rem; font-weight:700; color:#ffffff; margin:10px 0 4px;">₹1</h3>');
+        html = html.replace(/^### (.*$)/gim, '<h4 style="font-size:0.95rem; font-weight:700; color:#ffffff; margin:8px 0 4px;">$1</h4>');
+        html = html.replace(/^## (.*$)/gim, '<h3 style="font-size:1.02rem; font-weight:700; color:#ffffff; margin:10px 0 4px;">$1</h3>');
 
         // Bullet points
-        html = html.replace(/^\s*[\-\*]\s+(.*₹)/gim, '<li>₹1</li>');
-        html = html.replace(/(<li>.*<\/li>)/s, '<ul>₹1</ul>');
+        html = html.replace(/^\s*[\-\*]\s+(.*$)/gim, '<li>$1</li>');
+        html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
 
         // Numbered lists
-        html = html.replace(/^\s*\d+\.\s+(.*₹)/gim, '<li>₹1</li>');
+        html = html.replace(/^\s*\d+\.\s+(.*$)/gim, '<li>$1</li>');
 
         // Line breaks to paragraphs
         const paragraphs = html.split(/\n\n+/);
         html = paragraphs.map(p => {
             if (p.startsWith('<ul') || p.startsWith('<pre') || p.startsWith('<h')) return p;
-            return `<p>₹{p.replace(/\n/g, '<br>')}</p>`;
+            return `<p>${p.replace(/\n/g, '<br>')}</p>`;
         }).join('');
 
         return html;
@@ -603,7 +603,7 @@
         userBubble.className = 'ai-msg ai-msg-user';
         userBubble.innerHTML = `
             <div class="ai-msg-content">
-                <p>₹{msg.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
+                <p>${msg.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
             </div>
         `;
         container.appendChild(userBubble);
@@ -648,7 +648,7 @@
                 botBubble.innerHTML = `
                     <div class="ai-msg-avatar"><i class="bi bi-robot"></i></div>
                     <div class="ai-msg-content">
-                        ₹{formatMarkdown(aiReply)}
+                        ${formatMarkdown(aiReply)}
                     </div>
                 `;
                 container.appendChild(botBubble);
@@ -658,7 +658,7 @@
                 errorBubble.innerHTML = `
                     <div class="ai-msg-avatar" style="border-color:var(--danger); color:var(--danger);"><i class="bi bi-exclamation-triangle-fill"></i></div>
                     <div class="ai-msg-content" style="border-color:rgba(239,68,68,0.3);">
-                        <p style="color:#f87171;">₹{data.message || 'Sorry, I encountered an issue connecting with Gemini AI. Please try again.'}</p>
+                        <p style="color:#f87171;">${data.message || 'Sorry, I encountered an issue connecting with Gemini AI. Please try again.'}</p>
                     </div>
                 `;
                 container.appendChild(errorBubble);

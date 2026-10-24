@@ -559,7 +559,7 @@
             
             <!-- Hourly Rate -->
             <div class="form-group">
-                <label for="hourly_rate">Hourly Rate (USD) *</label>
+                <label for="hourly_rate">Hourly Rate (INR) *</label>
                 <div style="display: flex; align-items: center; position: relative;">
                     <span style="position: absolute; left: 16px; color: var(--text-secondary); font-weight: bold;">₹</span>
                     <input type="number" name="hourly_rate" id="hourly_rate" class="form-control" style="padding-left: 32px;" placeholder="25" min="1" step="0.01" value="{% if profile.hourly_rate %}{{ profile.hourly_rate }}{% endif %}" required>
@@ -800,7 +800,7 @@
                         <label for="payout_currency">Currency *</label>
                         <select name="payout_currency" id="payout_currency" class="form-control">
                             <option value="INR" {% if payout_method and payout_method.currency == 'INR' %}selected{% endif %}>INR (₹)</option>
-                            <option value="USD" {% if payout_method and payout_method.currency == 'USD' %}selected{% endif %}>USD (₹)</option>
+                            <option value="USD" {% if payout_method and payout_method.currency == 'USD' %}selected{% endif %}>USD ($)</option>
                             <option value="GBP" {% if payout_method and payout_method.currency == 'GBP' %}selected{% endif %}>GBP (£)</option>
                             <option value="EUR" {% if payout_method and payout_method.currency == 'EUR' %}selected{% endif %}>EUR (€)</option>
                         </select>
@@ -1005,7 +1005,7 @@
         const name = select.options[select.selectedIndex].getAttribute("data-name");
         
         // Check if already added
-        const existingInput = document.querySelector(`#skills-hidden-inputs input[value="₹{val}"]`);
+        const existingInput = document.querySelector(`#skills-hidden-inputs input[value="${val}"]`);
         if (existingInput) {
             select.value = "";
             return;
@@ -1033,7 +1033,7 @@
     }
     
     function removeSkill(id) {
-        const input = document.querySelector(`#skills-hidden-inputs input[value="₹{id}"]`);
+        const input = document.querySelector(`#skills-hidden-inputs input[value="${id}"]`);
         if (input) {
             input.remove();
         }
@@ -1057,7 +1057,7 @@
             
             const badge = document.createElement("div");
             badge.className = "tag-badge";
-            badge.innerHTML = `₹{name} <span class="tag-remove" onclick="removeSkill('₹{id}')">&times;</span>`;
+            badge.innerHTML = `${name} <span class="tag-remove" onclick="removeSkill('${id}')">&times;</span>`;
             listDiv.appendChild(badge);
         });
     }
@@ -1111,10 +1111,10 @@
             card.className = "added-item-card";
             card.innerHTML = `
                 <div class="item-card-details">
-                    <h5>₹{lang.name}</h5>
-                    <p style="text-transform: capitalize;">Proficiency: ₹{lang.proficiency}</p>
+                    <h5>${lang.name}</h5>
+                    <p style="text-transform: capitalize;">Proficiency: ${lang.proficiency}</p>
                 </div>
-                <button type="button" class="remove-item-btn" onclick="removeLanguageItem(₹{index})"><i class="bi bi-trash3"></i></button>
+                <button type="button" class="remove-item-btn" onclick="removeLanguageItem(${index})"><i class="bi bi-trash3"></i></button>
             `;
             list.appendChild(card);
         });
@@ -1195,11 +1195,11 @@
             card.className = "added-item-card";
             card.innerHTML = `
                 <div class="item-card-details">
-                    <h5>₹{exp.title}</h5>
-                    <p style="font-weight: 600; color: var(--primary);">₹{exp.company}</p>
-                    <p style="font-size: 0.78rem;">₹{exp.start_date} &mdash; ₹{formattedEnd}</p>
+                    <h5>${exp.title}</h5>
+                    <p style="font-weight: 600; color: var(--primary);">${exp.company}</p>
+                    <p style="font-size: 0.78rem;">${exp.start_date} &mdash; ${formattedEnd}</p>
                 </div>
-                <button type="button" class="remove-item-btn" onclick="removeExperienceItem(₹{index})"><i class="bi bi-trash3"></i></button>
+                <button type="button" class="remove-item-btn" onclick="removeExperienceItem(${index})"><i class="bi bi-trash3"></i></button>
             `;
             list.appendChild(card);
         });
@@ -1257,16 +1257,16 @@
         }
         
         educations.forEach((edu, index) => {
-            const years = edu.end_year ? `₹{edu.start_year} &mdash; ₹{edu.end_year}` : `₹{edu.start_year} (Ongoing)`;
+            const years = edu.end_year ? `${edu.start_year} &mdash; ${edu.end_year}` : `${edu.start_year} (Ongoing)`;
             const card = document.createElement("div");
             card.className = "added-item-card";
             card.innerHTML = `
                 <div class="item-card-details">
-                    <h5>₹{edu.degree} in ₹{edu.field}</h5>
-                    <p style="font-weight: 600; color: var(--primary);">₹{edu.institution}</p>
-                    <p style="font-size: 0.78rem;">₹{years}</p>
+                    <h5>${edu.degree} in ${edu.field}</h5>
+                    <p style="font-weight: 600; color: var(--primary);">${edu.institution}</p>
+                    <p style="font-size: 0.78rem;">${years}</p>
                 </div>
-                <button type="button" class="remove-item-btn" onclick="removeEducationItem(₹{index})"><i class="bi bi-trash3"></i></button>
+                <button type="button" class="remove-item-btn" onclick="removeEducationItem(${index})"><i class="bi bi-trash3"></i></button>
             `;
             list.appendChild(card);
         });

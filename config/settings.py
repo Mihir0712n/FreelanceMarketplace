@@ -43,6 +43,7 @@ ALLOWED_HOSTS = [
     LAN_IP,
     'localhost',
     '127.0.0.1',
+    'testserver',
 ]
 
 

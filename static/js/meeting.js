@@ -95,7 +95,7 @@
     function setStatus(text, type = 'waiting') {
         if (!statusPill || !statusText) return;
         statusText.innerText = text;
-        statusPill.className = `meeting-status-pill status-₹{type}`;
+        statusPill.className = `meeting-status-pill status-${type}`;
     }
 
     // -------------------------------------------------------------
@@ -148,7 +148,7 @@
     // -------------------------------------------------------------
     function initWebSocket() {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsUrl = `₹{protocol}//₹{window.location.host}/ws/meeting/₹{meetingId}/`;
+        const wsUrl = `${protocol}//${window.location.host}/ws/meeting/${meetingId}/`;
 
         setStatus('Connecting to room...', 'waiting');
         ws = new WebSocket(wsUrl);
@@ -438,7 +438,7 @@
                 if (confirm('End meeting for everyone? This will conclude the meeting.')) {
                     try {
                         const csrftoken = getCookie('csrftoken');
-                        await fetch(`/meetings/₹{meetingId}/end/`, {
+                        await fetch(`/meetings/${meetingId}/end/`, {
                             method: 'POST',
                             headers: {
                                 'X-CSRFToken': csrftoken,

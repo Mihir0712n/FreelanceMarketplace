@@ -253,17 +253,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     </h5>
                     
                     <div class="matched-freelancer-card">
-                        <img src="₹{data.avatar}" alt="₹{data.name}" class="freelancer-avatar">
+                        <img src="${data.avatar}" alt="${data.name}" class="freelancer-avatar">
                         <div class="freelancer-details">
-                            <h4>₹{data.name} <span class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 6px;">VERIFIED</span></h4>
-                            <p>₹{data.title}</p>
+                            <h4>${data.name} <span class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 6px;">VERIFIED</span></h4>
+                            <p>${data.title}</p>
                             <div class="skill-tags">
-                                ₹{data.skills.map(skill => `<span class="skill-tag">₹{skill}</span>`).join("")}
+                                ${data.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join("")}
                             </div>
                         </div>
                         <div class="freelancer-meta">
-                            <span class="match-score" style="color: var(--primary);">₹{data.match} Match</span>
-                            <span class="hourly-rate">₹{data.rate}<span>/hr</span></span>
+                            <span class="match-score" style="color: var(--primary);">${data.match} Match</span>
+                            <span class="hourly-rate">${data.rate}<span>/hr</span></span>
                         </div>
                     </div>
                     
@@ -274,7 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="scope-document" id="scope-doc-text"></div>
                     
                     <div style="margin-top: 16px; display:flex; justify-content:flex-end;">
-                        <a href="/accounts/register/" class="btn btn-primary btn-sm">Hire ₹{data.name.split(" ")[0]} Now</a>
+                        <a href="/accounts/register/" class="btn btn-primary btn-sm">Hire ${data.name.split(" ")[0]} Now</a>
                     </div>
                 `;
 
@@ -312,7 +312,7 @@ window.showApexToast = function(message, type = 'info', title = '', duration = 4
 
     const toast = document.createElement('div');
     const normalizedType = ['success', 'error', 'danger', 'warning', 'info', 'ai'].includes(type) ? type : 'info';
-    toast.className = `apex-toast toast-₹{normalizedType}`;
+    toast.className = `apex-toast toast-${normalizedType}`;
 
     let iconHtml = '<i class="bi bi-info-circle-fill"></i>';
     let defaultTitle = 'Apex Notification';
@@ -334,13 +334,13 @@ window.showApexToast = function(message, type = 'info', title = '', duration = 4
     const finalTitle = title || defaultTitle;
 
     toast.innerHTML = `
-        <div class="toast-icon">₹{iconHtml}</div>
+        <div class="toast-icon">${iconHtml}</div>
         <div class="toast-body">
-            <div class="toast-title">₹{finalTitle}</div>
-            <div class="toast-message">₹{message}</div>
+            <div class="toast-title">${finalTitle}</div>
+            <div class="toast-message">${message}</div>
         </div>
         <button type="button" class="toast-close" aria-label="Close">&times;</button>
-        <div class="toast-progress" style="animation-duration: ₹{duration}ms;"></div>
+        <div class="toast-progress" style="animation-duration: ${duration}ms;"></div>
     `;
 
     container.appendChild(toast);
@@ -369,4 +369,3 @@ window.showApexToast = function(message, type = 'info', title = '', duration = 4
 // Aliases
 window.showToast = window.showApexToast;
 window.apexAlert = window.showApexToast;
-

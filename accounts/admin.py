@@ -1,77 +1,101 @@
-from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
-from .models import User, Skill, ClientProfile, FreelancerProfile, FreelancerLanguage, WorkExperience, Education, PayoutMethod
+from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from allauth.account.adapter import DefaultAccountAdapter
+from django.urls import reverse
 
 
-@admin.register(User)
-class CustomUserAdmin(UserAdmin):
-
-    fieldsets = UserAdmin.fieldsets + (
-        (
-            "Additional Information",
-            {
-                "fields": (
-                    "role",
-                    "phone_number",
-                    "profile_picture",
-                    "email_verified",
-                    "two_factor_enabled",
-                )
-            },
-        ),
-    )
-
-    add_fieldsets = UserAdmin.add_fieldsets + (
-        (
-            None,
-            {
-                "fields": (
-                    "role",
-                    "phone_number",
-                    "profile_picture",
-                )
-            },
-        ),
-    )
+class CustomAccountAdapter(DefaultAccountAdapter):
+    def get_login_redirect_url(self, request):
+        user = request.user
+        if user.is_authenticated:
+            if user.role == 'client':
+                from accounts.models import ClientProfile
+                profile, _ = ClientProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('client_onboarding')
+                return reverse('client_dashboard')
+            elif user.role == 'freelancer':
+                from accounts.models import FreelancerProfile
+                profile, _ = FreelancerProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('freelancer_onboarding')
+                return reverse('freelancer_dashboard')
+            else:
+                from accounts.models import FreelancerProfile
+                user.role = 'freelancer'
+                user.save(update_fields=['role'])
+                profile, _ = FreelancerProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('freelancer_onboarding')
+                return reverse('freelancer_dashboard')
+        return reverse('home')
 
 
-@admin.register(Skill)
-class SkillAdmin(admin.ModelAdmin):
-    list_display = ("name",)
-    search_fields = ("name",)
+class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
+    def is_auto_signup_allowed(self, request, sociallogin):
+        # Enable seamless auto signup for Google
+        return True
 
+    def pre_social_login(self, request, sociallogin):
+        # Auto-connect Google account to existing user by email if already registered
+        if sociallogin.is_existing:
+            return
 
-@admin.register(ClientProfile)
-class ClientProfileAdmin(admin.ModelAdmin):
-    list_display = ("user", "company_name", "location", "rating", "total_spent")
-    search_fields = ("user__username", "company_name", "location")
+        email = sociallogin.account.extra_data.get('email')
+        if email:
+            try:
+                from accounts.models import User
+                existing_user = User.objects.filter(email__iexact=email).first()
+                if existing_user:
+                    sociallogin.connect(request, existing_user)
+            except Exception:
+                pass
 
+    def save_user(self, request, sociallogin, form=None):
+        # Retrieve the user object from super
+        user = super().save_user(request, sociallogin, form)
+        
+        # Determine the role
+        role = request.session.get('social_signup_role')
+        if form and hasattr(form, 'cleaned_data') and form.cleaned_data.get('role'):
+            user.role = form.cleaned_data.get('role')
+        elif role in ['client', 'freelancer']:
+            user.role = role
+        elif not user.role:
+            user.role = 'freelancer' # safe default
+        
+        # Save the user with the role
+        user.save()
 
-class FreelancerLanguageInline(admin.TabularInline):
-    model = FreelancerLanguage
-    extra = 1
+        if user.role == 'client':
+            from accounts.models import ClientProfile
+            ClientProfile.objects.get_or_create(user=user)
+        elif user.role == 'freelancer':
+            from accounts.models import FreelancerProfile
+            FreelancerProfile.objects.get_or_create(user=user)
 
+        return user
 
-class WorkExperienceInline(admin.TabularInline):
-    model = WorkExperience
-    extra = 1
-
-
-class EducationInline(admin.TabularInline):
-    model = Education
-    extra = 1
-
-
-@admin.register(FreelancerProfile)
-class FreelancerProfileAdmin(admin.ModelAdmin):
-    list_display = ("user", "title", "hourly_rate", "experience_level", "rating", "total_earnings", "onboarding_step", "onboarding_completed")
-    search_fields = ("user__username", "title", "skills__name")
-    filter_horizontal = ("skills",)
-    inlines = [FreelancerLanguageInline, WorkExperienceInline, EducationInline]
-
-
-@admin.register(PayoutMethod)
-class PayoutMethodAdmin(admin.ModelAdmin):
-    list_display = ("user", "payout_type", "country", "currency", "status", "created_at")
-    search_fields = ("user__username", "bank_name", "paypal_email")
-    readonly_fields = ("masked_account_number",)
+    def get_login_redirect_url(self, request):
+        user = request.user
+        if user.is_authenticated:
+            if user.role == 'client':
+                from accounts.models import ClientProfile
+                profile, _ = ClientProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('client_onboarding')
+                return reverse('client_dashboard')
+            elif user.role == 'freelancer':
+                from accounts.models import FreelancerProfile
+                profile, _ = FreelancerProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('freelancer_onboarding')
+                return reverse('freelancer_dashboard')
+            else:
+                from accounts.models import FreelancerProfile
+                user.role = 'freelancer'
+                user.save(update_fields=['role'])
+                profile, _ = FreelancerProfile.objects.get_or_create(user=user)
+                if not profile.onboarding_completed:
+                    return reverse('freelancer_onboarding')
+                return reverse('freelancer_dashboard')
+        return reverse('home')

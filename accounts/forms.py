@@ -108,4 +108,4 @@ class SocialSignupForm(SignupForm):
         user = super().save(request)
         user.role = self.cleaned_data.get('role')
         user.save()
-        return user
+        return user
