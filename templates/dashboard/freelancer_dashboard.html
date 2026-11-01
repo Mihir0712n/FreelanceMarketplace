@@ -1175,12 +1175,35 @@
     }
 
 
-    /* Responsive */
+    /* ==========================================================
+       RESPONSIVE DESIGN SYSTEM - FREELANCER DASHBOARD
+       ========================================================== */
+
+    .dashboard-container {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .project-table-container {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .project-table {
+        min-width: 560px;
+    }
+
+    /* Screen width <= 992px (Tablets / Laptops) */
     @media (max-width: 992px) {
         .dashboard-container {
             grid-template-columns: 1fr;
-            padding-top: 80px;
+            padding-top: 84px;
             padding-bottom: 40px;
+            padding-left: 18px;
+            padding-right: 18px;
+            gap: 20px;
         }
 
         .dashboard-sidebar {
@@ -1188,8 +1211,9 @@
             top: 0;
             width: 100%;
             padding: 16px 14px;
-            margin-bottom: 16px;
+            margin-bottom: 8px;
             overflow: hidden;
+            box-sizing: border-box;
         }
 
         .user-profile-section {
@@ -1220,12 +1244,13 @@
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
             gap: 8px;
-            padding: 2px 2px 8px 2px;
+            padding: 4px 2px 8px 2px;
             scrollbar-width: thin;
             scrollbar-color: rgba(20, 168, 0, 0.4) transparent;
             margin: 0;
             width: 100%;
         }
+
         .sidebar-menu::-webkit-scrollbar {
             height: 4px;
             display: block;
@@ -1278,7 +1303,9 @@
 
         .chat-interface {
             grid-template-columns: 1fr;
-            height: 550px;
+            height: calc(100vh - 180px);
+            min-height: 520px;
+            max-height: 700px;
             position: relative;
         }
 
@@ -1307,15 +1334,32 @@
         }
     }
 
+    /* Screen width <= 768px (Small Tablets & Mobile Landscape) */
     @media (max-width: 768px) {
+        .dashboard-container {
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: 76px;
+            padding-bottom: 30px;
+            gap: 16px;
+        }
+
         .welcome-header {
             flex-direction: column;
             align-items: flex-start;
             gap: 12px;
+            margin-bottom: 20px;
         }
 
         .welcome-header h1 {
-            font-size: 1.65rem;
+            font-size: 1.55rem;
+            line-height: 1.25;
+            word-break: break-word;
+        }
+
+        .welcome-header p {
+            font-size: 0.88rem;
+            line-height: 1.45;
         }
 
         .welcome-header .btn {
@@ -1327,18 +1371,173 @@
             grid-template-columns: 1fr;
             gap: 14px;
         }
+
+        /* Vetting Score Card */
+        .vetting-score-card {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 16px;
+            padding: 18px 16px;
+        }
+
+        .vetting-score-info {
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .badge-icon {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            font-size: 1.8rem;
+        }
+
+        .vetting-score-card > div:last-child {
+            text-align: left !important;
+        }
+
+        /* Overview Connection Requests Grid */
+        .overview-conn-grid,
+        div:has(> .client-posting-card[id^="overview-conn-card-"]) {
+            grid-template-columns: 1fr !important;
+        }
+
+        /* AI Insights Grid */
+        .ai-insights-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        /* AI Match Breakdown Card & AI Analyze */
+        .ai-match-card-block {
+            padding: 12px 14px;
+            margin: 12px 0;
+        }
+
+        .ai-match-header {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .ai-match-header > div:first-child,
+        .ai-match-info {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 6px !important;
+            width: 100% !important;
+        }
+
+        .ai-match-header .ai-tool-btn {
+            width: 100% !important;
+            justify-content: center !important;
+            padding: 9px 14px !important;
+            font-size: 0.84rem !important;
+        }
+
+        .ai-match-badge-pill {
+            align-self: flex-start;
+        }
+
+        .ai-skill-breakdown {
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        /* Chat Window Header on Tablets/Mobile */
+        .chat-window-header {
+            padding: 12px 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chat-active-user {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-size: 0.95rem;
+            max-width: 160px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-window-header > div:last-child,
+        .chat-header-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .chat-window-header > div:last-child .btn,
+        .chat-header-actions .btn {
+            padding: 8px 12px !important;
+            font-size: 0.8rem !important;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        /* Smart Wallet Banner */
+        .smart-wallet-banner {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 18px;
+            padding: 22px 18px;
+        }
+
+        .smart-wallet-banner h2 {
+            font-size: 2.2rem !important;
+        }
+
+        .smart-wallet-banner .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Pending Escrow Contracts */
+        .escrow-card-header,
+        div:has(> .escrow-card-footer) > div:first-child {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 8px !important;
+        }
+
+        .escrow-card-footer,
+        div:has(> .escrow-card-header) > div:last-child {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 8px !important;
+        }
     }
 
+    /* Screen width <= 576px (Standard Mobile Phones) */
     @media (max-width: 576px) {
         .dashboard-container {
-            padding-left: 12px;
-            padding-right: 12px;
-            padding-top: 76px;
-            gap: 16px;
+            padding-left: 10px;
+            padding-right: 10px;
+            padding-top: 72px;
+            padding-bottom: 24px;
+            gap: 14px;
         }
 
         .welcome-header h1 {
-            font-size: 1.45rem;
+            font-size: 1.35rem;
+        }
+
+        .welcome-header p {
+            font-size: 0.82rem;
+        }
+
+        .panel-card {
+            padding: 14px 12px;
+            border-radius: var(--radius-sm);
         }
 
         .stats-grid {
@@ -1347,24 +1546,32 @@
         }
 
         .stat-card {
-            padding: 16px;
+            padding: 14px;
         }
 
         .stat-val {
-            font-size: 1.75rem;
+            font-size: 1.65rem;
         }
 
-        .panel-card {
-            padding: 16px 14px;
+        /* Search Filter in Browse Jobs */
+        .search-filter-grid {
+            grid-template-columns: 1fr !important;
+            gap: 10px !important;
         }
 
-        .chat-input-row {
-            padding: 12px 14px;
+        #job-search-input {
+            font-size: 0.88rem !important;
+            padding: 12px 14px !important;
         }
 
-        .chat-input-row .btn-primary {
-            padding: 10px 16px;
-            font-size: 0.88rem;
+        .custom-dropdown .dropdown-trigger {
+            padding: 12px 14px !important;
+            font-size: 0.88rem !important;
+        }
+
+        /* Feed Job Card */
+        .feed-job-card {
+            padding: 14px 12px;
         }
 
         .job-card-header {
@@ -1373,83 +1580,304 @@
             gap: 8px;
         }
 
+        .job-title {
+            font-size: 1rem;
+            line-height: 1.35;
+        }
+
         .badge-budget {
             font-size: 0.82rem;
             padding: 4px 10px;
+            align-self: flex-start;
         }
 
-        .job-title {
-            font-size: 1.02rem;
+        .job-meta {
+            gap: 6px;
+            margin-top: 8px;
+            margin-bottom: 10px;
         }
 
-        .feed-job-card {
-            padding: 16px 14px;
+        .job-meta span {
+            font-size: 0.76rem;
+            padding: 4px 8px;
+            max-width: 100%;
+            word-break: break-word;
+        }
+
+        .job-desc-wrapper {
+            font-size: 0.84rem;
+            line-height: 1.45;
         }
 
         .job-card-footer {
             flex-direction: column;
             align-items: stretch;
-            gap: 10px;
+            gap: 12px;
+            margin-top: 14px;
         }
 
-        .job-card-action {
-            width: 100%;
-        }
-
-        .job-card-action .btn,
-        .job-card-action .badge {
-            width: 100%;
-            justify-content: center;
-        }
-    }
-
-    @media (max-width: 360px) {
-        .dashboard-container {
-            padding-left: 8px;
-            padding-right: 8px;
-            padding-top: 68px;
-        }
-
-        .dashboard-sidebar {
-            padding: 12px 10px;
-        }
-
-        .user-profile-section {
-            gap: 8px;
-        }
-
-        .user-avatar {
-            width: 38px;
-            height: 38px;
-            min-width: 38px;
-            font-size: 1.05rem;
-        }
-
-        .user-greeting {
-            font-size: 0.75rem;
-        }
-
-        .user-name {
-            font-size: 0.88rem;
-        }
-
-        .user-role-badge {
-            font-size: 0.6rem;
-            padding: 3px 8px;
-        }
-
-        .sidebar-link {
-            padding: 7px 11px;
-            font-size: 0.78rem;
+        .tag-container {
             gap: 6px;
         }
 
+        .job-tag {
+            font-size: 0.72rem;
+            padding: 3px 8px;
+        }
+
+        /* Action buttons in job card */
+        .job-card-action {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            gap: 8px !important;
+        }
+
+        .job-card-action .btn,
+        .job-card-action .badge,
+        .job-card-action .ai-tool-btn {
+            width: 100% !important;
+            justify-content: center !important;
+            text-align: center !important;
+            padding: 10px 14px !important;
+            font-size: 0.88rem !important;
+        }
+
+        /* Proposals Table */
+        .project-table-container {
+            margin: 0 -12px;
+            width: calc(100% + 24px) !important;
+            border-radius: 0;
+        }
+
+        .project-table {
+            min-width: 520px;
+        }
+
+        .project-table th,
+        .project-table td {
+            padding: 10px 12px;
+            font-size: 0.84rem;
+        }
+
+        /* Connection Requests */
+        .client-posting-card {
+            padding: 14px 12px !important;
+        }
+
+        .client-posting-card > div:first-child,
+        .conn-card-top {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 10px !important;
+        }
+
+        .client-posting-card > div:first-child > div:last-child {
+            align-self: flex-start !important;
+        }
+
+        [id^="conn-actions-"],
+        .conn-actions-row {
+            display: flex !important;
+            flex-direction: row !important;
+            width: 100% !important;
+            gap: 8px !important;
+            justify-content: stretch !important;
+        }
+
+        [id^="conn-actions-"] .btn,
+        .conn-actions-row .btn {
+            flex: 1 !important;
+            justify-content: center !important;
+            padding: 9px 12px !important;
+            font-size: 0.84rem !important;
+        }
+
+        /* Chat Window on Mobile */
+        .chat-interface {
+            height: calc(100vh - 160px);
+            min-height: 480px;
+        }
+
+        .chat-window-header {
+            padding: 10px 12px;
+            gap: 8px;
+        }
+
+        .chat-name {
+            font-size: 0.88rem;
+            max-width: 120px;
+        }
+
+        .chat-window-messages {
+            padding: 10px 8px;
+            gap: 10px;
+        }
+
+        .chat-bubble {
+            max-width: 90% !important;
+            font-size: 0.85rem !important;
+            padding: 9px 12px !important;
+            line-height: 1.4 !important;
+        }
+
+        .chat-msg-time {
+            font-size: 0.7rem;
+        }
+
+        .chat-ai-notification {
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            gap: 8px;
+        }
+
+        .chat-input-row {
+            padding: 8px 10px;
+            gap: 6px;
+        }
+
+        .chat-input-row .btn-secondary {
+            padding: 6px 8px !important;
+            font-size: 1.15rem !important;
+        }
+
+        #chat-text-input {
+            padding: 9px 12px !important;
+            font-size: 0.85rem !important;
+            min-width: 0 !important;
+        }
+
+        .chat-input-row .btn-primary {
+            padding: 9px 14px !important;
+            font-size: 0.85rem !important;
+        }
+
+        /* Earnings / Escrow on Mobile */
+        .smart-wallet-banner {
+            padding: 18px 14px;
+            gap: 14px;
+        }
+
+        .smart-wallet-banner h2 {
+            font-size: 1.9rem !important;
+        }
+
+        /* Modals on Mobile */
+        .modal-overlay {
+            padding: 8px;
+        }
+
+        .modal-content {
+            padding: 16px 14px;
+            max-height: 92vh;
+            border-radius: var(--radius-sm);
+        }
+
+        .modal-content h3 {
+            font-size: 1.15rem !important;
+        }
+
+        .modal-footer-actions,
+        div:has(> #btn-submit-proposal-submit),
+        div:has(> #ai-analyzer-draft-btn),
+        .schedule-modal-footer {
+            flex-direction: column-reverse !important;
+            gap: 8px !important;
+            width: 100% !important;
+            align-items: stretch !important;
+        }
+
+        .modal-footer-actions .btn,
+        div:has(> #btn-submit-proposal-submit) .btn,
+        div:has(> #ai-analyzer-draft-btn) .btn,
+        .schedule-modal-footer .btn {
+            width: 100% !important;
+            justify-content: center !important;
+        }
+
+        .ai-toolbar {
+            padding: 6px 8px !important;
+            gap: 6px !important;
+        }
+
+        .ai-toolbar .ai-tool-btn {
+            font-size: 0.74rem !important;
+            padding: 5px 8px !important;
+        }
+
+        /* AI Analysis Modal Dynamic Grids */
+        .ai-modal-split-grid,
+        #ai-analyzer-content-area [style*="grid-template-columns: 1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+            gap: 12px !important;
+        }
+
+        .ai-modal-metrics-grid,
+        #ai-analyzer-content-area [style*="grid-template-columns: repeat(auto-fit"] {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
+        }
+    }
+
+    /* Screen width <= 360px (Small Mobile Phones) */
+    @media (max-width: 360px) {
+        .dashboard-container {
+            padding-left: 6px;
+            padding-right: 6px;
+            padding-top: 68px;
+            gap: 12px;
+        }
+
+        .dashboard-sidebar {
+            padding: 10px 8px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            font-size: 1rem;
+        }
+
+        .user-greeting {
+            font-size: 0.72rem;
+        }
+
+        .user-name {
+            font-size: 0.85rem;
+        }
+
+        .user-role-badge {
+            font-size: 0.58rem;
+            padding: 2px 6px;
+        }
+
+        .sidebar-link {
+            padding: 6px 10px;
+            font-size: 0.76rem;
+            gap: 5px;
+        }
+
         .welcome-header h1 {
-            font-size: 1.3rem;
+            font-size: 1.25rem;
         }
 
         .panel-card {
             padding: 12px 10px;
+        }
+
+        .smart-wallet-banner h2 {
+            font-size: 1.7rem !important;
+        }
+
+        .chat-input-row .btn-secondary {
+            padding: 5px 6px !important;
+            font-size: 1rem !important;
+        }
+
+        .chat-input-row .btn-primary {
+            padding: 8px 10px !important;
+            font-size: 0.8rem !important;
         }
     }
 </style>
@@ -1555,7 +1983,7 @@
                     <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('connection-requests')">View All</button>
                 </div>
                 
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+                <div class="overview-conn-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
                     {% for req in pending_connections %}
                     <div class="client-posting-card" id="overview-conn-card-{{ req.id }}" style="padding: 16px; margin-bottom: 0; background: var(--bg-secondary);">
                         <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 12px;">
@@ -1576,7 +2004,7 @@
                             {{ req.client.client_profile.company_name }}{% if req.client.client_profile.job_title %} &bull; {{ req.client.client_profile.job_title }}{% endif %}
                         </p>
                         {% endif %}
-                        <div id="overview-conn-actions-{{ req.id }}" style="display: flex; gap: 8px;">
+                        <div id="overview-conn-actions-{{ req.id }}" class="overview-conn-actions" style="display: flex; gap: 8px;">
                             <button type="button" class="btn btn-primary btn-sm" id="btn-accept-conn-ov-{{ req.id }}" onclick="acceptConnectionRequest({{ req.id }}, '{{ req.client.username }}', {{ req.client.id }})">
                                 <i class="bi bi-check-lg"></i> Accept
                             </button>
@@ -1681,7 +2109,7 @@
                                             <span class="ai-match-badge-pill {% if project.ai_match.match_percentage >= 80 %}high{% elif project.ai_match.match_percentage >= 60 %}medium{% else %}low{% endif %}">
                                                 <i class="bi bi-stars"></i> AI Match: {{ project.ai_match.match_percentage }}%
                                             </span>
-                                            <span style="font-size: 0.78rem; color: var(--text-secondary); font-style: italic;">{{ project.ai_match.reason }}</span>
+                                            <span class="ai-match-reason" style="font-size: 0.78rem; color: var(--text-secondary); font-style: italic;">{{ project.ai_match.reason }}</span>
                                         </div>
                                         <button type="button" class="ai-tool-btn" onclick="aiAnalyzeProject({{ project.id }}, '{{ project.title|escapejs }}')">
                                             <i class="bi bi-cpu"></i> AI Analyze
@@ -1812,11 +2240,11 @@
                             <!-- AI Match Breakdown Card -->
                             <div class="ai-match-card-block">
                                 <div class="ai-match-header">
-                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div class="ai-match-info" style="display: flex; align-items: center; gap: 8px;">
                                         <span class="ai-match-badge-pill {% if project.ai_match.match_percentage >= 80 %}high{% elif project.ai_match.match_percentage >= 60 %}medium{% else %}low{% endif %}">
                                             <i class="bi bi-stars"></i> AI Match: {{ project.ai_match.match_percentage }}%
                                         </span>
-                                        <span style="font-size: 0.78rem; color: var(--text-secondary); font-style: italic;">{{ project.ai_match.reason }}</span>
+                                        <span class="ai-match-reason" style="font-size: 0.78rem; color: var(--text-secondary); font-style: italic;">{{ project.ai_match.reason }}</span>
                                     </div>
                                     <button type="button" class="ai-tool-btn" onclick="aiAnalyzeProject({{ project.id }}, '{{ project.title|escapejs }}')">
                                         <i class="bi bi-cpu"></i> AI Analyze
@@ -1962,8 +2390,8 @@
                 <div class="overview-projects-list" id="connection-requests-grid">
                     {% for req in incoming_connections %}
                     <div class="client-posting-card" id="conn-card-{{ req.id }}" style="padding: 20px; position: relative; display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
-                            <div style="display: flex; gap: 16px; align-items: center;">
+                        <div class="conn-card-top" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+                            <div class="conn-card-user" style="display: flex; gap: 16px; align-items: center;">
                                 <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--bg-tertiary); overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border-color); flex-shrink: 0;">
                                     {% if req.client.profile_picture %}
                                     <img src="{{ req.client.profile_picture.url }}" alt="{{ req.client.username }}" style="width: 100%; height: 100%; object-fit: cover;">
@@ -2009,7 +2437,7 @@
                         </div>
                         {% endif %}
 
-                        <div style="display: flex; justify-content: flex-end; gap: 10px; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px;" id="conn-actions-{{ req.id }}">
+                        <div class="conn-actions-row" style="display: flex; justify-content: flex-end; gap: 10px; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px;" id="conn-actions-{{ req.id }}">
                             {% if req.status == 'pending' %}
                                 <button type="button" class="btn btn-secondary btn-sm" id="btn-decline-conn-{{ req.id }}" onclick="declineConnectionRequest({{ req.id }})">
                                     <i class="bi bi-x-lg"></i> Decline
@@ -2094,7 +2522,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div style="display: flex; gap: 8px; align-items: center;">
+                        <div class="chat-header-actions" style="display: flex; gap: 8px; align-items: center;">
                             <button class="btn btn-primary btn-sm schedule-meeting-btn" onclick="openScheduleMeetingModal('now')" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: linear-gradient(135deg, var(--primary), #004b44);">
                                 <i class="bi bi-lightning-charge-fill" style="color: #ffd54f;"></i> Meet Right Now
                             </button>
@@ -2276,7 +2704,7 @@
                     
                     <!-- Contract item 1 -->
                     <div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                        <div class="escrow-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                             <div>
                                 <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Decentralized Escrow Smart Contract</h4>
                                 <div style="font-family: monospace; font-size: 0.8rem; color: var(--text-muted);">Polygon: 0x71C...3d2a</div>
@@ -2286,7 +2714,7 @@
                                 <span style="font-size: 0.75rem; color: var(--text-secondary);">MS3: Gas Audit Check pending</span>
                             </div>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
+                        <div class="escrow-card-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
                             <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart verification check status: 98/100 (Safe)</span>
                             <span style="font-size: 0.75rem; background-color: rgba(245,158,11,0.1); color:var(--warning); padding:6px 14px; border-radius:var(--radius-full); font-weight:600;"><i class="bi bi-clock-history"></i> Pending Release</span>
                         </div>
@@ -2294,7 +2722,7 @@
 
                     <!-- Contract item 2 -->
                     <div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                        <div class="escrow-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                             <div>
                                 <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">LlamaIndex AI RAG Search Integration</h4>
                                 <div style="font-family: monospace; font-size: 0.8rem; color: var(--text-muted);">Polygon: 0xab9...eef8</div>
@@ -2304,7 +2732,7 @@
                                 <span style="font-size: 0.75rem; color: var(--text-secondary);">MS1: API Development & Document Parsing</span>
                             </div>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
+                        <div class="escrow-card-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
                             <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart verification check status: 95/100 (Safe)</span>
                             <span style="font-size: 0.75rem; background-color: rgba(245,158,11,0.1); color:var(--warning); padding:6px 14px; border-radius:var(--radius-full); font-weight:600;"><i class="bi bi-clock-history"></i> Pending Release</span>
                         </div>
@@ -2636,7 +3064,7 @@
                 <textarea class="form-control-glass" rows="7" placeholder="Detail your experience with this specific stack, similar projects you have built, and your deliverables..." required id="proposal-bid-pitch" oninput="updatePitchCharCount(this.value)"></textarea>
             </div>
 
-            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+            <div class="modal-footer-actions" style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
                 <button type="button" class="btn btn-secondary" onclick="closeProposalModal()">Cancel</button>
                 <button type="submit" id="btn-submit-proposal-submit" class="btn btn-primary"><i class="bi bi-send-fill"></i> Submit Proposal</button>
             </div>
@@ -2676,7 +3104,7 @@
             <div id="ai-analyzer-content-area" style="display: none;"></div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 16px;">
+        <div class="modal-footer-actions" style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 16px;">
             <button type="button" class="btn btn-secondary" onclick="closeAiModal('ai-project-analyzer-modal')">Close</button>
             <button type="button" class="btn btn-primary" id="ai-analyzer-draft-btn" onclick="aiAnalyzerDraftProposal()">
                 <i class="bi bi-pencil-square"></i> Draft Proposal for this Project
@@ -2717,7 +3145,7 @@
             <div id="ai-interview-content-area" style="display: none;"></div>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 16px;">
+        <div class="modal-footer-actions" style="display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 16px;">
             <button type="button" class="btn btn-secondary" onclick="closeAiModal('ai-interview-prep-modal')">Close</button>
         </div>
     </div>
@@ -3402,7 +3830,7 @@
                 const techStackHtml = (a.recommended_tech_stack || []).map(t => `<span class="ai-skill-pill-match" style="margin-right:6px; margin-bottom:6px; display:inline-block;">${t}</span>`).join('');
 
                 contentArea.innerHTML = `
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                    <div class="ai-modal-metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px;">
                         <div style="background: var(--bg-tertiary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
                             <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Complexity</div>
                             <div style="font-size: 1.1rem; font-weight: 700; color: #60a5fa; margin-top: 4px;">${complexity}</div>
@@ -3426,7 +3854,7 @@
                         <div>${techStackHtml || '<span style="color:var(--text-muted); font-size:0.85rem;">Standard stack</span>'}</div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                    <div class="ai-modal-split-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
                         <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                             <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
                                 <i class="bi bi-list-check" style="color: var(--primary);"></i> Key Deliverables
@@ -3742,7 +4170,7 @@
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                    <div class="ai-modal-split-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
                         <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                             <h4 style="font-size: 0.92rem; font-weight: 700; color: #34d399; margin-bottom: 10px;">Your In-Demand Skills</h4>
                             <div>${strongSkillsHtml}</div>
@@ -3816,7 +4244,7 @@
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                    <div class="ai-modal-split-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
                         <div style="background: var(--bg-tertiary); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                             <h4 style="font-size: 0.92rem; font-weight: 700; color: #34d399; margin-bottom: 10px;">Identified Strengths</h4>
                             <ul style="list-style:none; padding-left:0; margin:0; font-size:0.85rem;">${strengthsHtml}</ul>

@@ -37,7 +37,7 @@ DEBUG = True
 
 # Your PC's LAN IP (from `ipconfig` -> Wi-Fi -> IPv4 Address).
 # It is assigned by your router, so update it in .env if it changes.
-LAN_IP = os.getenv('LAN_IP', '10.151.14.162')
+LAN_IP = os.getenv('LAN_IP', '172.21.238.162')
 
 ALLOWED_HOSTS = [
     LAN_IP,
@@ -50,7 +50,6 @@ ALLOWED_HOSTS = [
 # Application definition
 
 INSTALLED_APPS = [
-    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -80,6 +79,10 @@ INSTALLED_APPS = [
     'chat',
     'ai',
 ]
+
+import sys
+if any(cmd in sys.argv for cmd in ['runserver', 'daphne']) or os.environ.get('RUN_MAIN') == 'true':
+    INSTALLED_APPS.insert(0, 'daphne')
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -212,7 +215,10 @@ LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
 
 # Session & CSRF Cookie Settings
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+SESSION_COOKIE_NAME = 'sessionid'
 SESSION_COOKIE_AGE = 1209600  # 2 weeks
+SESSION_COOKIE_PATH = '/' 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_SECURE = not DEBUG
@@ -248,6 +254,11 @@ REST_FRAMEWORK = {
 
 # Gemini AI Configuration
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
+
+# Razorpay Payment Gateway (Test Mode / Live Mode)
+RAZORPAY_KEY_ID = os.getenv('RAZORPAY_KEY_ID', 'rzp_test_placeholder')
+RAZORPAY_KEY_SECRET = os.getenv('RAZORPAY_KEY_SECRET', 'your_razorpay_secret_here')
+RAZORPAY_CURRENCY = 'INR' 
 
 # ASGI and Channels settings for WebSockets
 ASGI_APPLICATION = 'config.asgi.application'

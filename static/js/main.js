@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
     }
-3
+
     // 3. Mobile Menu Toggle
     const mobileToggle = document.querySelector(".mobile-toggle");
     const navMenu = document.querySelector(".nav-menu");
@@ -125,6 +125,25 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+
+    // 3b. Mobile Footer Accordion / Dropdown Toggle
+    const footerColumns = document.querySelectorAll('[data-footer-col]');
+    footerColumns.forEach(col => {
+        const title = col.querySelector('.footer-col-title');
+        if (title) {
+            title.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    const isOpen = col.classList.contains('is-open');
+                    footerColumns.forEach(otherCol => {
+                        if (otherCol !== col) {
+                            otherCol.classList.remove('is-open');
+                        }
+                    });
+                    col.classList.toggle('is-open', !isOpen);
+                }
+            });
+        }
+    });
 
     // 4. Interactive AI Matchmaking Sandbox Simulator
     const simulatorBtn = document.getElementById("simulate-btn");
@@ -296,6 +315,97 @@ document.addEventListener("DOMContentLoaded", () => {
             }, 3200);
         });
     }
+    // 5. Stats Number Counter Animation
+    (function() {
+        if (window.__statsCounterInitialized) return;
+        
+        const statsSection = document.querySelector(".stats");
+        if (!statsSection) return;
+
+        const statElements = statsSection.querySelectorAll(".stat-num");
+        if (!statElements || statElements.length === 0) return;
+
+        window.__statsCounterInitialized = true;
+
+        const defaultStats = [
+            { target: 18, decimals: 0, prefix: "₹", suffix: "M+", final: "₹18M+" },
+            { target: 99.4, decimals: 1, prefix: "", suffix: "%", final: "99.4%" },
+            { target: 3, decimals: 0, prefix: "< ", suffix: " mins", final: "< 3 mins" },
+            { target: 24, decimals: 0, prefix: "", suffix: "/7", final: "24/7" }
+        ];
+
+        const items = Array.from(statElements).map((el, i) => {
+            const def = defaultStats[i] || {};
+            const target = el.dataset.target !== undefined ? parseFloat(el.dataset.target) : (def.target || 0);
+            const decimals = el.dataset.decimals !== undefined ? parseInt(el.dataset.decimals, 10) : (def.decimals || 0);
+            const prefix = el.dataset.prefix !== undefined ? el.dataset.prefix : (def.prefix || "");
+            const suffix = el.dataset.suffix !== undefined ? el.dataset.suffix : (def.suffix || "");
+            const final = el.dataset.final || def.final || el.textContent.trim();
+
+            return { el, target, decimals, prefix, suffix, final };
+        });
+
+        // Initialize values to 0 before animation
+        items.forEach(item => {
+            const zeroVal = item.decimals > 0 ? (0).toFixed(item.decimals) : "0";
+            item.el.textContent = `${item.prefix}${zeroVal}${item.suffix}`;
+        });
+
+        let animated = false;
+
+        function startAnimation() {
+            if (animated) return;
+            animated = true;
+
+            const duration = 1800; // 1.8 seconds duration
+            const startTime = performance.now();
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = easeOutCubic(progress);
+
+                items.forEach(item => {
+                    if (progress >= 1) {
+                        item.el.textContent = item.final;
+                    } else {
+                        const currentVal = item.target * ease;
+                        const formatted = item.decimals > 0 
+                            ? currentVal.toFixed(item.decimals) 
+                            : Math.floor(currentVal);
+                        item.el.textContent = `${item.prefix}${formatted}${item.suffix}`;
+                    }
+                });
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Trigger animation when the stats section scrolls into view
+        if ("IntersectionObserver" in window) {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        startAnimation();
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            observer.observe(statsSection);
+        } else {
+            startAnimation();
+        }
+    })();
+
 });
 
 // ==============================================

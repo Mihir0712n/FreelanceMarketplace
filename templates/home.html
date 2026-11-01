@@ -80,19 +80,19 @@
     <div class="container">
         <div class="stats-grid">
             <div class="stat-item">
-                <span class="stat-num">₹18M+</span>
+                <span class="stat-num" data-target="18" data-prefix="₹" data-suffix="M+" data-decimals="0" data-final="₹18M+">₹18M+</span>
                 <span class="stat-label">Paid to Freelancers</span>
             </div>
             <div class="stat-item">
-                <span class="stat-num">99.4%</span>
+                <span class="stat-num" data-target="99.4" data-prefix="" data-suffix="%" data-decimals="1" data-final="99.4%">99.4%</span>
                 <span class="stat-label">Project Success Rate</span>
             </div>
             <div class="stat-item">
-                <span class="stat-num">&lt; 3 mins</span>
+                <span class="stat-num" data-target="3" data-prefix="< " data-suffix=" mins" data-decimals="0" data-final="< 3 mins">&lt; 3 mins</span>
                 <span class="stat-label">Average Match Time</span>
             </div>
             <div class="stat-item">
-                <span class="stat-num">24/7</span>
+                <span class="stat-num" data-target="24" data-prefix="" data-suffix="/7" data-decimals="0" data-final="24/7">24/7</span>
                 <span class="stat-label">Support Available</span>
             </div>
         </div>
@@ -448,4 +448,107 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Numeric Stats Section Counter Animation (Starts from 0 and rolls up to exact final values)
+(function() {
+    function initStatsCounter() {
+        if (window.__statsCounterInitialized) return;
+        
+        const statsSection = document.querySelector(".stats");
+        if (!statsSection) return;
+
+        const statElements = statsSection.querySelectorAll(".stat-num");
+        if (!statElements || statElements.length === 0) return;
+
+        window.__statsCounterInitialized = true;
+
+        const defaultStats = [
+            { target: 18, decimals: 0, prefix: "₹", suffix: "M+", final: "₹18M+" },
+            { target: 99.4, decimals: 1, prefix: "", suffix: "%", final: "99.4%" },
+            { target: 3, decimals: 0, prefix: "< ", suffix: " mins", final: "< 3 mins" },
+            { target: 24, decimals: 0, prefix: "", suffix: "/7", final: "24/7" }
+        ];
+
+        const items = Array.from(statElements).map((el, i) => {
+            const def = defaultStats[i] || {};
+            const target = el.dataset.target !== undefined ? parseFloat(el.dataset.target) : (def.target || 0);
+            const decimals = el.dataset.decimals !== undefined ? parseInt(el.dataset.decimals, 10) : (def.decimals || 0);
+            const prefix = el.dataset.prefix !== undefined ? el.dataset.prefix : (def.prefix || "");
+            const suffix = el.dataset.suffix !== undefined ? el.dataset.suffix : (def.suffix || "");
+            const final = el.dataset.final || def.final || el.textContent.trim();
+
+            return { el, target, decimals, prefix, suffix, final };
+        });
+
+        // Initialize values to 0 before animation triggers
+        items.forEach(item => {
+            const zeroVal = item.decimals > 0 ? (0).toFixed(item.decimals) : "0";
+            item.el.textContent = `${item.prefix}${zeroVal}${item.suffix}`;
+        });
+
+        let animated = false;
+
+        function startAnimation() {
+            if (animated) return;
+            animated = true;
+
+            const duration = 1800; // 1.8 seconds duration
+            const startTime = performance.now();
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = easeOutCubic(progress);
+
+                items.forEach(item => {
+                    if (progress >= 1) {
+                        item.el.textContent = item.final;
+                    } else {
+                        const currentVal = item.target * ease;
+                        const formatted = item.decimals > 0 
+                            ? currentVal.toFixed(item.decimals) 
+                            : Math.floor(currentVal);
+                        item.el.textContent = `${item.prefix}${formatted}${item.suffix}`;
+                    }
+                });
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Trigger animation when the stats section scrolls into view
+        if ("IntersectionObserver" in window) {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        startAnimation();
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            observer.observe(statsSection);
+        } else {
+            startAnimation();
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initStatsCounter);
+    } else {
+        initStatsCounter();
+    }
+})();
+</script>
 {% endblock %}

@@ -2134,11 +2134,16 @@
                     <div class="smart-wallet-content">
                         <span class="smart-wallet-label">Smart Contract Wallet Balance</span>
                         <h2 class="smart-wallet-amount" id="wallet-balance-amount">₹1,500.00</h2>
-                        <span class="smart-wallet-extra">Funded via Stripe / Web3 Provider</span>
+                        <span class="smart-wallet-extra"><i class="bi bi-shield-check text-success"></i> Powered by Razorpay Escrow (Test Mode)</span>
                     </div>
-                    <button class="btn btn-primary smart-wallet-deposit-btn" onclick="simulateAddFunds()">
-                        <i class="bi bi-plus-circle-fill"></i> Deposit Funds
-                    </button>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-primary smart-wallet-deposit-btn" onclick="simulateAddFunds()">
+                            <i class="bi bi-plus-circle-fill"></i> Deposit Funds
+                        </button>
+                        <a href="{% url 'payments:test_checkout' %}" class="btn btn-secondary smart-wallet-deposit-btn" style="border: 1px solid var(--border-color); text-decoration: none;">
+                            <i class="bi bi-credit-card-2-front"></i> Test Checkout Portal
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Summary card -->
@@ -2505,6 +2510,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
     function getCookie(name) {
         let cookieValue = null;
@@ -3894,36 +3900,128 @@
         }
     }
 
-    // Deposit Wallet Funds Simulator
-    function simulateAddFunds() {
-        const amountStr = prompt("Enter amount to add to your smart contract wallet (₹ INR):", "2500");
+    // Deposit Wallet Funds with Razorpay (Test Mode)
+    async function simulateAddFunds(presetAmount) {
+        let amountStr = presetAmount;
+        if (!amountStr) {
+            amountStr = prompt("Enter amount to deposit via Razorpay Test Mode (₹ INR):", "2500");
+        }
         if (!amountStr || isNaN(amountStr)) return;
         const amountVal = parseFloat(amountStr);
         if (amountVal <= 0) return;
 
-        // Perform simulated load
-        showApexToast(`Added ₹${amountVal.toLocaleString()} via Stripe gateway.`, "success", "Payment Successful");
+        showApexToast("Creating Razorpay order...", "info", "Payment Processing");
 
-        // Adjust wallet balances
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const res = await fetch("/payments/api/create-order/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrftoken
+                },
+                body: JSON.stringify({
+                    amount: amountVal,
+                    currency: "INR",
+                    transaction_type: "wallet_deposit",
+                    description: `Escrow Wallet Deposit - ₹${amountVal.toLocaleString()}`
+                })
+            });
+
+            const data = await res.json();
+            if (!res.ok || data.status !== 'success') {
+                showApexToast(data.message || "Failed to initialize Razorpay order.", "error", "Payment Failed");
+                return;
+            }
+
+            // Fallback simulated sandbox if placeholder keys are used
+            if (data.is_simulated) {
+                const proceed = confirm(`[Razorpay Test Mode Sandbox]\n\nOrder ID: ${data.order_id}\nAmount: ₹${data.amount_display}\n\nClick OK to simulate a SUCCESSFUL payment test.\n(To launch the live Razorpay popup, add your free RAZORPAY_KEY_ID in .env)`);
+                if (!proceed) return;
+
+                const verifyRes = await fetch("/payments/api/verify/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrftoken
+                    },
+                    body: JSON.stringify({
+                        razorpay_order_id: data.order_id,
+                        razorpay_payment_id: "pay_sim_" + Math.random().toString(36).substring(2, 10),
+                        razorpay_signature: "simulated_ok"
+                    })
+                });
+                const verifyData = await verifyRes.json();
+                if (verifyRes.ok && verifyData.status === 'success') {
+                    applySuccessfulDeposit(amountVal, data.order_id);
+                } else {
+                    showApexToast(verifyData.message || "Verification failed.", "error", "Payment Error");
+                }
+                return;
+            }
+
+            // Official Razorpay Checkout Modal
+            const options = {
+                key: data.key_id,
+                amount: data.amount,
+                currency: data.currency,
+                name: "ApexLancer AI",
+                description: data.description,
+                order_id: data.order_id,
+                prefill: {
+                    name: data.customer.name,
+                    email: data.customer.email,
+                    contact: data.customer.contact
+                },
+                theme: { color: "#1db954" },
+                handler: async function (response) {
+                    const verifyRes = await fetch("/payments/api/verify/", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrftoken
+                        },
+                        body: JSON.stringify(response)
+                    });
+                    const verifyData = await verifyRes.json();
+                    if (verifyRes.ok && verifyData.status === 'success') {
+                        applySuccessfulDeposit(amountVal, response.razorpay_payment_id);
+                    } else {
+                        showApexToast("Signature verification failed.", "error", "Payment Verification");
+                    }
+                }
+            };
+            const rzp = new Razorpay(options);
+            rzp.open();
+
+        } catch (err) {
+            console.error(err);
+            showApexToast("Network error contacting payment service.", "error", "Connection Error");
+        }
+    }
+
+    function applySuccessfulDeposit(amountVal, refId) {
+        showApexToast(`Added ₹${amountVal.toLocaleString()} via Razorpay.`, "success", "Payment Successful");
         const balanceEl = document.getElementById('wallet-balance-amount');
-        let currentBalance = parseFloat(balanceEl.innerText.replace(/[^0-9.]/g, ''));
-        let newBalance = currentBalance + amountVal;
-        
-        balanceEl.innerText = `₹${newBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-        // Log transaction
+        if (balanceEl) {
+            let currentBalance = parseFloat(balanceEl.innerText.replace(/[^0-9.]/g, '')) || 0;
+            let newBalance = currentBalance + amountVal;
+            balanceEl.innerText = `₹${newBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
         const tbody = document.getElementById('transaction-ledger-tbody');
-        const newRow = document.createElement('tr');
-        const now = new Date();
-        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        newRow.innerHTML = `
-            <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
-            <td>Deposited Funds via Stripe Gateway</td>
-            <td>Deposit #dep-${Math.floor(1000 + Math.random() * 9000)}</td>
-            <td style="color: var(--success); font-weight: 600;">+₹${amountVal.toLocaleString()}.00</td>
-            <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
-        `;
-        tbody.insertBefore(newRow, tbody.firstChild);
+        if (tbody) {
+            const newRow = document.createElement('tr');
+            const now = new Date();
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            newRow.innerHTML = `
+                <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+                <td>Deposited Funds via Razorpay (Test Mode)</td>
+                <td>Ref: <code style="color: var(--secondary);">${refId.substring(0, 16)}</code></td>
+                <td style="color: var(--success); font-weight: 600;">+₹${amountVal.toLocaleString()}.00</td>
+                <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+            `;
+            tbody.insertBefore(newRow, tbody.firstChild);
+        }
     }
 
     // Helper to programmatically switch dashboard tabs
