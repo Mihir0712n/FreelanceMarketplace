@@ -154,6 +154,27 @@ class Meeting(models.Model):
         """Returns the other expected participant in the meeting."""
         if not user or not user.is_authenticated:
             return None
+        
+        # 1. If user is the project client, the other participant must be the freelancer
         if self.project.client_id == user.id:
-            return self.participant or self.created_by
-        return self.project.client
+            if self.participant and self.participant_id != user.id:
+                return self.participant
+            if self.created_by and self.created_by_id != user.id:
+                return self.created_by
+            # Look up accepted proposal freelancer first, then any proposal freelancer
+            accepted_prop = self.project.proposals.filter(status='accepted').exclude(freelancer=user).first()
+            if accepted_prop:
+                return accepted_prop.freelancer
+            first_prop = self.project.proposals.exclude(freelancer=user).first()
+            if first_prop:
+                return first_prop.freelancer
+            return None
+        else:
+            # 2. User is the freelancer (or non-client), so other participant is the client
+            if self.project.client and self.project.client_id != user.id:
+                return self.project.client
+            if self.created_by and self.created_by_id != user.id:
+                return self.created_by
+            if self.participant and self.participant_id != user.id:
+                return self.participant
+            return None

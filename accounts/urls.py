@@ -10,6 +10,7 @@ urlpatterns = [
     path("onboarding/freelancer/", views.freelancer_onboarding, name="freelancer_onboarding"),
     path("onboarding/freelancer/verify/", views.submit_identity_verification, name="submit_identity_verification"),
     path("freelancers/<str:username>/", views.freelancer_profile_view, name="freelancer_profile_view"),
+    path("profile/<str:username>/", views.freelancer_profile_view, name="freelancer_profile_view_alias"),
     path("clients/<str:username>/", views.client_profile_view, name="client_profile_view"),
     path("settings/freelancer/update/", views.update_freelancer_profile, name="update_freelancer_profile"),
     path("onboarding/client/", views.client_onboarding, name="client_onboarding"),

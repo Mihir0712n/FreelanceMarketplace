@@ -210,6 +210,11 @@
             remotePlaceholder.classList.add('hidden');
             setStatus('Connected', 'connected');
             hideAlert();
+
+            // Explicitly play remote video for mobile browsers
+            remoteVideo.play().catch(e => {
+                console.warn('Autoplay failed or waiting on user gesture:', e);
+            });
         };
 
         // Send ICE candidate
@@ -243,7 +248,15 @@
         switch(type) {
             case 'user_joined':
                 if (!data.is_self) {
-                    setStatus('Peer joined. Connecting...', 'waiting');
+                    const peerName = data.display_name || data.username || 'Participant';
+                    const remoteLabel = document.getElementById('remote-participant-label');
+                    const remoteName = document.getElementById('remote-participant-name');
+                    const remoteAvatar = document.getElementById('remote-avatar-circle') || document.querySelector('#remote-placeholder .video-avatar-circle');
+                    if (remoteLabel) remoteLabel.innerText = peerName;
+                    if (remoteName) remoteName.innerText = peerName;
+                    if (remoteAvatar) remoteAvatar.innerText = (data.username || peerName).substring(0, 2).toUpperCase();
+
+                    setStatus('Connected with ' + peerName, 'connected');
                     if (remotePlaceholderStatus) {
                         remotePlaceholderStatus.innerText = 'Connecting media stream...';
                     }
@@ -306,11 +319,18 @@
                     remoteMicBadge.classList.toggle('muted', data.is_audio_muted);
                     remoteMicBadge.innerHTML = data.is_audio_muted ? '<i class="bi bi-mic-mute-fill"></i>' : '<i class="bi bi-mic-fill"></i>';
                 }
-                if (data.is_video_off) {
+                if (data.is_video_off && !data.is_screen_sharing) {
                     remotePlaceholder.classList.remove('hidden');
                     if (remotePlaceholderStatus) remotePlaceholderStatus.innerText = 'Camera is turned off';
                 } else {
                     if (remoteVideo.srcObject) remotePlaceholder.classList.add('hidden');
+                }
+
+                // Handle remote screen sharing state
+                if (data.is_screen_sharing) {
+                    applyScreenSharingLayout('remote');
+                } else if (!isScreenSharing) {
+                    resetScreenSharingLayout();
                 }
                 break;
 
@@ -454,10 +474,51 @@
         }
     }
 
+    function applyScreenSharingLayout(sharer) {
+        const grid = document.getElementById('video-grid');
+        const localCard = document.getElementById('local-video-card');
+        const remoteCard = document.getElementById('remote-video-card');
+        if (!grid || !localCard || !remoteCard) return;
+
+        grid.classList.add('screen-sharing-active');
+
+        if (sharer === 'local') {
+            localCard.classList.add('screen-sharing-dominant');
+            localCard.classList.remove('screen-sharing-pip');
+            remoteCard.classList.add('screen-sharing-pip');
+            remoteCard.classList.remove('screen-sharing-dominant');
+            localVideo.style.objectFit = 'contain';
+        } else {
+            remoteCard.classList.add('screen-sharing-dominant');
+            remoteCard.classList.remove('screen-sharing-pip');
+            localCard.classList.add('screen-sharing-pip');
+            localCard.classList.remove('screen-sharing-dominant');
+            remoteVideo.style.objectFit = 'contain';
+        }
+    }
+
+    function resetScreenSharingLayout() {
+        const grid = document.getElementById('video-grid');
+        const localCard = document.getElementById('local-video-card');
+        const remoteCard = document.getElementById('remote-video-card');
+        if (!grid || !localCard || !remoteCard) return;
+
+        grid.classList.remove('screen-sharing-active');
+        localCard.classList.remove('screen-sharing-dominant', 'screen-sharing-pip');
+        remoteCard.classList.remove('screen-sharing-dominant', 'screen-sharing-pip');
+        localVideo.style.objectFit = 'cover';
+        remoteVideo.style.objectFit = 'cover';
+    }
+
     async function toggleScreenShare() {
         if (!isScreenSharing) {
             try {
-                const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+                const screenStream = await navigator.mediaDevices.getDisplayMedia({
+                    video: {
+                        cursor: 'always'
+                    },
+                    audio: false
+                });
                 screenTrack = screenStream.getVideoTracks()[0];
 
                 // When user clicks the browser native "Stop sharing" button
@@ -471,13 +532,18 @@
                     const videoSender = senders.find(s => s.track && s.track.kind === 'video');
                     if (videoSender) {
                         await videoSender.replaceTrack(screenTrack);
+                    } else {
+                        peerConnection.addTrack(screenTrack, screenStream);
                     }
+                    // Renegotiate track change
+                    await createAndSendOffer();
                 }
 
-                // Show screen locally
+                // Show screen locally with dominant layout
                 localVideo.srcObject = screenStream;
-                localVideo.closest('.video-card').classList.add('screen-sharing');
                 isScreenSharing = true;
+
+                applyScreenSharingLayout('local');
 
                 btnScreen.classList.add('active');
                 btnScreen.innerHTML = '<i class="bi bi-stop-circle-fill"></i> <span class="d-none d-md-inline">Stop Sharing</span>';
@@ -500,17 +566,20 @@
         }
 
         // Restore camera video track
-        if (peerConnection && cameraVideoTrack) {
+        if (peerConnection) {
             const senders = peerConnection.getSenders();
             const videoSender = senders.find(s => s.track && s.track.kind === 'video');
-            if (videoSender) {
+            if (videoSender && cameraVideoTrack) {
                 await videoSender.replaceTrack(cameraVideoTrack);
             }
+            // Renegotiate track change
+            await createAndSendOffer();
         }
 
         localVideo.srcObject = localStream;
-        localVideo.closest('.video-card').classList.remove('screen-sharing');
         isScreenSharing = false;
+
+        resetScreenSharingLayout();
 
         btnScreen.classList.remove('active');
         btnScreen.innerHTML = '<i class="bi bi-display"></i> <span class="d-none d-md-inline">Share Screen</span>';

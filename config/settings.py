@@ -37,7 +37,7 @@ DEBUG = True
 
 # Your PC's LAN IP (from `ipconfig` -> Wi-Fi -> IPv4 Address).
 # It is assigned by your router, so update it in .env if it changes.
-LAN_IP = os.getenv('LAN_IP', '172.21.238.162')
+LAN_IP = os.getenv('LAN_IP', '10.151.14.162')
 
 ALLOWED_HOSTS = [
     LAN_IP,

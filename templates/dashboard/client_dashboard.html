@@ -3,6 +3,10 @@
 
 {% block title %}Client Dashboard | ApexLancer AI{% endblock %}
 
+{% block viewport %}
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/meeting.css' %}">
 <style>
@@ -1139,7 +1143,7 @@
         height: 34px;
     }
 
-    /* --- Responsive Cascade System --- */
+    /* --- Responsive Cascade System & Mobile Optimization --- */
     @media (max-width: 1200px) {
         .dashboard-container {
             grid-template-columns: 250px 1fr;
@@ -1155,8 +1159,18 @@
     @media (max-width: 992px) {
         .dashboard-container {
             grid-template-columns: 1fr;
-            padding-top: 80px;
+            padding-top: 85px;
             padding-bottom: 40px;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+
+        .dashboard-main {
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .dashboard-sidebar {
@@ -1165,6 +1179,7 @@
             width: 100%;
             padding: 16px 14px;
             margin-bottom: 16px;
+            box-sizing: border-box;
         }
 
         .sidebar-menu {
@@ -1175,6 +1190,7 @@
             overflow-x: auto;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
             gap: 8px;
             padding: 2px 2px 8px 2px;
             scrollbar-width: thin;
@@ -1238,9 +1254,32 @@
             gap: 16px;
         }
 
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .settings-nav {
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            padding-bottom: 6px;
+            scrollbar-width: none;
+        }
+        .settings-nav::-webkit-scrollbar {
+            display: none;
+        }
+        .settings-tab-btn {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
         .chat-interface {
             grid-template-columns: 1fr;
-            height: 550px;
+            height: 560px;
             position: relative;
         }
 
@@ -1270,6 +1309,19 @@
     }
 
     @media (max-width: 768px) {
+        /* CRITICAL: Prevent mobile browser auto-zoom on input tap (iOS Safari & Android Chrome) */
+        input, select, textarea,
+        .form-control, .form-control-glass,
+        .form-control-custom, .custom-input,
+        .milestone-title-input, .milestone-amount-input,
+        .ai-generator-textarea, #chat-contact-search,
+        #chat-text-input, #talent-filter-skills,
+        #talent-filter-experience, #talent-filter-country,
+        #talent-filter-rate {
+            font-size: 16px !important;
+            touch-action: manipulation;
+        }
+
         .welcome-header {
             flex-direction: column;
             align-items: flex-start;
@@ -1312,9 +1364,10 @@
         }
 
         .ai-generator-textarea {
-            width: 100%;
-            min-width: 0;
-            min-height: 80px;
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 85px;
+            box-sizing: border-box;
         }
 
         .ai-generator-btn-group {
@@ -1325,6 +1378,82 @@
 
         .ai-generator-btn-group .btn {
             width: 100% !important;
+            justify-content: center;
+        }
+
+        /* Proposals Viewer Modal Responsive */
+        .modal-overlay {
+            padding: 12px;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .modal-content {
+            padding: 20px 16px;
+            max-width: 100% !important;
+            width: 100% !important;
+            box-sizing: border-box;
+            max-height: 88vh;
+            border-radius: var(--radius-md);
+        }
+
+        /* Table responsiveness */
+        .project-table-container {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            box-sizing: border-box;
+        }
+
+        .project-table {
+            min-width: 580px;
+        }
+
+        /* Responsive Workspace Chat Header on Tablets/Mobile */
+        .chat-interface {
+            height: calc(100vh - 200px);
+            min-height: 520px;
+        }
+
+        .chat-window-header {
+            padding: 12px 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chat-active-user {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-size: 0.95rem;
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-header-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .chat-header-actions .btn {
+            padding: 8px 12px !important;
+            font-size: 0.8rem !important;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .chat-input-row {
+            padding: 10px 12px;
+            gap: 8px;
         }
     }
 
@@ -1333,7 +1462,8 @@
             padding-left: 12px;
             padding-right: 12px;
             padding-top: 76px;
-            gap: 16px;
+            gap: 14px;
+            overflow-x: hidden;
         }
 
         .welcome-header h1 {
@@ -1355,23 +1485,63 @@
 
         .panel-card {
             padding: 16px 14px;
+            box-sizing: border-box;
         }
 
+        /* Smart Wallet Banner & Deposit Buttons */
         .smart-wallet-banner {
             flex-direction: column;
             align-items: stretch;
-            padding: 24px 20px;
-            gap: 20px;
+            padding: 22px 16px;
+            gap: 16px;
         }
 
         .smart-wallet-amount {
-            font-size: 2.1rem;
+            font-size: 2rem;
+        }
+
+        .smart-wallet-banner > div:last-child {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
         .smart-wallet-deposit-btn {
             width: 100% !important;
+            box-sizing: border-box;
+            justify-content: center;
+            text-align: center;
         }
 
+        /* Escrow item cards */
+        .escrow-item-card {
+            padding: 16px 14px;
+            box-sizing: border-box;
+        }
+
+        .escrow-item-card > div:first-child {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .escrow-item-card > div:first-child > div:last-child {
+            text-align: left !important;
+        }
+
+        .escrow-item-card > div:last-child {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .escrow-item-card > div:last-child .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Milestone Builder items */
         .milestone-builder-item {
             flex-direction: column;
             align-items: stretch;
@@ -1379,27 +1549,39 @@
             padding: 12px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-color);
+            gap: 8px;
+            box-sizing: border-box;
         }
 
         .milestone-builder-item input {
             width: 100% !important;
+            box-sizing: border-box;
         }
 
         .milestone-builder-item button {
             width: 100% !important;
+            justify-content: center;
+        }
+
+        /* Chat input on small devices */
+        .chat-interface {
+            height: 500px;
         }
 
         .chat-input-row {
-            padding: 12px 14px;
+            padding: 10px 12px;
+            gap: 6px;
         }
 
         .chat-input-row .btn-primary {
-            padding: 10px 16px;
-            font-size: 0.88rem;
+            padding: 10px 14px;
+            font-size: 0.85rem;
         }
 
+        /* Postings & Talent Cards */
         .client-posting-card {
             padding: 16px 14px;
+            box-sizing: border-box;
         }
 
         .posting-card-header {
@@ -1427,6 +1609,29 @@
 
         .posting-action-btn,
         .posting-action-btn .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Freelancer talent cards on mobile */
+        .freelancer-talent-card {
+            padding: 16px 14px !important;
+        }
+
+        .freelancer-talent-card > div:last-child {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+
+        .freelancer-talent-card > div:last-child > div:last-child {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .freelancer-talent-card > div:last-child .btn {
             width: 100%;
             justify-content: center;
         }
@@ -1637,9 +1842,23 @@
                                 <div class="posting-card-header">
                                     <div style="flex: 1; min-width: 0;">
                                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-                                            <span class="status-badge {% if project.status == 'open' or project.status == 'in_progress' %}active{% else %}closed{% endif %}">
-                                                <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> {{ project.get_status_display }}
-                                            </span>
+                                            {% if project.status == 'completed' %}
+                                                <span class="status-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 600;">
+                                                    <i class="bi bi-check-circle-fill"></i> Completed
+                                                </span>
+                                            {% elif project.status == 'in_progress' %}
+                                                <span class="status-badge hired" style="font-weight: 600;">
+                                                    <i class="bi bi-gear-wide-connected"></i> In Progress
+                                                </span>
+                                            {% elif project.status == 'open' %}
+                                                <span class="status-badge active">
+                                                    <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> Open
+                                                </span>
+                                            {% else %}
+                                                <span class="status-badge closed">
+                                                    <span style="width:6px; height:6px; background-color:var(--danger); border-radius:50%;"></span> {{ project.get_status_display }}
+                                                </span>
+                                            {% endif %}
                                             <span class="posting-ref">Ref: #prj-{{ project.id }}</span>
                                         </div>
                                         <h4 class="posting-title">{{ project.title }}</h4>
@@ -1868,9 +2087,25 @@
                         <div class="panel-card" style="padding: 24px;" id="project-card-{{ project.id }}">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
                                 <div>
-                                    <span class="status-badge {% if project.status == 'open' or project.status == 'in_progress' %}active{% else %}closed{% endif %}" style="margin-bottom: 10px;">
-                                        <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> {{ project.get_status_display }}
-                                    </span>
+                                    <div style="margin-bottom: 10px;" id="posting-status-badge-{{ project.id }}">
+                                        {% if project.status == 'completed' %}
+                                            <span class="status-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 600;">
+                                                <i class="bi bi-check-circle-fill"></i> Completed
+                                            </span>
+                                        {% elif project.status == 'in_progress' %}
+                                            <span class="status-badge hired" style="font-weight: 600;">
+                                                <i class="bi bi-gear-wide-connected"></i> In Progress
+                                            </span>
+                                        {% elif project.status == 'open' %}
+                                            <span class="status-badge active">
+                                                <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> Open
+                                            </span>
+                                        {% else %}
+                                            <span class="status-badge closed">
+                                                <span style="width:6px; height:6px; background-color:var(--danger); border-radius:50%;"></span> {{ project.get_status_display }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
                                     <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 8px;">{{ project.title }}</h3>
                                     <div class="job-desc-wrapper">
                                         <p class="job-desc-short">{{ project.description|truncatewords:25 }}</p>
@@ -1902,7 +2137,23 @@
                                     <span style="margin-left: 15px;"><i class="bi bi-cash-stack"></i> Model: {{ project.payment_model }}</span>
                                     <span style="margin-left: 15px;"><i class="bi bi-layers"></i> {{ project.milestones.count }} Milestone{{ project.milestones.count|pluralize }}</span>
                                 </div>
-                                <div>
+                                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;" id="project-actions-bar-{{ project.id }}">
+                                    {% if project.status == 'in_progress' %}
+                                        <button class="btn btn-sm" id="btn-client-complete-{{ project.id }}" onclick="clientCompleteProject({{ project.id }}, '{{ project.title|escapejs }}')" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.4); font-weight: 600;">
+                                            <i class="bi bi-check2-circle"></i> Mark Completed
+                                        </button>
+                                    {% endif %}
+                                    {% if project.status == 'completed' %}
+                                        {% if project.is_reviewed_by_client %}
+                                            <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; padding: 6px 12px; border-radius: var(--radius-sm); font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                                <i class="bi bi-star-fill"></i> Reviewed
+                                            </span>
+                                        {% elif project.accepted_freelancer %}
+                                            <button class="btn btn-sm" id="btn-rate-review-{{ project.id }}" onclick="openClientReviewModal({{ project.id }}, '{{ project.title|escapejs }}', '{{ project.accepted_freelancer.username|escapejs }}', '{{ project.accepted_freelancer.get_full_name|default:project.accepted_freelancer.username|escapejs }}')" style="background: #f59e0b; color: #000; font-weight: 700; border: none; padding: 6px 14px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 6px;">
+                                                <i class="bi bi-star-fill"></i> Rate & Review Freelancer
+                                            </button>
+                                        {% endif %}
+                                    {% endif %}
                                     <button class="btn btn-primary btn-sm" onclick="openProjectProposalsModal({{ project.id }}, '{{ project.title|escapejs }}')">
                                         <i class="bi bi-people-fill"></i> View Received Proposals ({{ project.proposals.count }})
                                     </button>
@@ -1983,7 +2234,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div style="display: flex; gap: 8px; align-items: center;">
+                        <div class="chat-header-actions" style="display: flex; gap: 8px; align-items: center;">
                             <button class="btn btn-primary btn-sm schedule-meeting-btn" onclick="openScheduleMeetingModal('now')" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: linear-gradient(135deg, var(--primary), #004b44);">
                                 <i class="bi bi-lightning-charge-fill" style="color: #ffd54f;"></i> Meet Right Now
                             </button>
@@ -2489,6 +2740,50 @@
 <!-- ==============================================
      CLIENT PROPOSALS VIEWER MODAL
      ============================================== -->
+<!-- Client Rating & Review Modal -->
+<div id="client-review-modal" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 1050; align-items: center; justify-content: center; padding: 20px;">
+    <div class="modal-content" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); max-width: 520px; width: 100%; padding: 28px; position: relative; box-shadow: var(--shadow-lg);">
+        <button type="button" onclick="closeClientReviewModal()" style="position: absolute; top: 16px; right: 16px; background: transparent; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer;">&times;</button>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; color: #f59e0b; font-size: 1.2rem;">
+                <i class="bi bi-star-fill"></i>
+            </div>
+            <div>
+                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">Rate & Review Freelancer</h3>
+                <span id="review-modal-subtitle" style="font-size: 0.82rem; color: var(--text-secondary);">Submit client review for completed project</span>
+            </div>
+        </div>
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; margin: 16px 0;">
+            <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Project</div>
+            <div id="review-modal-project-title" style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;"></div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">Freelancer: <span id="review-modal-freelancer-name" style="color: var(--primary); font-weight: 600;"></span></div>
+        </div>
+        <form id="client-review-modal-form" onsubmit="submitClientModalReview(event)">
+            <input type="hidden" id="modal-review-project-id" value="">
+            <div style="margin-bottom: 16px; text-align: center;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 6px;">Select Star Rating (1 to 5 Stars)</label>
+                <div class="star-rating-select" id="modal-star-rating-select" style="display: inline-flex; gap: 10px; font-size: 2.2rem; cursor: pointer; color: #f59e0b;">
+                    <i class="bi bi-star-fill modal-star" data-star="1" onclick="selectModalStar(1)"></i>
+                    <i class="bi bi-star-fill modal-star" data-star="2" onclick="selectModalStar(2)"></i>
+                    <i class="bi bi-star-fill modal-star" data-star="3" onclick="selectModalStar(3)"></i>
+                    <i class="bi bi-star-fill modal-star" data-star="4" onclick="selectModalStar(4)"></i>
+                    <i class="bi bi-star-fill modal-star" data-star="5" onclick="selectModalStar(5)"></i>
+                </div>
+                <input type="hidden" id="modal-review-rating-value" value="5">
+                <div id="modal-star-text" style="font-size: 0.82rem; color: #f59e0b; font-weight: 600; margin-top: 4px;">5 Stars &mdash; Excellent delivery</div>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 6px;">Review Description</label>
+                <textarea id="modal-review-comment" class="form-control" rows="4" placeholder="Detail your experience working with this freelancer: technical expertise, responsiveness, milestone accuracy..." style="background-color: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; width: 100%; box-sizing: border-box;" required></textarea>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeClientReviewModal()">Cancel</button>
+                <button type="submit" id="btn-modal-review-submit" class="btn btn-primary" style="font-weight: 600;"><i class="bi bi-send-fill"></i> Submit Review</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="modal-overlay" id="client-proposals-modal-wrapper">
     <div class="modal-content" style="max-width: 700px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
@@ -2712,7 +3007,7 @@
             });
         });
 
-        // Handle URL hash on load (e.g. #messages, #settings, #post-project)
+        // Handle URL hash on load (e.g. #messages, #settings, #post-project, #find-talent)
         function checkHashTab() {
             if (window.location.hash) {
                 const targetTab = window.location.hash.substring(1);
@@ -3261,6 +3556,146 @@
         }
     }
 
+    // Mark Project as Completed by Client
+    async function clientCompleteProject(projectId, projectTitle) {
+        if (!confirm(`Are you sure you want to mark "${projectTitle}" as Completed?`)) {
+            return;
+        }
+
+        const btn = document.getElementById(`btn-client-complete-${projectId}`);
+        const originalHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Completing...';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch(`/projects/api/${projectId}/complete/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const data = await response.json();
+            if (response.ok && data.status === 'success') {
+                showApexToast(data.message || 'Project marked as Completed!', 'success', 'Project Completed');
+                const badge = document.getElementById(`posting-status-badge-${projectId}`);
+                if (badge) {
+                    badge.innerHTML = `
+                        <span class="status-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 600;">
+                            <i class="bi bi-check-circle-fill"></i> Completed
+                        </span>
+                    `;
+                }
+                if (btn) btn.remove();
+            } else {
+                showApexToast(data.message || 'Failed to complete project.', 'error', 'Error');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }
+        } catch (err) {
+            console.error('Error completing project:', err);
+            showApexToast('An unexpected error occurred while completing the project.', 'error', 'Error');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+    }
+
+    function openClientReviewModal(projectId, projectTitle, username, fullName) {
+        document.getElementById('modal-review-project-id').value = projectId;
+        document.getElementById('review-modal-project-title').innerText = projectTitle;
+        document.getElementById('review-modal-freelancer-name').innerText = fullName || username;
+        document.getElementById('modal-review-comment').value = '';
+        selectModalStar(5);
+        const modal = document.getElementById('client-review-modal');
+        if (modal) modal.style.display = 'flex';
+    }
+
+    function closeClientReviewModal() {
+        const modal = document.getElementById('client-review-modal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function selectModalStar(count) {
+        document.getElementById('modal-review-rating-value').value = count;
+        const stars = document.querySelectorAll('#modal-star-rating-select .modal-star');
+        stars.forEach((s, idx) => {
+            if (idx < count) {
+                s.className = 'bi bi-star-fill modal-star';
+            } else {
+                s.className = 'bi bi-star modal-star';
+            }
+        });
+        const labelMap = {
+            1: '1 Star — Unsatisfactory',
+            2: '2 Stars — Needs Improvement',
+            3: '3 Stars — Average Delivery',
+            4: '4 Stars — Good Performance',
+            5: '5 Stars — Excellent Delivery'
+        };
+        const textEl = document.getElementById('modal-star-text');
+        if (textEl) textEl.innerText = labelMap[count] || `${count} Stars`;
+    }
+
+    async function submitClientModalReview(e) {
+        e.preventDefault();
+        const projectId = document.getElementById('modal-review-project-id').value;
+        const rating = document.getElementById('modal-review-rating-value').value;
+        const comment = document.getElementById('modal-review-comment').value.trim();
+        const btn = document.getElementById('btn-modal-review-submit');
+        const origHtml = btn.innerHTML;
+
+        if (!comment) {
+            showApexToast('Please enter a review description.', 'warning', 'Input Required');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Submitting...';
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch(`/projects/api/${projectId}/review/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ rating: rating, comment: comment })
+            });
+            const data = await response.json();
+            if (response.ok && data.status === 'success') {
+                showApexToast(data.message || 'Review submitted successfully!', 'success', 'Review Published');
+                closeClientReviewModal();
+                const btnRate = document.getElementById(`btn-rate-review-${projectId}`);
+                if (btnRate) {
+                    btnRate.outerHTML = `
+                        <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; padding: 6px 12px; border-radius: var(--radius-sm); font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                            <i class="bi bi-star-fill"></i> Reviewed (${rating}★)
+                        </span>
+                    `;
+                }
+            } else {
+                showApexToast(data.message || 'Failed to submit review.', 'error', 'Error');
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        } catch (err) {
+            console.error(err);
+            showApexToast('An unexpected error occurred while submitting your review.', 'error', 'Error');
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+        }
+    }
+
     // Switch Interior Settings Panel
     function switchSettingsPanel(panelId, btnElement) {
         // Toggle active button
@@ -3558,6 +3993,10 @@
         // Update header details
         document.getElementById('chat-header-name').innerText = contactName && contactName.trim() !== "" ? contactName : contactUsername;
         document.getElementById('chat-header-avatar').innerText = contactInitials;
+        const chatInterface = document.querySelector('.chat-interface');
+        if (chatInterface) {
+            chatInterface.classList.add('show-window');
+        }
 
         // Load chat history from DB
         fetch(`/chat/api/messages/${contactId}/`)
@@ -3597,11 +4036,6 @@
             })
             .catch(err => console.error("Error loading chat history:", err));
 
-        // Toggle mobile chat view to show window
-        const chatInterface = document.querySelector('.chat-interface');
-        if (chatInterface) {
-            chatInterface.classList.add('show-window');
-        }
     }
 
     function json_safe_parse(str) {

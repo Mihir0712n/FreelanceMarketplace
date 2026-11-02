@@ -1,7 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
-from django.db.models.signals import post_save
+from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db.models import Avg
 
 
 class User(AbstractUser):
@@ -183,6 +185,22 @@ class FreelancerProfile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @property
+    def average_rating(self):
+        reviews = self.user.received_reviews.all()
+        if not reviews.exists():
+            return 0.0
+        avg = reviews.aggregate(Avg('rating'))['rating__avg']
+        return round(float(avg), 2) if avg is not None else 0.0
+
+    @property
+    def reviews_count(self):
+        return self.user.received_reviews.count()
+
+    def update_rating(self):
+        self.rating = self.average_rating
+        self.save(update_fields=['rating'])
+
     def __str__(self):
         return f"Freelancer: {self.user.username}"
 
@@ -267,3 +285,43 @@ def save_user_profile(sender, instance, **kwargs):
         ClientProfile.objects.get_or_create(user=instance)
     elif instance.role == 'freelancer':
         FreelancerProfile.objects.get_or_create(user=instance)
+
+
+class Review(models.Model):
+    project = models.ForeignKey(
+        'projects.Project',
+        on_delete=models.CASCADE,
+        related_name='reviews'
+    )
+    client = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='given_reviews'
+    )
+    freelancer = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='received_reviews'
+    )
+    rating = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+        help_text="Rating between 1 and 5 stars"
+    )
+    comment = models.TextField(help_text="Detailed client review / feedback")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('project', 'client', 'freelancer')
+
+    def __str__(self):
+        return f"{self.rating}/5 stars by {self.client.username} for {self.freelancer.username} on {self.project.title}"
+
+
+@receiver(post_save, sender=Review)
+@receiver(post_delete, sender=Review)
+def update_freelancer_rating_on_review(sender, instance, **kwargs):
+    profile = getattr(instance.freelancer, 'freelancer_profile', None)
+    if profile:
+        profile.update_rating()

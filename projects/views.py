@@ -7,8 +7,10 @@ from .models import Project, ProjectMilestone
 
 
 @login_required
-@require_POST
 def create_project(request):
+    if request.method == 'GET':
+        return redirect('/dashboard/client/?tab=post-project')
+
     if request.user.role != 'client' and not request.user.is_superuser:
         return JsonResponse({'status': 'error', 'message': 'Only clients can post projects.'}, status=403)
 
@@ -158,3 +160,115 @@ def get_project_proposals(request, project_id):
         })
 
     return JsonResponse({'status': 'success', 'project_title': project.title, 'proposals': data})
+
+
+@login_required
+@require_POST
+def complete_project(request, project_id):
+    """Mark a project as completed by either the assigned freelancer or the client."""
+    project = get_object_or_404(Project, id=project_id)
+
+    # Check permission: client of the project, or freelancer with an accepted proposal, or superuser
+    is_client = (project.client == request.user)
+    is_freelancer = project.proposals.filter(freelancer=request.user, status='accepted').exists()
+
+    if not is_client and not is_freelancer and not request.user.is_superuser:
+        return JsonResponse({'status': 'error', 'message': 'You do not have permission to mark this project as completed.'}, status=403)
+
+    project.status = 'completed'
+    project.save()
+
+    return JsonResponse({
+        'status': 'success',
+        'message': f'Project "{project.title}" has been successfully marked as Completed!',
+        'project_id': project.id,
+        'project_status': project.status,
+        'status_display': project.get_status_display()
+    })
+
+
+@login_required
+@require_POST
+def submit_project_review(request, project_id):
+    """
+    Client submits a 1-5 star rating and review for the freelancer on a completed project.
+    Strictly enforces:
+    - User must be the client of the project.
+    - Project must be completed.
+    - Valid accepted freelancer must exist.
+    - No duplicate reviews for the same project by this client.
+    - Rating must be between 1 and 5.
+    - Description/comment must be provided.
+    """
+    project = get_object_or_404(Project, id=project_id)
+
+    # 1. Permission check
+    if project.client != request.user and not request.user.is_superuser:
+        return JsonResponse({'status': 'error', 'message': 'Only the project client can submit a review.'}, status=403)
+
+    # 2. Project completion check
+    if project.status != 'completed':
+        return JsonResponse({'status': 'error', 'message': 'Reviews can only be submitted after the project is completed.'}, status=400)
+
+    # 3. Locate assigned freelancer from accepted proposal
+    accepted_prop = project.proposals.filter(status='accepted').first()
+    if not accepted_prop:
+        return JsonResponse({'status': 'error', 'message': 'No accepted freelancer found for this project.'}, status=400)
+
+    freelancer = accepted_prop.freelancer
+
+    # 4. Check for duplicate review
+    from accounts.models import Review
+    if Review.objects.filter(project=project, client=request.user).exists():
+        return JsonResponse({'status': 'error', 'message': 'You have already submitted a review for this project.'}, status=400)
+
+    # 5. Parse data
+    if request.content_type == 'application/json':
+        try:
+            data = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON format.'}, status=400)
+    else:
+        data = request.POST
+
+    try:
+        rating = int(data.get('rating', 0))
+        if rating < 1 or rating > 5:
+            return JsonResponse({'status': 'error', 'message': 'Rating must be between 1 and 5 stars.'}, status=400)
+    except (ValueError, TypeError):
+        return JsonResponse({'status': 'error', 'message': 'Invalid rating value.'}, status=400)
+
+    comment = data.get('comment', '').strip()
+    if not comment:
+        return JsonResponse({'status': 'error', 'message': 'Please provide a review description.'}, status=400)
+
+    # 6. Create review
+    review = Review.objects.create(
+        project=project,
+        client=request.user,
+        freelancer=freelancer,
+        rating=rating,
+        comment=comment
+    )
+
+    # Update freelancer profile rating
+    profile = getattr(freelancer, 'freelancer_profile', None)
+    if profile:
+        profile.update_rating()
+
+    return JsonResponse({
+        'status': 'success',
+        'message': f'Thank you! Your {rating}-star review for {freelancer.get_full_name() or freelancer.username} has been submitted.',
+        'review': {
+            'id': review.id,
+            'rating': review.rating,
+            'comment': review.comment,
+            'client_name': request.user.get_full_name() or request.user.username,
+            'project_title': project.title,
+            'created_at': review.created_at.strftime('%b %d, %Y'),
+            'freelancer_avg_rating': profile.average_rating if profile else rating,
+            'freelancer_reviews_count': profile.reviews_count if profile else 1
+        }
+    })
+
+

@@ -549,15 +549,182 @@
     background: rgba(0, 0, 0, 0.15);
 }
 
+/* Screen Sharing Layout Styles */
+.video-grid.screen-sharing-active {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.video-grid.screen-sharing-active .video-card.screen-sharing-dominant {
+    width: 100% !important;
+    height: 100% !important;
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    border-radius: var(--radius-md);
+    background: #000;
+}
+
+.video-grid.screen-sharing-active .video-card.screen-sharing-dominant video {
+    object-fit: contain !important;
+    background: #000;
+    transform: none !important;
+}
+
+.video-grid.screen-sharing-active .video-card.screen-sharing-pip {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    width: 240px;
+    height: 150px;
+    z-index: 30;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.85);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-md);
+    transition: all 0.25s ease;
+}
+
+.video-grid.screen-sharing-active .video-card.screen-sharing-pip .participant-label {
+    padding: 3px 8px;
+    font-size: 0.72rem;
+}
+
+.video-grid.screen-sharing-active .video-card.screen-sharing-pip .participant-indicators {
+    display: none;
+}
+
+/* Tablet & Mobile Responsiveness */
 @media (max-width: 768px) {
+    .meeting-header {
+        height: 56px;
+        padding: 0 12px;
+    }
+    
+    .meeting-header-title {
+        font-size: 0.92rem;
+        gap: 6px;
+    }
+
+    .meeting-header-project {
+        display: none;
+    }
+
+    .meeting-badge-code {
+        padding: 2px 6px;
+        font-size: 0.7rem;
+    }
+
+    .meeting-timer-pill,
+    .meeting-status-pill {
+        padding: 4px 10px;
+        font-size: 0.75rem;
+    }
+
+    .meeting-stage {
+        padding: 10px;
+        gap: 10px;
+    }
+
     .video-grid {
         grid-template-columns: 1fr;
         grid-template-rows: 1fr 1fr;
+        gap: 10px;
+        height: 100%;
     }
-    .meeting-header-title {
+
+    .video-grid.screen-sharing-active .video-card.screen-sharing-pip {
+        width: 130px;
+        height: 85px;
+        bottom: 12px;
+        right: 12px;
+    }
+
+    .video-avatar-circle {
+        width: 68px;
+        height: 68px;
+        font-size: 1.6rem;
+        margin-bottom: 8px;
+    }
+
+    .video-placeholder-name {
         font-size: 0.95rem;
     }
-    .meeting-header {
+
+    .video-placeholder-status {
+        font-size: 0.78rem;
+    }
+
+    .participant-label {
+        padding: 4px 10px;
+        font-size: 0.75rem;
+    }
+
+    .meeting-controls {
+        height: 68px;
         padding: 0 12px;
+        gap: 12px;
+    }
+
+    .ctrl-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 1.15rem;
+    }
+
+    .ctrl-btn-text {
+        padding: 0 14px;
+        height: 44px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .meeting-header {
+        padding: 0 8px;
+    }
+
+    .meeting-header-center {
+        gap: 6px;
+    }
+
+    .meeting-timer-pill {
+        padding: 3px 8px;
+        font-size: 0.72rem;
+    }
+
+    .meeting-status-pill {
+        padding: 3px 8px;
+        font-size: 0.72rem;
+    }
+
+    .meeting-status-pill #meeting-status-text {
+        max-width: 80px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .meeting-controls {
+        gap: 8px;
+        padding: 0 8px;
+    }
+
+    .ctrl-btn-text span {
+        display: none !important;
+    }
+
+    .ctrl-btn-text {
+        width: 44px !important;
+        padding: 0 !important;
+        justify-content: center;
+    }
+
+    .video-grid.screen-sharing-active .video-card.screen-sharing-pip {
+        width: 105px;
+        height: 70px;
+        bottom: 8px;
+        right: 8px;
     }
 }

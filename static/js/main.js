@@ -262,44 +262,94 @@ document.addEventListener("DOMContentLoaded", () => {
                 statusEl.textContent = "Organizing project milestones and timeline...";
             }, 2400);
 
-            // Complete simulation and show results
+            // Complete simulation and show results (Real Web Application Freelancers from DB)
             setTimeout(() => {
-                const data = simulationData[selectedRole];
-                
+                let realWebProfiles = [];
+                const jsonEl = document.getElementById("web-sim-profiles-json");
+                if (jsonEl) {
+                    try {
+                        realWebProfiles = JSON.parse(jsonEl.textContent || "[]");
+                    } catch (e) {
+                        console.error("Error parsing real web profiles:", e);
+                    }
+                }
+
+                let profileIndex = parseInt(selectedRole);
+                if (isNaN(profileIndex) || profileIndex < 0 || profileIndex >= realWebProfiles.length) {
+                    profileIndex = 0;
+                }
+
+                const realFl = realWebProfiles[profileIndex] || {
+                    name: "Rohit Sharma",
+                    title: "Senior Full-Stack Web Application Architect",
+                    initials: "RS",
+                    skills: ["React.js", "Django", "PostgreSQL", "Web Application Architecture"],
+                    rate: "₹95",
+                    rating: 4.7,
+                    reviews_count: 3,
+                    profile_url: "/accounts/profile/rohit_sharma/"
+                };
+
+                const scopeText = `// PROJECT SCOPE OF WORK & MILESTONES (WEB APPLICATION)
+// PROJECT: ${projectDescription}
+// ASSIGNED ARCHITECT: ${realFl.name} (${realFl.title})
+// CLIENT ESCROW BUDGET: ${realFl.rate}/hr Milestone Deployment
+
+1. ARCHITECTURAL SETUP & DB SCHEMA (Milestone 1 - 4 Days)
+   - Plan normalized relational schemas and data models.
+   - Configure RESTful/GraphQL endpoint routes with JWT auth lifecycle.
+
+2. WEB APPLICATION CORE MODULES (Milestone 2 - 7 Days)
+   - Build responsive frontend pages and state stores with clean component boundaries.
+   - Connect backend business logic and query caching.
+
+3. TESTING, AUTOMATION & SECURITY (Milestone 3 - 4 Days)
+   - Implement end-to-end integration test suites and security audit validation.
+   - Verify escrow milestones and deploy production staging preview.
+
+4. CLIENT SIGN-OFF & ESCROW RELEASE
+   - Funds securely disbursed upon client milestone validation.`;
+
                 outputScreen.innerHTML = `
                     <h5 style="margin-bottom: 12px; font-weight: 600; display:flex; align-items:center; gap:8px;">
-                        <i class="bi bi-people-fill" style="color:var(--secondary);"></i> Match Result
+                        <i class="bi bi-people-fill" style="color:var(--secondary);"></i> Verified Web Application Match
                     </h5>
                     
-                    <div class="matched-freelancer-card">
-                        <img src="${data.avatar}" alt="${data.name}" class="freelancer-avatar">
-                        <div class="freelancer-details">
-                            <h4>${data.name} <span class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 6px;">VERIFIED</span></h4>
-                            <p>${data.title}</p>
-                            <div class="skill-tags">
-                                ${data.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join("")}
+                    <div class="matched-freelancer-card" style="display: flex; gap: 16px; align-items: center; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px;">
+                        <div style="width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, var(--bg-primary), #1a231d); border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.3rem; color: var(--primary); flex-shrink: 0;">
+                            ${realFl.initials || realFl.name.substring(0, 2).toUpperCase()}
+                        </div>
+                        <div class="freelancer-details" style="flex: 1; min-width: 0;">
+                            <h4 style="margin: 0 0 4px 0; font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">${realFl.name} <span class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 6px; background: rgba(29, 185, 84, 0.15); color: var(--primary); border: 1px solid rgba(29, 185, 84, 0.3);">VERIFIED WEB DEVELOPER</span></h4>
+                            <p style="margin: 0 0 8px 0; font-size: 0.85rem; color: var(--text-secondary);">${realFl.title}</p>
+                            <div class="skill-tags" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                ${realFl.skills.map(skill => `<span class="skill-tag" style="font-size: 0.72rem; padding: 2px 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-secondary);">${skill}</span>`).join("")}
                             </div>
                         </div>
-                        <div class="freelancer-meta">
-                            <span class="match-score" style="color: var(--primary);">${data.match} Match</span>
-                            <span class="hourly-rate">${data.rate}<span>/hr</span></span>
+                        <div class="freelancer-meta" style="text-align: right; flex-shrink: 0;">
+                            <div style="color: #f59e0b; font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; gap: 4px;">
+                                <i class="bi bi-star-fill"></i> ${realFl.rating} <span style="color: var(--text-muted); font-size: 0.75rem;">(${realFl.reviews_count || 0})</span>
+                            </div>
+                            <span class="match-score" style="color: var(--primary); font-weight: 600; font-size: 0.82rem; display: block; margin: 4px 0;">99.2% Match</span>
+                            <span class="hourly-rate" style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">${realFl.rate}<span>/hr</span></span>
                         </div>
                     </div>
                     
                     <h5 style="margin-top: 20px; margin-bottom: 12px; font-weight: 600; display:flex; align-items:center; gap:8px;">
-                        <i class="bi bi-file-earmark-text" style="color:var(--primary);"></i> Scope of Work & Milestones
+                        <i class="bi bi-file-earmark-text" style="color:var(--primary);"></i> Web Application Scope & Milestones
                     </h5>
                     
-                    <div class="scope-document" id="scope-doc-text"></div>
+                    <div class="scope-document" id="scope-doc-text" style="font-family: monospace; font-size: 0.82rem; background: #0c0f0d; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; white-space: pre-wrap; color: #a3e635; max-height: 220px; overflow-y: auto;"></div>
                     
-                    <div style="margin-top: 16px; display:flex; justify-content:flex-end;">
-                        <a href="/accounts/register/" class="btn btn-primary btn-sm">Hire ${data.name.split(" ")[0]} Now</a>
+                    <div style="margin-top: 16px; display:flex; gap: 10px; justify-content:flex-end; align-items: center;">
+                        <a href="${realFl.profile_url}" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); font-weight: 600;"><i class="bi bi-person-circle"></i> View Real Profile</a>
+                        <a href="${realFl.profile_url}" class="btn btn-primary btn-sm" style="font-weight: 600;"><i class="bi bi-check-circle-fill"></i> Hire ${realFl.name.split(" ")[0]} Now</a>
                     </div>
                 `;
 
                 // Typewriter effect for Scope Document
                 const scopeDocText = document.getElementById("scope-doc-text");
-                const text = data.scope;
+                const text = scopeText;
                 let index = 0;
                 
                 function type() {

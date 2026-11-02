@@ -92,11 +92,11 @@
 
                 <!-- Remote Placeholder (Waiting or camera off) -->
                 <div class="video-placeholder" id="remote-placeholder">
-                    <div class="video-avatar-circle" style="background: linear-gradient(135deg, #2b3a4a, #4a6572);">
+                    <div class="video-avatar-circle" id="remote-avatar-circle" style="background: linear-gradient(135deg, #2b3a4a, #4a6572);">
                         {% if other_user %}
                             {{ other_user.username|slice:":2"|upper }}
                         {% else %}
-                            ??
+                            <i class="bi bi-person-fill"></i>
                         {% endif %}
                     </div>
                     <div class="video-placeholder-name" id="remote-participant-name">
