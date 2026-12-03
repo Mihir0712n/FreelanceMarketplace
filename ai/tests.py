@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from accounts.models import FreelancerProfile, Skill, WorkExperience
 from projects.models import Project
 from proposals.models import Proposal
+from ai.services.project_estimator import ProjectEstimatorService
 
 User = get_user_model()
 
@@ -240,3 +241,53 @@ class AIFeaturesTestCase(TestCase):
         data2 = response2.json()
         self.assertTrue(data2['success'])
         self.assertEqual(data2['data']['conversation_id'], conv_id)
+
+
+class ProjectEstimatorTestCase(TestCase):
+    def setUp(self):
+        self.client_user = User.objects.create_user(
+            username='client_test_estimator',
+            email='client_est@example.com',
+            password='password123',
+            role='client'
+        )
+        self.client_session = Client()
+        self.client_session.login(username='client_test_estimator', password='password123')
+
+    def test_five_project_descriptions_estimation(self):
+        prompts = [
+            ("Simple personal portfolio website with about me, projects gallery, and contact form.", "Simple"),
+            ("Medium-level student management system with attendance tracking, grade submission, and role-based access.", "Medium"),
+            ("Complex e-commerce website with product catalog, shopping cart, Stripe payment gateway, and user accounts.", "Complex"),
+            ("Advanced AI-powered freelance marketplace with automated spec generation, escrow smart contracts, real-time messaging.", "Advanced"),
+            ("Real-time chat application with WebSockets, push notifications, and media file sharing.", "Complex")
+        ]
+        for prompt, expected_complexity in prompts:
+            spec = ProjectEstimatorService.generate_project_spec(prompt, user=self.client_user)
+            self.assertEqual(spec['complexity'], expected_complexity)
+            self.assertGreater(spec['budget'], 0)
+            self.assertIn(spec['category'], ['Web Development', 'Mobile Applications', 'AI & Machine Learning', 'Blockchain & Smart Contracts', 'Design & UI/UX', 'Other'])
+            self.assertIn(spec['duration'], ['Less than 1 month', '1 to 3 months', '3 to 6 months', 'More than 6 months'])
+            
+            # Verify exact milestone sum
+            milestones = spec['milestones']
+            self.assertGreaterEqual(len(milestones), 2)
+            total_m = sum(m['amount'] for m in milestones)
+            self.assertEqual(total_m, spec['budget'])
+            for m in milestones:
+                self.assertGreater(m['amount'], 0)
+                self.assertGreater(m['estimated_hours'], 0)
+
+    def test_chatbot_generate_spec_endpoint(self):
+        resp = self.client_session.post(
+            '/chatbot/api/generate-project/',
+            data={'prompt': 'Build an online store with checkout and cart'},
+            content_type='application/json'
+        )
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data['status'], 'success')
+        self.assertIn('spec', data)
+        self.assertIn('complexity', data['spec'])
+        self.assertIn('budget_breakdown', data['spec'])
+        self.assertEqual(sum(m['amount'] for m in data['spec']['milestones']), data['spec']['budget'])

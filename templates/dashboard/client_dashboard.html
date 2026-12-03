@@ -1871,6 +1871,52 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- AI Dynamic Estimation Breakdown Card -->
+                    <div id="ai-estimation-breakdown-card" style="display: none; margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(29, 185, 84, 0.35);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <span id="ai-complexity-badge" style="font-size: 0.82rem; padding: 6px 14px; border-radius: 8px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                                    <!-- Injected dynamically -->
+                                </span>
+                                <span id="ai-estimation-method-pill" style="font-size: 0.72rem; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
+                                    <!-- Method pill -->
+                                </span>
+                            </div>
+                            <div id="ai-duration-pill" style="font-size: 0.82rem; color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.1); padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                                <i class="bi bi-clock-history"></i> <span id="ai-duration-text">Estimated Duration: --</span>
+                            </div>
+                        </div>
+
+                        <!-- Metric Grid -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px;">
+                            <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Hourly Rate</div>
+                                <div id="ai-hourly-rate-val" style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 4px;">--</div>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Est. Work Hours</div>
+                                <div id="ai-hours-val" style="font-size: 1.05rem; font-weight: 700; color: #38bdf8; margin-top: 4px;">--</div>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Base Effort Cost</div>
+                                <div id="ai-base-cost-val" style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 4px;">--</div>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Contingency Reserve</div>
+                                <div id="ai-contingency-val" style="font-size: 1.05rem; font-weight: 700; color: #fbbf24; margin-top: 4px;">--</div>
+                            </div>
+                            <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 0.72rem; color: var(--primary); text-transform: uppercase; font-weight: 700;">Recommended Budget</div>
+                                <div id="ai-final-budget-val" style="font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-top: 4px;">--</div>
+                            </div>
+                        </div>
+
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; display: flex; align-items: flex-start; gap: 8px; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
+                            <i class="bi bi-info-circle-fill" style="color: #38bdf8; margin-top: 2px;"></i>
+                            <span id="ai-budget-explanation-text">Calculated dynamically based on real architectural scope and complexity.</span>
+                        </div>
+                    </div>
                 </div>
 
                 <form id="project-posting-form" onsubmit="event.preventDefault(); handlePostProject(event);">
@@ -1979,6 +2025,19 @@
                                 <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone 1: Core development & setup" value="Milestone 1: Core development & setup">
                                 <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" value="1000" min="0">
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 10px 14px;"><i class="bi bi-trash-fill text-danger"></i></button>
+                            </div>
+                        </div>
+                        <!-- Live Milestone Balance Verification Bar -->
+                        <div id="milestone-summary-bar" style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 9px 14px; font-size: 0.82rem;">
+                            <div>
+                                <span style="color: var(--text-muted);">Milestones Total: </span>
+                                <strong id="milestone-sum-display" style="color: #fff;">₹0</strong>
+                                <span style="color: var(--text-muted); margin: 0 6px;">/</span>
+                                <span style="color: var(--text-muted);">Project Budget: </span>
+                                <strong id="project-budget-display" style="color: var(--primary);">₹0</strong>
+                            </div>
+                            <div id="milestone-balance-status" style="font-weight: 600;">
+                                <span style="color: var(--text-muted);">No milestones added</span>
                             </div>
                         </div>
                     </div>
@@ -2959,7 +3018,53 @@
                 }
             });
         });
+        // Live sync project budget input with milestone summary
+        const budgetInputEl = document.getElementById('project-budget');
+        if (budgetInputEl) {
+            budgetInputEl.addEventListener('input', updateMilestoneSummary);
+        }
     });
+
+    // Global cache for latest generated project specification
+    let currentProjectSpec = null;
+
+    // Milestone live verification & budget balance calculator
+    function updateMilestoneSummary() {
+        const budgetInput = document.getElementById('project-budget');
+        const budget = parseFloat(budgetInput ? budgetInput.value : 0) || 0;
+        const amountInputs = document.querySelectorAll('#milestones-container .milestone-amount-input');
+        let sum = 0;
+        let count = 0;
+
+        amountInputs.forEach(input => {
+            const val = parseFloat(input.value) || 0;
+            sum += val;
+            count++;
+        });
+
+        const sumDisplay = document.getElementById('milestone-sum-display');
+        const budgetDisplay = document.getElementById('project-budget-display');
+        const balanceStatus = document.getElementById('milestone-balance-status');
+
+        if (sumDisplay) sumDisplay.textContent = `₹${Math.round(sum).toLocaleString()}`;
+        if (budgetDisplay) budgetDisplay.textContent = `₹${Math.round(budget).toLocaleString()}`;
+
+        if (!balanceStatus) return;
+
+        if (count === 0) {
+            balanceStatus.innerHTML = '<span style="color: var(--text-muted);"><i class="bi bi-info-circle"></i> No milestones added</span>';
+        } else if (budget > 0 && Math.abs(sum - budget) < 1.0) {
+            balanceStatus.innerHTML = '<span style="color: var(--primary);"><i class="bi bi-check-circle-fill"></i> 100% Balanced with Budget</span>';
+        } else if (budget > 0 && sum < budget) {
+            const diff = Math.round(budget - sum);
+            balanceStatus.innerHTML = `<span style="color: #fbbf24;"><i class="bi bi-exclamation-circle-fill"></i> ₹${diff.toLocaleString()} Unallocated</span>`;
+        } else if (budget > 0 && sum > budget) {
+            const diff = Math.round(sum - budget);
+            balanceStatus.innerHTML = `<span style="color: #f87171;"><i class="bi bi-exclamation-triangle-fill"></i> ₹${diff.toLocaleString()} Exceeds Budget</span>`;
+        } else {
+            balanceStatus.innerHTML = `<span style="color: var(--text-muted);">${count} Milestone${count > 1 ? 's' : ''} defined</span>`;
+        }
+    }
 
     // Apex AI Project Architect Generator
     async function generateProjectWithAI() {
@@ -2979,7 +3084,7 @@
         const btn = document.getElementById('btn-ai-generate-project');
         const origHtml = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Architecting with Gemini...';
+        btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Estimating Scope & Complexity...';
 
         try {
             const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
@@ -2997,6 +3102,7 @@
 
             if (resp.ok && data.status === 'success') {
                 const spec = data.spec;
+                currentProjectSpec = spec;
 
                 // 1. Set Title
                 if (spec.title && titleField) titleField.value = spec.title;
@@ -3063,7 +3169,78 @@
                     }
                 }
 
-                // 8. Populate Milestones
+                // 8. Render Dynamic Estimation Breakdown Card
+                const breakdownCard = document.getElementById('ai-estimation-breakdown-card');
+                if (breakdownCard) {
+                    breakdownCard.style.display = 'block';
+
+                    // Complexity badge
+                    const badge = document.getElementById('ai-complexity-badge');
+                    if (badge) {
+                        const comp = spec.complexity || 'Medium';
+                        let badgeBg = 'rgba(59, 130, 246, 0.15)';
+                        let badgeColor = '#3b82f6';
+                        let badgeBorder = '1px solid rgba(59, 130, 246, 0.35)';
+                        let badgeIcon = '⚖️';
+                        if (comp === 'Simple') {
+                            badgeBg = 'rgba(16, 185, 129, 0.15)';
+                            badgeColor = '#10b981';
+                            badgeBorder = '1px solid rgba(16, 185, 129, 0.35)';
+                            badgeIcon = '⚡';
+                        } else if (comp === 'Complex') {
+                            badgeBg = 'rgba(245, 158, 11, 0.15)';
+                            badgeColor = '#f59e0b';
+                            badgeBorder = '1px solid rgba(245, 158, 11, 0.35)';
+                            badgeIcon = '🔥';
+                        } else if (comp === 'Advanced') {
+                            badgeBg = 'rgba(168, 85, 247, 0.15)';
+                            badgeColor = '#a855f7';
+                            badgeBorder = '1px solid rgba(168, 85, 247, 0.35)';
+                            badgeIcon = '🚀';
+                        }
+                        badge.style.background = badgeBg;
+                        badge.style.color = badgeColor;
+                        badge.style.border = badgeBorder;
+                        badge.innerHTML = `${badgeIcon} ${comp} Complexity`;
+                    }
+
+                    // Method pill
+                    const methodPill = document.getElementById('ai-estimation-method-pill');
+                    if (methodPill) {
+                        const isAI = spec.estimation_method === 'ai_llm_model';
+                        methodPill.innerHTML = isAI ? '<i class="bi bi-cpu"></i> Gemini AI Model' : '<i class="bi bi-calculator"></i> Complexity Algorithm';
+                    }
+
+                    // Duration details
+                    const durText = document.getElementById('ai-duration-text');
+                    if (durText) {
+                        const dStr = spec.duration_details ? spec.duration_details.estimated_duration_text : spec.duration;
+                        durText.textContent = `Est. Duration: ${dStr}`;
+                    }
+
+                    // Breakdown values
+                    const breakdown = spec.budget_breakdown || {};
+                    const durDetails = spec.duration_details || {};
+                    const hourlyEl = document.getElementById('ai-hourly-rate-val');
+                    if (hourlyEl) hourlyEl.textContent = breakdown.hourly_rate ? `₹${Number(breakdown.hourly_rate).toLocaleString()}/hr` : '₹850/hr';
+
+                    const hoursEl = document.getElementById('ai-hours-val');
+                    if (hoursEl) hoursEl.textContent = durDetails.estimated_hours ? `${durDetails.estimated_hours} hrs` : '--';
+
+                    const baseEl = document.getElementById('ai-base-cost-val');
+                    if (baseEl) baseEl.textContent = breakdown.base_cost ? `₹${Number(breakdown.base_cost).toLocaleString()}` : '--';
+
+                    const contEl = document.getElementById('ai-contingency-val');
+                    if (contEl) contEl.textContent = breakdown.contingency_pct ? `${breakdown.contingency_pct}% (₹${Number(breakdown.contingency_amount || 0).toLocaleString()})` : '--';
+
+                    const finalEl = document.getElementById('ai-final-budget-val');
+                    if (finalEl) finalEl.textContent = `₹${Number(spec.budget).toLocaleString()}`;
+
+                    const expText = document.getElementById('ai-budget-explanation-text');
+                    if (expText) expText.textContent = breakdown.explanation || 'Calculated dynamically based on real architectural scope, development hours, and contingency.';
+                }
+
+                // 9. Populate Milestones
                 if (spec.milestones && Array.isArray(spec.milestones) && spec.milestones.length > 0) {
                     const container = document.getElementById('milestones-container');
                     if (container) {
@@ -3072,19 +3249,29 @@
                             const newRow = document.createElement('div');
                             newRow.className = 'milestone-builder-item';
                             newRow.innerHTML = `
-                                <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ${idx+1}: Describe deliverable..." value="${(m.title || '').replace(/"/g, '&quot;')}" required>
-                                <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" value="${m.amount || ''}" required>
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 12px 16px;"><i class="bi bi-trash-fill text-danger"></i></button>
+                                <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                                    <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ${idx+1}: Describe deliverable..." value="${(m.title || '').replace(/"/g, '&quot;')}" required>
+                                    ${m.estimated_duration || (m.deliverables && m.deliverables.length) ? `
+                                        <div style="font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; padding-left: 2px;">
+                                            ${m.estimated_duration ? `<span><i class="bi bi-clock"></i> ${m.estimated_duration}${m.estimated_hours ? ` (${m.estimated_hours}h)` : ''}</span>` : ''}
+                                            ${m.deliverables && m.deliverables.length ? `<span>• ${m.deliverables.slice(0, 2).join(', ')}</span>` : ''}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" value="${m.amount || ''}" oninput="updateMilestoneSummary();" required style="width: 140px; min-width: 120px;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="this.closest('.milestone-builder-item').remove(); updateMilestoneSummary();" style="padding: 12px 16px;"><i class="bi bi-trash-fill text-danger"></i></button>
                             `;
                             container.appendChild(newRow);
                         });
                     }
                 }
 
+                updateMilestoneSummary();
+
                 // Scroll slightly to let client see filled fields
                 titleField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-                showApexToast("Apex AI has drafted your complete project specification, milestones, and budget.", "success", "✨ Spec Architected");
+                showApexToast(`Architected ${spec.complexity} spec with ₹${Number(spec.budget).toLocaleString()} budget and ${spec.milestones ? spec.milestones.length : 0} tailored milestones.`, "success", "✨ Spec Architected");
             } else {
                 showApexToast(data.message || "Failed to generate project specification.", "error", "Generation Notice");
             }
@@ -3139,11 +3326,14 @@
                 body: JSON.stringify({
                     title: title,
                     category: category,
+                    complexity: (currentProjectSpec && currentProjectSpec.complexity) || 'Medium',
                     duration: duration,
+                    duration_details: currentProjectSpec ? currentProjectSpec.duration_details : null,
                     description: description,
                     skills_required: skills_required,
                     payment_model: payment_model,
                     budget: budget,
+                    budget_breakdown: currentProjectSpec ? currentProjectSpec.budget_breakdown : null,
                     milestones: milestones
                 })
             });
@@ -3182,11 +3372,14 @@
         const newRow = document.createElement('div');
         newRow.className = 'milestone-builder-item';
         newRow.innerHTML = `
-            <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ${itemCount}: Describe deliverable..." required>
-            <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" required>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 12px 16px;"><i class="bi bi-trash-fill text-danger"></i></button>
+            <div style="flex: 1;">
+                <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ${itemCount}: Describe deliverable..." required>
+            </div>
+            <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" oninput="updateMilestoneSummary();" required style="width: 140px; min-width: 120px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="this.closest('.milestone-builder-item').remove(); updateMilestoneSummary();" style="padding: 12px 16px;"><i class="bi bi-trash-fill text-danger"></i></button>
         `;
         container.appendChild(newRow);
+        updateMilestoneSummary();
     }
 
     // Submit Project Form Action via AJAX

@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}ApexLancer | Hire Top Freelance Talent Instantly<script id="web-sim-profiles-json" type="application/json">{{ web_sim_profiles_json|safe }}</script>
-{% endblock %}
+{% block title %}ApexLancer | Hire Top Freelance Talent Instantly{% endblock %}
 
 {% block content %}
+<script id="web-sim-profiles-json" type="application/json">{{ web_sim_profiles_json|safe }}</script>
 <!-- --- Hero Section --- -->
 <section class="hero">
     <div class="container">
@@ -307,9 +307,9 @@
             <p class="section-subtitle">Meet some of the top-rated independent specialists actively working on our platform.</p>
         </div>
         
-        <div class="talent-grid">
+        <div class="talent-grid" id="talent-pool-grid">
             {% for fl in talent_pool %}
-            <div class="talent-card">
+            <div class="talent-card{% if forloop.counter > 4 %} talent-card-hidden{% endif %}"{% if forloop.counter > 4 %} style="display: none;"{% endif %}>
                 <div class="talent-avatar-wrapper">
                     {% if fl.user.profile_picture %}
                         <img src="{{ fl.user.profile_picture.url }}" alt="{{ fl.user.get_full_name|default:fl.user.username }}" class="talent-avatar">
@@ -340,6 +340,15 @@
             </div>
             {% endfor %}
         </div>
+
+        {% if talent_pool|length > 4 %}
+        <div style="text-align: center; margin-top: 36px;">
+            <button id="btn-toggle-talent-pool" class="btn btn-secondary btn-lg" onclick="toggleTalentPool()" style="border: 1px solid var(--border-color); padding: 12px 32px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border-radius: var(--radius-md); transition: all var(--transition-normal);">
+                <span id="btn-talent-pool-text">View More</span>
+                <i id="btn-talent-pool-icon" class="bi bi-chevron-down"></i>
+            </button>
+        </div>
+        {% endif %}
     </div>
 </section>
 
@@ -408,7 +417,53 @@
 {% endblock %}
 
 {% block extra_js %}
+<style>
+.talent-card-hidden {
+    animation: fadeInTalentCard 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes fadeInTalentCard {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+#btn-toggle-talent-pool:hover {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+    background-color: var(--bg-tertiary) !important;
+    transform: translateY(-2px);
+}
+</style>
 <script>
+function toggleTalentPool() {
+    const hiddenCards = document.querySelectorAll('.talent-card-hidden');
+    const textSpan = document.getElementById('btn-talent-pool-text');
+    const icon = document.getElementById('btn-talent-pool-icon');
+    if (!hiddenCards.length || !textSpan) return;
+
+    const isExpanded = textSpan.innerText.toLowerCase().includes('less');
+
+    hiddenCards.forEach(card => {
+        card.style.display = isExpanded ? 'none' : 'flex';
+    });
+
+    if (isExpanded) {
+        textSpan.innerText = 'View More';
+        if (icon) icon.className = 'bi bi-chevron-down';
+        const spotlightSection = document.getElementById('spotlight');
+        if (spotlightSection) {
+            spotlightSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    } else {
+        textSpan.innerText = 'View Less';
+        if (icon) icon.className = 'bi bi-chevron-up';
+    }
+}
+
 // Numeric Stats Section Counter Animation (Starts from 0 and rolls up to exact final values)
 (function() {
     function initStatsCounter() {

@@ -31,7 +31,7 @@ def home(request):
         Q(skills__name__icontains='web')
     ).distinct()
 
-    talent_pool = list(real_freelancers[:8])
+    talent_pool = list(real_freelancers)
     web_freelancers = list(web_freelancers_qs[:6])
 
     # Build web application freelancers list for interactive simulator
