@@ -224,15 +224,22 @@ def test_checkout_view(request):
     """
     Interactive test view showcasing Razorpay Checkout integration in Test Mode.
     """
-    transactions = PaymentTransaction.objects.filter(user=request.user)[:10]
-    key_id = getattr(settings, 'RAZORPAY_KEY_ID', '')
+    user_txns = PaymentTransaction.objects.filter(user=request.user)
+    transactions = user_txns[:20]
+    total_paid = sum(t.amount for t in user_txns if t.status == 'paid')
+    total_count = user_txns.filter(status='paid').count()
+
+    key_id = getattr(settings, 'RAZORPAY_KEY_ID', '').strip()
     is_live_key = bool(key_id and not key_id.startswith('rzp_test_placeholder'))
 
     context = {
         'razorpay_key_id': key_id,
         'is_live_key': is_live_key,
         'transactions': transactions,
+        'total_paid': total_paid,
+        'total_count': total_count,
         'user_name': request.user.get_full_name() or request.user.username,
         'user_email': request.user.email,
+        'user_role': getattr(request.user, 'role', 'client'),
     }
     return render(request, 'payments/test_checkout.html', context)

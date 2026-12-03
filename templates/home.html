@@ -4,6 +4,7 @@
 {% block title %}ApexLancer | Hire Top Freelance Talent Instantly{% endblock %}
 
 {% block content %}
+<script id="web-sim-profiles-json" type="application/json">{{ web_sim_profiles_json|safe }}</script>
 <!-- --- Hero Section --- -->
 <section class="hero">
     <div class="container">
@@ -27,7 +28,11 @@
                 </p>
                 
                 <div class="hero-buttons">
-                    <a href="/accounts/register/?role=client" class="btn btn-primary btn-lg">Hire Vetted Talent</a>
+                    {% if user.is_authenticated and user.role == 'client' %}
+                        <a href="/dashboard/client/?tab=post-project" class="btn btn-primary btn-lg"><i class="bi bi-plus-circle"></i> Post a Project</a>
+                    {% else %}
+                        <a href="/accounts/register/?role=client" class="btn btn-primary btn-lg">Hire Vetted Talent</a>
+                    {% endif %}
                     <a href="/accounts/register/?role=freelancer" class="btn btn-outline btn-lg">Find Freelance Work</a>
                 </div>
                 
@@ -80,7 +85,7 @@
     <div class="container">
         <div class="stats-grid">
             <div class="stat-item">
-                <span class="stat-num" data-target="18" data-prefix="₹" data-suffix="M+" data-decimals="0" data-final="₹18M+">₹18M+</span>
+                <span class="stat-num" data-target="18" data-prefix="₹" data-suffix="K+" data-decimals="0" data-final="₹18K+">₹18K+</span>
                 <span class="stat-label">Paid to Freelancers</span>
             </div>
             <div class="stat-item">
@@ -182,26 +187,30 @@
                 <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 10px;">Select a specialization and describe your project goals below.</p>
                 
                 <div class="form-group">
-                    <label>Required Specialization</label>
+                    <label>Required Web Specialization</label>
                     <!-- Custom Dropdown Wrapper -->
                     <div class="custom-dropdown" id="sim-role-dropdown">
                         <!-- Dropdown Trigger Button -->
                         <div class="dropdown-trigger">
-                            <span class="selected-option" data-value="ai-engineer">AI / Machine Learning Engineer</span>
+                            <span class="selected-option" data-value="0">
+                                <i class="bi bi-layers" style="margin-right: 8px; color: var(--primary);"></i> Full-Stack Web Application Architect
+                            </span>
                             <i class="bi bi-chevron-down dropdown-arrow"></i>
                         </div>
                         <!-- Dropdown Options List -->
                         <div class="dropdown-options">
-                            <div class="dropdown-option active" data-value="ai-engineer">AI / Machine Learning Engineer</div>
-                            <div class="dropdown-option" data-value="fullstack">Full-Stack React & Django Developer</div>
-                            <div class="dropdown-option" data-value="uiux">UI/UX Designer & Brand Architect</div>
+                            <div class="dropdown-option active" data-value="0"><i class="bi bi-layers" style="margin-right: 10px; color: var(--primary);"></i> Full-Stack Web Application Architect</div>
+                            <div class="dropdown-option" data-value="1"><i class="bi bi-code-slash" style="margin-right: 10px; color: var(--primary);"></i> Frontend Web Engineer & Next.js Specialist</div>
+                            <div class="dropdown-option" data-value="2"><i class="bi bi-hdd-network" style="margin-right: 10px; color: var(--primary);"></i> Backend & Microservices Web Developer</div>
+                            <div class="dropdown-option" data-value="3"><i class="bi bi-window-stack" style="margin-right: 10px; color: var(--primary);"></i> MERN & React Web Application Developer</div>
                         </div>
                     </div>
                     <!-- Hidden native select for standard script actions integration -->
                     <select id="sim-role" style="display: none;">
-                        <option value="ai-engineer">AI / Machine Learning Engineer</option>
-                        <option value="fullstack">Full-Stack React & Django Developer</option>
-                        <option value="uiux">UI/UX Designer & Brand Architect</option>
+                        <option value="0">Full-Stack Web Application Architect</option>
+                        <option value="1">Frontend Web Engineer & Next.js Specialist</option>
+                        <option value="2">Backend & Microservices Web Developer</option>
+                        <option value="3">MERN & React Web Application Developer</option>
                     </select>
                 </div>
                 
@@ -298,95 +307,48 @@
             <p class="section-subtitle">Meet some of the top-rated independent specialists actively working on our platform.</p>
         </div>
         
-        <div class="talent-grid">
-            <!-- Talent 1 -->
-            <div class="talent-card">
+        <div class="talent-grid" id="talent-pool-grid">
+            {% for fl in talent_pool %}
+            <div class="talent-card{% if forloop.counter > 4 %} talent-card-hidden{% endif %}"{% if forloop.counter > 4 %} style="display: none;"{% endif %}>
                 <div class="talent-avatar-wrapper">
-                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120&h=120" alt="Amara Nwosu" class="talent-avatar">
+                    {% if fl.user.profile_picture %}
+                        <img src="{{ fl.user.profile_picture.url }}" alt="{{ fl.user.get_full_name|default:fl.user.username }}" class="talent-avatar">
+                    {% else %}
+                        <div class="talent-avatar" style="background: linear-gradient(135deg, var(--bg-tertiary), #1b241e); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.4rem; color: var(--primary); border: 2px solid var(--border-color); border-radius: 50%; width: 72px; height: 72px; margin: 0 auto;">
+                            {% if fl.user.first_name %}{{ fl.user.first_name|slice:":1"|upper }}{{ fl.user.last_name|slice:":1"|upper }}{% else %}{{ fl.user.username|slice:":2"|upper }}{% endif %}
+                        </div>
+                    {% endif %}
                     <span class="talent-verified"><i class="bi bi-patch-check-fill"></i></span>
                 </div>
-                <h4>Amara Nwosu</h4>
-                <p class="talent-title">Data Scientist</p>
+                <h4>{% if fl.user.first_name %}{{ fl.user.first_name }} {{ fl.user.last_name }}{% else %}{{ fl.user.username }}{% endif %}</h4>
+                <p class="talent-title">{{ fl.title|default:"Web Application Developer" }}</p>
                 <div class="talent-rating">
-                    <i class="bi bi-star-fill"></i> 4.95 <span>(47 projects)</span>
+                    <i class="bi bi-star-fill" style="color: #f59e0b;"></i> {% if fl.average_rating > 0 %}{{ fl.average_rating|floatformat:1 }}{% else %}5.0{% endif %} <span>({{ fl.reviews_count }} review{{ fl.reviews_count|pluralize }})</span>
                 </div>
                 <div class="talent-skills">
-                    <span class="talent-skill">Python</span>
-                    <span class="talent-skill">Data Analysis</span>
-                    <span class="talent-skill">Machine Learning</span>
+                    {% for skill in fl.skills.all|slice:":3" %}
+                        <span class="talent-skill">{{ skill.name }}</span>
+                    {% empty %}
+                        <span class="talent-skill">Web App</span>
+                        <span class="talent-skill">Full-Stack</span>
+                    {% endfor %}
                 </div>
                 <div class="talent-bottom">
-                    <span class="talent-rate">₹85 <span>/ hr</span></span>
-                    <a href="/accounts/register/" class="talent-link">View Profile</a>
+                    <span class="talent-rate">₹{{ fl.hourly_rate|default:85|floatformat:0 }} <span>/ hr</span></span>
+                    <a href="/accounts/profile/{{ fl.user.username }}/" class="talent-link">View Profile</a>
                 </div>
             </div>
-            
-            <!-- Talent 2 -->
-            <div class="talent-card">
-                <div class="talent-avatar-wrapper">
-                    <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=120&h=120" alt="Lucas Silva" class="talent-avatar">
-                    <span class="talent-verified"><i class="bi bi-patch-check-fill"></i></span>
-                </div>
-                <h4>Lucas Silva</h4>
-                <p class="talent-title">Mobile App Developer</p>
-                <div class="talent-rating">
-                    <i class="bi bi-star-fill"></i> 4.98 <span>(82 projects)</span>
-                </div>
-                <div class="talent-skills">
-                    <span class="talent-skill">React Native</span>
-                    <span class="talent-skill">iOS</span>
-                    <span class="talent-skill">Android</span>
-                </div>
-                <div class="talent-bottom">
-                    <span class="talent-rate">₹75 <span>/ hr</span></span>
-                    <a href="/accounts/register/" class="talent-link">View Profile</a>
-                </div>
-            </div>
-            
-            <!-- Talent 3 -->
-            <div class="talent-card">
-                <div class="talent-avatar-wrapper">
-                    <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=120&h=120" alt="Yuki Tanaka" class="talent-avatar">
-                    <span class="talent-verified"><i class="bi bi-patch-check-fill"></i></span>
-                </div>
-                <h4>Yuki Tanaka</h4>
-                <p class="talent-title">UI/UX Designer</p>
-                <div class="talent-rating">
-                    <i class="bi bi-star-fill"></i> 5.00 <span>(54 projects)</span>
-                </div>
-                <div class="talent-skills">
-                    <span class="talent-skill">Figma</span>
-                    <span class="talent-skill">Wireframing</span>
-                    <span class="talent-skill">Web Design</span>
-                </div>
-                <div class="talent-bottom">
-                    <span class="talent-rate">₹90 <span>/ hr</span></span>
-                    <a href="/accounts/register/" class="talent-link">View Profile</a>
-                </div>
-            </div>
-            
-            <!-- Talent 4 -->
-            <div class="talent-card">
-                <div class="talent-avatar-wrapper">
-                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=120&h=120" alt="Devon Miller" class="talent-avatar">
-                    <span class="talent-verified"><i class="bi bi-patch-check-fill"></i></span>
-                </div>
-                <h4>Devon Miller</h4>
-                <p class="talent-title">Python & Web Developer</p>
-                <div class="talent-rating">
-                    <i class="bi bi-star-fill"></i> 4.91 <span>(63 projects)</span>
-                </div>
-                <div class="talent-skills">
-                    <span class="talent-skill">Python</span>
-                    <span class="talent-skill">Django</span>
-                    <span class="talent-skill">SQL</span>
-                </div>
-                <div class="talent-bottom">
-                    <span class="talent-rate">₹80 <span>/ hr</span></span>
-                    <a href="/accounts/register/" class="talent-link">View Profile</a>
-                </div>
-            </div>
+            {% endfor %}
         </div>
+
+        {% if talent_pool|length > 4 %}
+        <div style="text-align: center; margin-top: 36px;">
+            <button id="btn-toggle-talent-pool" class="btn btn-secondary btn-lg" onclick="toggleTalentPool()" style="border: 1px solid var(--border-color); padding: 12px 32px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border-radius: var(--radius-md); transition: all var(--transition-normal);">
+                <span id="btn-talent-pool-text">View More</span>
+                <i id="btn-talent-pool-icon" class="bi bi-chevron-down"></i>
+            </button>
+        </div>
+        {% endif %}
     </div>
 </section>
 
@@ -443,7 +405,11 @@
         <h2 class="cta-title">Ready to Find the <br class="desktop-only-br"><span class="text-gradient">Right Talent?</span></h2>
         <p class="cta-desc">Join companies and independent professionals collaborating securely using milestone-based escrow on our platform.</p>
         <div class="cta-buttons">
-            <a href="/accounts/register/?role=client" class="btn btn-primary btn-lg">Hire Vetted Talent</a>
+            {% if user.is_authenticated and user.role == 'client' %}
+                <a href="/dashboard/client/?tab=post-project" class="btn btn-primary btn-lg"><i class="bi bi-plus-circle"></i> Post a Project</a>
+            {% else %}
+                <a href="/accounts/register/?role=client" class="btn btn-primary btn-lg">Hire Vetted Talent</a>
+            {% endif %}
             <a href="/accounts/register/?role=freelancer" class="btn btn-outline btn-lg">Browse Projects</a>
         </div>
     </div>
@@ -451,7 +417,53 @@
 {% endblock %}
 
 {% block extra_js %}
+<style>
+.talent-card-hidden {
+    animation: fadeInTalentCard 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes fadeInTalentCard {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+#btn-toggle-talent-pool:hover {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+    background-color: var(--bg-tertiary) !important;
+    transform: translateY(-2px);
+}
+</style>
 <script>
+function toggleTalentPool() {
+    const hiddenCards = document.querySelectorAll('.talent-card-hidden');
+    const textSpan = document.getElementById('btn-talent-pool-text');
+    const icon = document.getElementById('btn-talent-pool-icon');
+    if (!hiddenCards.length || !textSpan) return;
+
+    const isExpanded = textSpan.innerText.toLowerCase().includes('less');
+
+    hiddenCards.forEach(card => {
+        card.style.display = isExpanded ? 'none' : 'flex';
+    });
+
+    if (isExpanded) {
+        textSpan.innerText = 'View More';
+        if (icon) icon.className = 'bi bi-chevron-down';
+        const spotlightSection = document.getElementById('spotlight');
+        if (spotlightSection) {
+            spotlightSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    } else {
+        textSpan.innerText = 'View Less';
+        if (icon) icon.className = 'bi bi-chevron-up';
+    }
+}
+
 // Numeric Stats Section Counter Animation (Starts from 0 and rolls up to exact final values)
 (function() {
     function initStatsCounter() {

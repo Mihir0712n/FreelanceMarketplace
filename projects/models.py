@@ -51,6 +51,16 @@ class Project(models.Model):
     def proposals_count(self):
         return self.proposals.count()
 
+    @property
+    def accepted_freelancer(self):
+        prop = self.proposals.filter(status='accepted').first()
+        return prop.freelancer if prop else None
+
+    @property
+    def is_reviewed_by_client(self):
+        return self.reviews.exists()
+
+
 
 class ProjectMilestone(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='milestones')

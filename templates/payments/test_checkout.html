@@ -1,107 +1,700 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Razorpay Test Mode - ApexLancer AI{% endblock %}
+{% block title %}Razorpay Test Checkout - ApexLancer AI{% endblock %}
 
 {% block extra_css %}
 <style>
-.payment-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: 2rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+/* ==========================================================
+   ApexLancer AI - Razorpay Test Mode Checkout Page Styles
+   ========================================================== */
+
+.apex-payment-wrapper {
+    position: relative;
+    padding-top: clamp(100px, 12vw, 125px);
+    padding-bottom: clamp(60px, 8vw, 100px);
+    min-height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg-primary);
 }
-.test-mode-badge {
+
+/* Ambient Glow Blobs */
+.payment-ambient-glow-1 {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    top: 60px;
+    left: -150px;
+    background: radial-gradient(circle, var(--primary-glow) 0%, transparent 68%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.payment-ambient-glow-2 {
+    position: absolute;
+    width: 550px;
+    height: 550px;
+    bottom: 40px;
+    right: -150px;
+    background: radial-gradient(circle, var(--secondary-glow) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.payment-content-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+/* Back Link Pill */
+.back-nav-row {
+    margin-bottom: 24px;
+}
+
+.back-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    background: rgba(234, 179, 8, 0.15);
-    border: 1px solid rgba(234, 179, 8, 0.4);
-    color: #facc15;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    transition: all var(--transition-fast);
+    text-decoration: none;
+}
+
+.back-pill:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: var(--bg-tertiary);
+    transform: translateX(-3px);
+}
+
+/* Header Section */
+.payment-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.payment-header-text h1 {
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.payment-header-text p {
+    color: var(--text-secondary);
+    font-size: clamp(0.9rem, 2vw, 1.05rem);
+    margin: 0;
+    max-width: 650px;
+}
+
+/* Mode Badges */
+.mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 0.85rem;
     font-weight: 700;
-    padding: 0.35rem 0.85rem;
-    border-radius: 9999px;
-    letter-spacing: 0.03em;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
 }
-.amount-chip {
-    cursor: pointer;
-    background: rgba(255, 255, 255, 0.05);
+
+.badge-sandbox {
+    background: rgba(234, 179, 8, 0.12);
+    border: 1px solid rgba(234, 179, 8, 0.4);
+    color: #facc15;
+}
+
+.badge-live {
+    background: rgba(29, 185, 84, 0.12);
+    border: 1px solid rgba(29, 185, 84, 0.4);
+    color: var(--primary);
+}
+
+/* Responsive Grid Layout */
+.payment-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    gap: 28px;
+    align-items: start;
+    margin-bottom: 32px;
+}
+
+/* Card Styling */
+.apex-panel {
+    background: var(--bg-secondary);
     border: 1px solid var(--border-color);
-    color: var(--text-primary);
-    padding: 0.6rem 1.2rem;
-    border-radius: var(--radius-md);
-    font-weight: 600;
-    transition: all 0.2s ease;
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 3.5vw, 32px);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    position: relative;
+    overflow: hidden;
 }
-.amount-chip:hover, .amount-chip.active {
-    background: var(--primary);
+
+.apex-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.panel-header-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    background: rgba(29, 185, 84, 0.12);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.apex-panel-header h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+/* Amount Selector Chips */
+.form-field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.preset-amount-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.amount-chip {
+    padding: 12px 8px;
+    text-align: center;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    outline: none;
+    user-select: none;
+}
+
+.amount-chip:hover {
     border-color: var(--primary);
-    color: #fff;
+    background: rgba(29, 185, 84, 0.08);
     transform: translateY(-2px);
 }
-.test-info-box {
-    background: rgba(59, 130, 246, 0.08);
-    border: 1px solid rgba(59, 130, 246, 0.25);
+
+.amount-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #131313;
+    box-shadow: 0 4px 15px rgba(29, 185, 84, 0.35);
+}
+
+/* Input Styles */
+.custom-input-group {
+    display: flex;
+    align-items: center;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    padding: 1.25rem;
-    font-size: 0.9rem;
+    overflow: hidden;
+    transition: border-color var(--transition-fast);
+    margin-bottom: 6px;
+}
+
+.custom-input-group:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+.input-symbol-prefix {
+    padding: 14px 18px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: rgba(255, 255, 255, 0.02);
+    border-right: 1px solid var(--border-color);
+    user-select: none;
+}
+
+.apex-custom-input {
+    flex: 1;
+    padding: 14px 18px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.input-hint-text {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+}
+
+/* Select Control */
+.apex-select {
+    width: 100%;
+    padding: 14px 16px;
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    outline: none;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: border-color var(--transition-fast);
+    margin-bottom: 22px;
+    appearance: auto;
+}
+
+.apex-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+/* Pre-filled User Information Card */
+.user-prefill-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: 24px;
+    font-size: 0.88rem;
     color: var(--text-secondary);
 }
-.test-table td, .test-table th {
-    padding: 0.75rem 1rem;
-    border-color: var(--border-color);
+
+.user-prefill-card i {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+}
+
+.user-prefill-card strong {
+    color: var(--text-primary);
+}
+
+/* Action Button */
+.btn-pay-action {
+    width: 100%;
+    padding: 16px 24px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--primary);
+    color: #131313;
+    border: 1px solid var(--primary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: 0 6px 20px rgba(29, 185, 84, 0.25);
+}
+
+.btn-pay-action:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(29, 185, 84, 0.35);
+}
+
+.btn-pay-action:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Status Alert Box */
+.payment-alert-box {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    display: none;
+}
+
+.payment-alert-box.alert-success {
+    background: rgba(29, 185, 84, 0.12);
+    border: 1px solid rgba(29, 185, 84, 0.35);
+    color: #53e076;
+    display: block;
+}
+
+.payment-alert-box.alert-danger {
+    background: rgba(255, 87, 87, 0.12);
+    border: 1px solid rgba(255, 87, 87, 0.35);
+    color: #ff8b8b;
+    display: block;
+}
+
+.payment-alert-box.alert-info {
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #93c5fd;
+    display: block;
+}
+
+/* Right Column: Credentials Panel */
+.credentials-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.credential-item {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.credential-details {
+    overflow: hidden;
+}
+
+.credential-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+}
+
+.credential-value {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    word-break: break-all;
+}
+
+.btn-copy-chip {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    transition: all var(--transition-fast);
+}
+
+.btn-copy-chip:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: rgba(29, 185, 84, 0.08);
+}
+
+.btn-copy-chip.copied {
+    color: #131313;
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+/* Right Column: Stats Mini Card */
+.escrow-stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.stat-mini-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    text-align: center;
+}
+
+.stat-mini-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.stat-mini-value {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+/* Transactions Ledger Section */
+.ledger-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ledger-header h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.btn-refresh-ledger {
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-refresh-ledger:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+/* Responsive Table */
+.table-responsive-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.apex-transactions-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+    min-width: 600px;
+}
+
+.apex-transactions-table th {
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.apex-transactions-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    vertical-align: middle;
+}
+
+.apex-transactions-table tr:last-child td {
+    border-bottom: none;
+}
+
+.apex-transactions-table tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* Status Badges */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.status-pill.status-paid {
+    background: rgba(29, 185, 84, 0.12);
+    border: 1px solid rgba(29, 185, 84, 0.35);
+    color: var(--primary);
+}
+
+.status-pill.status-created {
+    background: rgba(234, 179, 8, 0.12);
+    border: 1px solid rgba(234, 179, 8, 0.35);
+    color: #facc15;
+}
+
+.status-pill.status-failed {
+    background: rgba(255, 87, 87, 0.12);
+    border: 1px solid rgba(255, 87, 87, 0.35);
+    color: #ff8b8b;
+}
+
+.order-code {
+    font-family: var(--font-mono);
+    color: #93c5fd;
+    font-size: 0.85rem;
+}
+
+/* Empty State */
+.empty-ledger-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+}
+
+.empty-ledger-state i {
+    font-size: 2.5rem;
+    color: var(--border-color);
+    display: block;
+    margin-bottom: 12px;
+}
+
+/* ==========================================================
+   Mobile Responsive Adjustments
+   ========================================================== */
+@media (max-width: 992px) {
+    .payment-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 640px) {
+    .payment-content-container {
+        padding: 0 14px;
+    }
+    .apex-panel {
+        padding: 20px 16px;
+    }
+    .preset-amount-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .amount-chip {
+        padding: 10px 6px;
+        font-size: 0.95rem;
+    }
+    .escrow-stats-row {
+        grid-template-columns: 1fr;
+    }
+    .payment-header-text h1 {
+        font-size: 1.65rem;
+    }
+    .credential-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .btn-copy-chip {
+        align-self: flex-end;
+    }
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            
-            <!-- Page Header -->
-            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                <div>
-                    <h2 class="fw-bold mb-1" style="color: var(--text-primary);">
-                        <i class="bi bi-credit-card-2-front text-primary"></i> Razorpay Test Mode Checkout
-                    </h2>
-                    <p class="text-muted mb-0">Test milestone escrow deposits & wallet funding using Razorpay Sandbox</p>
-                </div>
-                <div>
-                    <span class="test-mode-badge">
-                        <i class="bi bi-shield-check"></i>
-                        {% if is_live_key %}Razorpay Live Test Keys{% else %}Razorpay Sandbox / Test Mode{% endif %}
-                    </span>
-                </div>
-            </div>
+<div class="apex-payment-wrapper">
+    <!-- Ambient Lighting Effects -->
+    <div class="payment-ambient-glow-1"></div>
+    <div class="payment-ambient-glow-2"></div>
 
-            <!-- Testing Credentials Notice -->
-            <div class="test-info-box mb-4">
-                <div class="d-flex gap-2 align-items-start">
-                    <i class="bi bi-info-circle-fill text-primary fs-5 mt-1"></i>
+    <div class="payment-content-container">
+
+        <!-- Back to Dashboard Navigation -->
+        <div class="back-nav-row">
+            <a href="{% if user_role == 'freelancer' %}{% url 'freelancer_dashboard' %}{% else %}{% url 'client_dashboard' %}{% endif %}" class="back-pill">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Header Section -->
+        <div class="payment-page-header">
+            <div class="payment-header-text">
+                <h1>Razorpay Escrow <span class="text-gradient">Test Portal</span></h1>
+                <p>Simulate instant milestone funding, client deposits, and cryptographic webhook signatures in Razorpay Test Mode with zero financial risk.</p>
+            </div>
+            <div>
+                <span class="mode-badge {% if is_live_key %}badge-live{% else %}badge-sandbox{% endif %}">
+                    <i class="bi bi-shield-check"></i>
+                    {% if is_live_key %}Razorpay Live Test Keys{% else %}Razorpay Test Sandbox{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Main 2-Column Responsive Grid -->
+        <div class="payment-grid">
+
+            <!-- Left Column: Checkout Action Card -->
+            <div class="apex-panel">
+                <div class="apex-panel-header">
+                    <div class="panel-header-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
                     <div>
-                        <strong class="text-white">How Razorpay Test Mode Works:</strong>
-                        <div class="mt-1">
-                            No real money will be charged. You can test complete payments using standard Razorpay test cards or UPI handles:
-                        </div>
-                        <ul class="mb-1 mt-2 ps-3">
-                            <li><strong>UPI:</strong> Use Virtual ID: <code class="text-primary bg-dark px-2 py-0 rounded">success@razorpay</code></li>
-                            <li><strong>Test Card:</strong> Card No: <code class="text-primary bg-dark px-2 py-0 rounded">4111 1111 1111 1111</code> &bull; Expiry: <code class="text-primary bg-dark px-2 py-0 rounded">12/28</code> &bull; CVV: <code class="text-primary bg-dark px-2 py-0 rounded">123</code></li>
-                            <li><strong>OTP:</strong> Any 4-digit code (e.g., <code class="text-primary bg-dark px-2 py-0 rounded">1234</code>)</li>
-                        </ul>
+                        <h3>Fund Escrow / Add Funds</h3>
                     </div>
                 </div>
-            </div>
 
-            <!-- Checkout Form Card -->
-            <div class="payment-card mb-4">
-                <h4 class="fw-bold text-white mb-3">Deposit Escrow / Add Funds</h4>
-                
-                <!-- Quick Amount Chips -->
-                <label class="form-label text-muted small fw-bold text-uppercase">Select Amount (INR)</label>
-                <div class="d-flex gap-2 flex-wrap mb-3">
+                <!-- Preset Quick Amount Chips -->
+                <label class="form-field-label">Select Amount (INR)</label>
+                <div class="preset-amount-grid">
                     <button type="button" class="amount-chip" onclick="selectAmount(500)">₹500</button>
                     <button type="button" class="amount-chip active" onclick="selectAmount(1000)">₹1,000</button>
                     <button type="button" class="amount-chip" onclick="selectAmount(2500)">₹2,500</button>
@@ -109,81 +702,169 @@
                 </div>
 
                 <!-- Custom Amount Input -->
-                <div class="mb-3">
-                    <label for="custom-amount" class="form-label text-muted small fw-bold text-uppercase">Custom Amount (₹)</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-dark border-secondary text-white">₹</span>
-                        <input type="number" id="custom-amount" class="form-control bg-dark border-secondary text-white" value="1000" min="1" step="10">
+                <label for="custom-amount" class="form-field-label">Custom Deposit Amount</label>
+                <div class="custom-input-group">
+                    <span class="input-symbol-prefix">₹</span>
+                    <input type="number" id="custom-amount" class="apex-custom-input" value="1000" min="1" step="10" inputmode="numeric">
+                </div>
+                <div class="input-hint-text">Minimum deposit: ₹1.00 &bull; Simulated Razorpay sub-unit: 100,000 paise</div>
+
+                <!-- Transaction Purpose Selector -->
+                <label for="payment-purpose" class="form-field-label">Deposit Purpose</label>
+                <select id="payment-purpose" class="apex-select">
+                    <option value="wallet_deposit">Smart Contract Wallet Deposit</option>
+                    <option value="milestone_escrow">Milestone Escrow Lock</option>
+                    <option value="proposal_hire">Direct Proposal Hire Escrow</option>
+                </select>
+
+                <!-- Customer Details Pre-fill Box -->
+                <div class="user-prefill-card">
+                    <i class="bi bi-person-check-fill"></i>
+                    <div>
+                        Payer Account: <strong>{{ user_name }}</strong> ({{ user_email }})
                     </div>
                 </div>
 
-                <!-- Transaction Purpose -->
-                <div class="mb-4">
-                    <label for="payment-purpose" class="form-label text-muted small fw-bold text-uppercase">Payment Purpose</label>
-                    <select id="payment-purpose" class="form-select bg-dark border-secondary text-white">
-                        <option value="wallet_deposit">Smart Wallet Deposit</option>
-                        <option value="milestone_escrow">Milestone Escrow Deposit</option>
-                        <option value="proposal_hire">Proposal Hire Escrow</option>
-                    </select>
-                </div>
-
-                <!-- Action Button -->
-                <button id="pay-now-btn" class="btn btn-primary w-100 py-3 fw-bold fs-6" onclick="initiateRazorpayPayment()">
-                    <i class="bi bi-lock-fill me-1"></i> Pay Securely with Razorpay (Test Mode)
+                <!-- Checkout Action Button -->
+                <button id="pay-now-btn" class="btn-pay-action" onclick="initiateRazorpayPayment()">
+                    <i class="bi bi-lock-fill"></i> Pay Securely with Razorpay (Test Mode)
                 </button>
-                <div id="payment-status-alert" class="alert mt-3 d-none"></div>
+
+                <!-- Status Feedback Box -->
+                <div id="payment-status-alert" class="payment-alert-box"></div>
             </div>
 
-            <!-- Transaction History Card -->
-            <div class="payment-card">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold text-white mb-0">Recent Razorpay Transactions</h5>
-                    <button class="btn btn-sm btn-outline-secondary" onclick="loadPaymentHistory()">
-                        <i class="bi bi-arrow-clockwise"></i> Refresh
-                    </button>
+            <!-- Right Column: Test Credentials & Escrow Balance -->
+            <div class="apex-panel">
+                <div class="apex-panel-header">
+                    <div class="panel-header-icon">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <div>
+                        <h3>Sandbox Test Credentials</h3>
+                    </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="table table-dark table-hover test-table mb-0 align-middle">
-                        <thead>
-                            <tr class="text-muted small">
-                                <th>Order ID</th>
-                                <th>Amount</th>
-                                <th>Type</th>
-                                <th>Status</th>
-                                <th>Date</th>
-                            </tr>
-                        </thead>
-                        <tbody id="transactions-body">
-                            {% for txn in transactions %}
-                            <tr>
-                                <td><code class="text-info">{{ txn.razorpay_order_id }}</code></td>
-                                <td class="fw-bold text-white">₹{{ txn.amount }}</td>
-                                <td><span class="badge bg-secondary">{{ txn.get_transaction_type_display }}</span></td>
-                                <td>
-                                    {% if txn.status == 'paid' %}
-                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Paid</span>
-                                    {% elif txn.status == 'created' %}
-                                    <span class="badge bg-warning text-dark">Created</span>
-                                    {% else %}
-                                    <span class="badge bg-danger">{{ txn.status }}</span>
-                                    {% endif %}
-                                </td>
-                                <td class="small text-muted">{{ txn.created_at|date:"M d, Y H:i" }}</td>
-                            </tr>
-                            {% empty %}
-                            <tr id="empty-txn-row">
-                                <td colspan="5" class="text-center py-4 text-muted">
-                                    No transactions recorded yet. Click above to test a payment!
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 0; margin-bottom: 18px;">
+                    Use the sandbox credentials below inside the Razorpay modal. No money is debited from any real bank account.
+                </p>
+
+                <div class="credentials-list">
+                    <!-- UPI ID -->
+                    <div class="credential-item">
+                        <div class="credential-details">
+                            <div class="credential-label">Test UPI ID (Instant Success)</div>
+                            <div class="credential-value" id="cred-upi">success@razorpay</div>
+                        </div>
+                        <button type="button" class="btn-copy-chip" onclick="copyToClipboard('success@razorpay', this)">
+                            <i class="bi bi-copy"></i> Copy
+                        </button>
+                    </div>
+
+                    <!-- Test Card Number -->
+                    <div class="credential-item">
+                        <div class="credential-details">
+                            <div class="credential-label">Test Card Number</div>
+                            <div class="credential-value" id="cred-card">4111 1111 1111 1111</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+                                Exp: <strong style="color: var(--text-secondary);">12/28</strong> &bull; CVV: <strong style="color: var(--text-secondary);">123</strong>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-copy-chip" onclick="copyToClipboard('4111111111111111', this)">
+                            <i class="bi bi-copy"></i> Copy
+                        </button>
+                    </div>
+
+                    <!-- OTP Code -->
+                    <div class="credential-item">
+                        <div class="credential-details">
+                            <div class="credential-label">Test OTP Code</div>
+                            <div class="credential-value" id="cred-otp">1234</div>
+                        </div>
+                        <button type="button" class="btn-copy-chip" onclick="copyToClipboard('1234', this)">
+                            <i class="bi bi-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Escrow Security Summary -->
+                <div class="escrow-stats-row">
+                    <div class="stat-mini-box">
+                        <div class="stat-mini-label">Total Tested Paid</div>
+                        <div class="stat-mini-value" id="total-paid-display">₹{{ total_paid|default:"0.00" }}</div>
+                    </div>
+                    <div class="stat-mini-box">
+                        <div class="stat-mini-label">Completed Orders</div>
+                        <div class="stat-mini-value" id="total-count-display">{{ total_count|default:"0" }}</div>
+                    </div>
                 </div>
             </div>
 
         </div>
+
+        <!-- Full-Width Bottom Panel: Recent Transactions Ledger -->
+        <div class="apex-panel">
+            <div class="ledger-header">
+                <div>
+                    <h3>Recent Razorpay Test Transactions</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 4px 0 0 0;">
+                        Cryptographically signed transactions stored in your local SQLite/PostgreSQL database.
+                    </p>
+                </div>
+                <button type="button" class="btn-refresh-ledger" onclick="loadPaymentHistory()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh Ledger
+                </button>
+            </div>
+
+            <div class="table-responsive-wrapper">
+                <table class="apex-transactions-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Amount</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>Payment Ref</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body">
+                        {% for txn in transactions %}
+                        <tr>
+                            <td><span class="order-code">{{ txn.razorpay_order_id }}</span></td>
+                            <td style="font-weight: 800; color: var(--primary);">₹{{ txn.amount }}</td>
+                            <td><span style="color: var(--text-secondary); font-size: 0.85rem;">{{ txn.get_transaction_type_display }}</span></td>
+                            <td>
+                                {% if txn.status == 'paid' %}
+                                <span class="status-pill status-paid"><i class="bi bi-check-circle-fill"></i> Paid</span>
+                                {% elif txn.status == 'created' %}
+                                <span class="status-pill status-created"><i class="bi bi-clock-fill"></i> Created</span>
+                                {% else %}
+                                <span class="status-pill status-failed"><i class="bi bi-x-circle-fill"></i> {{ txn.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if txn.razorpay_payment_id %}
+                                <span class="order-code" style="color: var(--text-muted);">{{ txn.razorpay_payment_id }}</span>
+                                {% else %}
+                                <span style="color: var(--text-muted);">&mdash;</span>
+                                {% endif %}
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.82rem;">{{ txn.created_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr id="empty-txn-row">
+                            <td colspan="6" class="empty-ledger-state">
+                                <i class="bi bi-wallet-fill"></i>
+                                No transactions recorded yet. Use the payment form above to run your first test!
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 </div>
 
@@ -191,6 +872,7 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
+// Select Amount Chips
 function selectAmount(val) {
     document.getElementById('custom-amount').value = val;
     document.querySelectorAll('.amount-chip').forEach(btn => {
@@ -198,6 +880,44 @@ function selectAmount(val) {
     });
 }
 
+// Custom Input sync with Chips
+document.getElementById('custom-amount').addEventListener('input', function() {
+    const val = parseFloat(this.value);
+    document.querySelectorAll('.amount-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText.includes(val ? val.toLocaleString() : '---'));
+    });
+});
+
+// Copy to Clipboard Utility
+function copyToClipboard(text, btnEl) {
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text);
+    } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+            document.execCommand('copy');
+        } catch (err) {
+            console.error('Fallback copy failed', err);
+        }
+        document.body.removeChild(textArea);
+    }
+
+    const originalHtml = btnEl.innerHTML;
+    btnEl.classList.add('copied');
+    btnEl.innerHTML = '<i class="bi bi-check2"></i> Copied!';
+    setTimeout(() => {
+        btnEl.classList.remove('copied');
+        btnEl.innerHTML = originalHtml;
+    }, 2000);
+}
+
+// CSRF Cookie Reader
 function getCsrfToken() {
     let cookieValue = null;
     if (document.cookie && document.cookie !== '') {
@@ -213,6 +933,7 @@ function getCsrfToken() {
     return cookieValue || '{{ csrf_token }}';
 }
 
+// Primary Payment Handler
 async function initiateRazorpayPayment() {
     const payBtn = document.getElementById('pay-now-btn');
     const alertBox = document.getElementById('payment-status-alert');
@@ -220,16 +941,21 @@ async function initiateRazorpayPayment() {
     const purpose = document.getElementById('payment-purpose').value;
 
     if (!amountVal || amountVal <= 0) {
-        alert('Please enter a valid amount.');
+        if (window.showApexToast) {
+            showApexToast("Please enter a valid deposit amount.", "warning", "Validation");
+        } else {
+            alert('Please enter a valid deposit amount.');
+        }
         return;
     }
 
     payBtn.disabled = true;
-    payBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Preparing Razorpay Order...';
-    alertBox.className = 'alert mt-3 d-none';
+    payBtn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Creating Razorpay Order...';
+    alertBox.className = 'payment-alert-box';
+    alertBox.style.display = 'none';
 
     try {
-        // 1. Call backend API to create a Razorpay Order
+        // 1. Call Django API to create the Razorpay Order
         const res = await fetch("{% url 'payments:create_order' %}", {
             method: "POST",
             headers: {
@@ -250,9 +976,9 @@ async function initiateRazorpayPayment() {
         }
 
         payBtn.disabled = false;
-        payBtn.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Pay Securely with Razorpay (Test Mode)';
+        payBtn.innerHTML = '<i class="bi bi-lock-fill"></i> Pay Securely with Razorpay (Test Mode)';
 
-        // If simulated test mode (e.g. before user provides real test API key)
+        // If local simulated sandbox (e.g., placeholder keys in .env)
         if (data.is_simulated) {
             const simulateSuccess = confirm(
                 `[Razorpay Test Mode Sandbox]\n\n` +
@@ -260,13 +986,13 @@ async function initiateRazorpayPayment() {
                 `Amount: ₹${data.amount_display}\n\n` +
                 `Click OK to simulate a SUCCESSFUL payment test.\n` +
                 `Click CANCEL to simulate a cancellation.\n\n` +
-                `(To launch the actual Razorpay pop-up window, add your free RAZORPAY_KEY_ID to .env)`
+                `(To launch the actual Razorpay pop-up modal, add your free RAZORPAY_KEY_ID to .env)`
             );
 
             if (simulateSuccess) {
                 await verifyPaymentOnServer({
                     razorpay_order_id: data.order_id,
-                    razorpay_payment_id: "pay_simulated_" + Math.random().toString(36).substring(2, 10),
+                    razorpay_payment_id: "pay_sim_" + Math.random().toString(36).substring(2, 10),
                     razorpay_signature: "simulated_signature_ok"
                 });
             }
@@ -280,54 +1006,56 @@ async function initiateRazorpayPayment() {
             currency: data.currency,
             name: "ApexLancer AI",
             description: data.description,
-            image: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
             order_id: data.order_id,
             prefill: {
                 name: data.customer.name,
                 email: data.customer.email,
                 contact: data.customer.contact
             },
-            notes: {
-                purpose: purpose,
-                source: "ApexLancer Test Mode"
-            },
             theme: {
                 color: "#1db954"
             },
             handler: async function (response) {
-                // 3. Signature verification with backend
+                // 3. Cryptographic Signature Verification
                 await verifyPaymentOnServer(response);
             },
             modal: {
                 ondismiss: function () {
                     payBtn.disabled = false;
-                    payBtn.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Pay Securely with Razorpay (Test Mode)';
+                    payBtn.innerHTML = '<i class="bi bi-lock-fill"></i> Pay Securely with Razorpay (Test Mode)';
                 }
             }
         };
 
         const rzp = new Razorpay(options);
         rzp.on('payment.failed', function (response) {
-            alertBox.className = 'alert alert-danger mt-3';
+            alertBox.className = 'payment-alert-box alert-danger';
             alertBox.innerText = `Payment Failed: ${response.error.description} (Code: ${response.error.code})`;
-            alertBox.classList.remove('d-none');
+            alertBox.style.display = 'block';
+            if (window.showApexToast) {
+                showApexToast(`Payment failed: ${response.error.description}`, "error", "Razorpay Error");
+            }
         });
         rzp.open();
 
     } catch (err) {
         payBtn.disabled = false;
-        payBtn.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Pay Securely with Razorpay (Test Mode)';
-        alertBox.className = 'alert alert-danger mt-3';
+        payBtn.innerHTML = '<i class="bi bi-lock-fill"></i> Pay Securely with Razorpay (Test Mode)';
+        alertBox.className = 'payment-alert-box alert-danger';
         alertBox.innerText = `Error: ${err.message}`;
-        alertBox.classList.remove('d-none');
+        alertBox.style.display = 'block';
+        if (window.showApexToast) {
+            showApexToast(err.message, "error", "Payment Error");
+        }
     }
 }
 
+// Signature Verification Handler
 async function verifyPaymentOnServer(payload) {
     const alertBox = document.getElementById('payment-status-alert');
-    alertBox.className = 'alert alert-info mt-3';
-    alertBox.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Verifying Razorpay payment cryptographic signature...';
-    alertBox.classList.remove('d-none');
+    alertBox.className = 'payment-alert-box alert-info';
+    alertBox.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Verifying cryptographic signature with server...';
+    alertBox.style.display = 'block';
 
     try {
         const res = await fetch("{% url 'payments:verify_payment' %}", {
@@ -341,19 +1069,32 @@ async function verifyPaymentOnServer(payload) {
 
         const data = await res.json();
         if (res.ok && data.status === 'success') {
-            alertBox.className = 'alert alert-success mt-3';
-            alertBox.innerHTML = `<strong><i class="bi bi-check-circle-fill"></i> Success!</strong> ${data.message} (Payment ID: <code>${data.payment_id}</code>)`;
+            alertBox.className = 'payment-alert-box alert-success';
+            alertBox.innerHTML = `<strong><i class="bi bi-check-circle-fill"></i> Payment Successful!</strong> ${data.message} &bull; Payment Ref: <code>${data.payment_id}</code>`;
+            alertBox.style.display = 'block';
+
+            if (window.showApexToast) {
+                showApexToast(data.message, "success", "Payment Captured");
+            }
+
+            // Refresh Ledger and Balance
             loadPaymentHistory();
         } else {
-            alertBox.className = 'alert alert-danger mt-3';
+            alertBox.className = 'payment-alert-box alert-danger';
             alertBox.innerText = data.message || "Payment verification failed.";
+            alertBox.style.display = 'block';
+            if (window.showApexToast) {
+                showApexToast(data.message || "Verification failed.", "error", "Verification Error");
+            }
         }
     } catch (e) {
-        alertBox.className = 'alert alert-danger mt-3';
+        alertBox.className = 'payment-alert-box alert-danger';
         alertBox.innerText = "Error connecting to server for verification.";
+        alertBox.style.display = 'block';
     }
 }
 
+// Live Ledger Refresh
 async function loadPaymentHistory() {
     try {
         const res = await fetch("{% url 'payments:payment_history' %}");
@@ -362,19 +1103,47 @@ async function loadPaymentHistory() {
             const tbody = document.getElementById('transactions-body');
             if (data.transactions.length === 0) return;
 
-            tbody.innerHTML = data.transactions.map(t => `
-                <tr>
-                    <td><code class="text-info">${t.order_id}</code></td>
-                    <td class="fw-bold text-white">₹${t.amount.toLocaleString()}</td>
-                    <td><span class="badge bg-secondary">${t.type}</span></td>
-                    <td>
-                        <span class="badge bg-${t.status === 'paid' ? 'success' : (t.status === 'created' ? 'warning text-dark' : 'danger')}">
-                            ${t.status === 'paid' ? '<i class="bi bi-check-circle"></i> Paid' : t.status}
-                        </span>
-                    </td>
-                    <td class="small text-muted">${t.created_at}</td>
-                </tr>
-            `).join('');
+            let totalPaid = 0;
+            let paidCount = 0;
+
+            tbody.innerHTML = data.transactions.map(t => {
+                if (t.status === 'paid') {
+                    totalPaid += t.amount;
+                    paidCount += 1;
+                }
+                const isPaid = t.status === 'paid';
+                const isCreated = t.status === 'created';
+                const statusClass = isPaid ? 'status-paid' : (isCreated ? 'status-created' : 'status-failed');
+                const statusIcon = isPaid ? 'bi-check-circle-fill' : (isCreated ? 'bi-clock-fill' : 'bi-x-circle-fill');
+                const statusText = isPaid ? 'Paid' : (isCreated ? 'Created' : t.status);
+
+                return `
+                    <tr>
+                        <td><span class="order-code">${t.order_id}</span></td>
+                        <td style="font-weight: 800; color: var(--primary);">₹${t.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                        <td><span style="color: var(--text-secondary); font-size: 0.85rem;">${t.type}</span></td>
+                        <td>
+                            <span class="status-pill ${statusClass}">
+                                <i class="bi ${statusIcon}"></i> ${statusText}
+                            </span>
+                        </td>
+                        <td>
+                            ${t.payment_id ? `<span class="order-code" style="color: var(--text-muted);">${t.payment_id}</span>` : '<span style="color: var(--text-muted);">&mdash;</span>'}
+                        </td>
+                        <td style="color: var(--text-muted); font-size: 0.82rem;">${t.created_at}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Update top stat display if available
+            const totalPaidEl = document.getElementById('total-paid-display');
+            const totalCountEl = document.getElementById('total-count-display');
+            if (totalPaidEl && totalPaid > 0) {
+                totalPaidEl.innerText = `₹${totalPaid.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            }
+            if (totalCountEl && paidCount > 0) {
+                totalCountEl.innerText = paidCount;
+            }
         }
     } catch (e) {
         console.error(e);

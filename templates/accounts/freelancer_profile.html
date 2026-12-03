@@ -295,8 +295,11 @@
                 </div>
                 {% endif %}
                 <div class="meta-item">
-                    <i class="bi bi-star"></i>
-                    <span>⭐ <b>{{ profile.rating }}</b> (0 reviews)</span>
+                    <i class="bi bi-star-fill" style="color: #f59e0b;"></i>
+                    <span>
+                        <b>{{ average_rating|floatformat:1 }}</b> / 5.0
+                        <span style="color: var(--text-muted); font-size: 0.8rem;">({{ reviews_count }} review{{ reviews_count|pluralize }})</span>
+                    </span>
                 </div>
                 {% if profile.years_of_experience %}
                 <div class="meta-item">
@@ -432,6 +435,122 @@
                 </div>
             </section>
             
+            <!-- Client Reviews & Ratings Section -->
+            <section class="info-card" id="reviews-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">
+                    <div>
+                        <h3 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="bi bi-star-fill" style="color: #f59e0b;"></i> Client Reviews & Ratings
+                        </h3>
+                        <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: var(--text-secondary);">Verified client reviews from successfully completed contracts.</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); padding: 8px 16px; border-radius: var(--radius-md);">
+                        <div style="font-size: 1.8rem; font-weight: 800; color: #f59e0b; line-height: 1;">{{ average_rating|floatformat:1 }}</div>
+                        <div>
+                            <div style="color: #f59e0b; font-size: 0.85rem;">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= average_rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">{{ reviews_count }} verified review{{ reviews_count|pluralize }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Submission Box for Logged-In Client with Unreviewed Completed Project -->
+                {% if unreviewed_completed_projects %}
+                    <div class="review-submission-box" id="profile-review-box" style="background: rgba(29, 185, 84, 0.04); border: 1px solid rgba(29, 185, 84, 0.25); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 24px;">
+                        <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 8px;">
+                            <i class="bi bi-pencil-square"></i> Rate & Review {{ freelancer.first_name|default:freelancer.username }}
+                        </h4>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px;">
+                            You have completed a project with this freelancer. Leave your feedback to help the community:
+                        </p>
+                        <form id="profile-review-form" onsubmit="submitProfileReview(event)">
+                            <div style="margin-bottom: 12px;">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px;">Completed Project</label>
+                                <select id="review-project-id" class="form-control" style="background-color: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; width: 100%;">
+                                    {% for p in unreviewed_completed_projects %}
+                                        <option value="{{ p.id }}">{{ p.title }} (₹{{ p.budget|floatformat:0 }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px;">Star Rating (1 to 5 Stars)</label>
+                                <div class="star-rating-select" id="star-rating-select" style="display: flex; gap: 8px; font-size: 1.6rem; cursor: pointer; color: #f59e0b;">
+                                    <i class="bi bi-star-fill star-option" data-star="1" onclick="selectStar(1)"></i>
+                                    <i class="bi bi-star-fill star-option" data-star="2" onclick="selectStar(2)"></i>
+                                    <i class="bi bi-star-fill star-option" data-star="3" onclick="selectStar(3)"></i>
+                                    <i class="bi bi-star-fill star-option" data-star="4" onclick="selectStar(4)"></i>
+                                    <i class="bi bi-star-fill star-option" data-star="5" onclick="selectStar(5)"></i>
+                                </div>
+                                <input type="hidden" id="review-rating-value" value="5">
+                            </div>
+                            <div style="margin-bottom: 14px;">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px;">Review Description</label>
+                                <textarea id="review-comment" class="form-control" rows="3" placeholder="Share your experience working with this freelancer (e.g. code quality, milestone delivery, communication)..." style="background-color: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; width: 100%; box-sizing: border-box;" required></textarea>
+                            </div>
+                            <button type="submit" id="btn-submit-profile-review" class="btn btn-primary btn-sm" style="font-weight: 600; padding: 10px 20px;">
+                                <i class="bi bi-send-fill"></i> Submit Verified Review
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+
+                <!-- Reviews List Feed -->
+                <div class="reviews-feed" id="reviews-feed" style="display: flex; flex-direction: column; gap: 16px;">
+                    {% for r in reviews %}
+                        <div class="review-card" style="background-color: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    {% if r.client.profile_picture %}
+                                        <img src="{{ r.client.profile_picture.url }}" alt="{{ r.client.username }}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);">
+                                    {% else %}
+                                        <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--bg-primary), #1b241e); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); font-size: 1rem;">
+                                            {% if r.client.first_name %}{{ r.client.first_name|slice:":1"|upper }}{{ r.client.last_name|slice:":1"|upper }}{% else %}{{ r.client.username|slice:":2"|upper }}{% endif %}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">
+                                            {% if r.client.first_name %}{{ r.client.first_name }} {{ r.client.last_name }}{% else %}{{ r.client.username }}{% endif %}
+                                            {% if r.client.client_profile.company_name %}
+                                                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">&bull; {{ r.client.client_profile.company_name }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <div style="font-size: 0.78rem; color: var(--text-muted);">
+                                            Project: <span style="color: var(--secondary);">{{ r.project.title }}</span> &bull; {{ r.created_at|date:"M d, Y" }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 4px; color: #f59e0b; font-size: 0.95rem;">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= r.rating %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span style="font-weight: 700; margin-left: 4px; color: var(--text-primary); font-size: 0.85rem;">{{ r.rating }}.0</span>
+                                </div>
+                            </div>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55; margin: 0;">
+                                {{ r.comment }}
+                            </p>
+                        </div>
+                    {% empty %}
+                        <div style="text-align: center; padding: 36px 20px; color: var(--text-secondary);">
+                            <i class="bi bi-chat-square-quote" style="font-size: 2.2rem; color: var(--text-muted); display: block; margin-bottom: 8px;"></i>
+                            <h4 style="font-size: 1rem; color: var(--text-primary); margin-bottom: 4px;">No Client Reviews Yet</h4>
+                            <p style="font-size: 0.85rem; margin: 0;">Reviews and star ratings will automatically appear here once client contracts are completed.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+            
         </main>
         
     </div>
@@ -498,5 +617,62 @@ async function sendProfileConnectionRequest(username) {
         }
     }
 }
+
+function selectStar(count) {
+    document.getElementById('review-rating-value').value = count;
+    const stars = document.querySelectorAll('#star-rating-select .star-option');
+    stars.forEach((s, idx) => {
+        if (idx < count) {
+            s.className = 'bi bi-star-fill star-option';
+        } else {
+            s.className = 'bi bi-star star-option';
+        }
+    });
+}
+
+async function submitProfileReview(e) {
+    e.preventDefault();
+    const projectId = document.getElementById('review-project-id').value;
+    const rating = document.getElementById('review-rating-value').value;
+    const comment = document.getElementById('review-comment').value.trim();
+    const btn = document.getElementById('btn-submit-profile-review');
+    const origHtml = btn.innerHTML;
+
+    if (!comment) {
+        alert('Please write a review description.');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Submitting...';
+
+    try {
+        const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+        const response = await fetch(`/projects/api/${projectId}/review/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ rating: rating, comment: comment })
+        });
+        const data = await response.json();
+        if (response.ok && data.status === 'success') {
+            alert(data.message || 'Review submitted successfully!');
+            window.location.reload();
+        } else {
+            alert(data.message || 'Failed to submit review.');
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+        }
+    } catch (err) {
+        console.error(err);
+        alert('An unexpected error occurred while submitting your review.');
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+    }
+}
+
 </script>
 {% endblock %}

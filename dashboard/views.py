@@ -12,7 +12,54 @@ User = get_user_model()
 
 
 def home(request):
-    return render(request, "home.html")
+    import json
+    from accounts.models import FreelancerProfile
+
+    # Fetch real verified freelancers from the database for Talent Pool
+    real_freelancers = FreelancerProfile.objects.filter(
+        user__is_active=True
+    ).select_related('user').prefetch_related('skills').order_by('-rating', '-total_earnings')
+
+    # Specifically filter real Web Application Specialists for Interactive Preview
+    web_freelancers_qs = real_freelancers.filter(
+        Q(title__icontains='web') | 
+        Q(title__icontains='full-stack') | 
+        Q(title__icontains='frontend') | 
+        Q(title__icontains='backend') | 
+        Q(skills__name__icontains='react') | 
+        Q(skills__name__icontains='django') |
+        Q(skills__name__icontains='web')
+    ).distinct()
+
+    talent_pool = list(real_freelancers)
+    web_freelancers = list(web_freelancers_qs[:6])
+
+    # Build web application freelancers list for interactive simulator
+    web_sim_profiles = []
+    for fl in web_freelancers:
+        skills = [s.name for s in fl.skills.all()[:4]]
+        initials = (fl.user.first_name[:1] + fl.user.last_name[:1]).upper() if fl.user.first_name else fl.user.username[:2].upper()
+        web_sim_profiles.append({
+            'id': fl.user.id,
+            'username': fl.user.username,
+            'name': fl.user.get_full_name() or fl.user.username,
+            'initials': initials,
+            'title': fl.title or 'Senior Web Application Developer',
+            'rate': f"₹{fl.hourly_rate:.0f}" if fl.hourly_rate else "₹85",
+            'rating': float(fl.average_rating) if fl.average_rating > 0 else 5.0,
+            'reviews_count': fl.reviews_count,
+            'skills': skills or ['React.js', 'Django', 'Web Application Architecture'],
+            'city': fl.city or 'Bengaluru',
+            'country': fl.country or 'India',
+            'profile_url': f"/accounts/profile/{fl.user.username}/"
+        })
+
+    context = {
+        'talent_pool': talent_pool,
+        'web_freelancers': web_freelancers,
+        'web_sim_profiles_json': json.dumps(web_sim_profiles),
+    }
+    return render(request, "home.html", context)
 
 
 @login_required
@@ -229,3 +276,7 @@ def privacy_policy(request):
 
 def terms_and_services(request):
     return render(request, "terms_and_services.html")
+
+
+def redirect_post_project(request):
+    return redirect('/dashboard/client/?tab=post-project')

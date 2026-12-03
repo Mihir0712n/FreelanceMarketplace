@@ -49,9 +49,20 @@
     }
     
     @media (max-width: 600px) {
+        .client-profile-section {
+            padding: 95px 14px 40px 14px;
+        }
+        .client-profile-card {
+            padding: 24px 16px;
+            box-sizing: border-box;
+            width: 100%;
+        }
         .profile-header-area {
             flex-direction: column;
             text-align: center;
+            gap: 16px;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
         }
     }
     
@@ -242,8 +253,9 @@
             </div>
         </div>
         
-        <div style="margin-top: 40px; text-align: center;">
-            <a href="{% url 'home' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" style="margin-right: 8px;"></i> Return to Dashboard</a>
+        <div style="margin-top: 40px; text-align: center; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="{% url 'client_dashboard' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" style="margin-right: 8px;"></i> Return to Dashboard</a>
+            <a href="/dashboard/client/?tab=post-project" class="btn btn-primary"><i class="bi bi-plus-circle" style="margin-right: 8px;"></i> Post a Project</a>
         </div>
         
     </div>

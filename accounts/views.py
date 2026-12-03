@@ -538,11 +538,29 @@ def freelancer_profile_view(request, username):
             if connection_request:
                 connection_status = connection_request.status
 
+    reviews = user.received_reviews.select_related('client', 'project').order_by('-created_at')
+    average_rating = profile.average_rating
+    reviews_count = reviews.count()
+
+    unreviewed_completed_projects = []
+    if request.user.is_authenticated and (request.user.role == 'client' or request.user.is_superuser):
+        from projects.models import Project
+        unreviewed_completed_projects = Project.objects.filter(
+            client=request.user,
+            status='completed',
+            proposals__freelancer=user,
+            proposals__status='accepted'
+        ).exclude(reviews__client=request.user).distinct()
+
     context = {
         'freelancer': user,
         'profile': profile,
         'connection_status': connection_status,
         'connection_request': connection_request,
+        'reviews': reviews,
+        'average_rating': average_rating,
+        'reviews_count': reviews_count,
+        'unreviewed_completed_projects': unreviewed_completed_projects,
     }
     return render(request, 'accounts/freelancer_profile.html', context)
 

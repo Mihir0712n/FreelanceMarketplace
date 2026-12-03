@@ -492,6 +492,20 @@
     cursor: not-allowed;
     transform: none;
 }
+
+@media (max-width: 768px) {
+    .apex-ai-drawer {
+        width: calc(100vw - 24px) !important;
+        right: 12px !important;
+        bottom: 80px !important;
+        max-height: calc(100vh - 100px) !important;
+        border-radius: 14px !important;
+    }
+    .ai-chat-input {
+        font-size: 16px !important;
+        touch-action: manipulation !important;
+    }
+}
 </style>
 
 <script>

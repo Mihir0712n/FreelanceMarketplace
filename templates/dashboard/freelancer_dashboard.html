@@ -468,96 +468,7 @@
         white-space: nowrap;
     }
 
-    /* Custom Dropdown Styling (AI Simulator style) */
-    .custom-dropdown {
-        position: relative;
-        width: 100%;
-        user-select: none;
-    }
-
-    .dropdown-trigger {
-        background-color: var(--bg-primary);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        padding: 14px 20px;
-        color: var(--text-primary);
-        font-family: var(--font-body);
-        font-size: 0.95rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        cursor: pointer;
-        transition: all var(--transition-fast);
-    }
-
-    .dropdown-trigger:hover {
-        border-color: var(--primary);
-        background-color: var(--bg-primary);
-    }
-
-    .custom-dropdown.open .dropdown-trigger {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px var(--primary-glow);
-        background-color: var(--bg-primary);
-    }
-
-    .dropdown-arrow {
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-        transition: transform var(--transition-fast);
-    }
-
-    .custom-dropdown.open .dropdown-arrow {
-        transform: rotate(180deg);
-        color: var(--primary);
-    }
-
-    .dropdown-options {
-        position: absolute;
-        top: calc(100% + 6px);
-        left: 0;
-        width: 100%;
-        background-color: var(--bg-secondary);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        box-shadow: var(--shadow-lg);
-        z-index: 150;
-        display: none;
-        overflow: hidden;
-        animation: dropdownFadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        backdrop-filter: blur(12px);
-    }
-
-    .custom-dropdown.open .dropdown-options {
-        display: block;
-    }
-
-    .dropdown-option {
-        padding: 13px 20px;
-        font-size: 0.92rem;
-        color: var(--text-secondary);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        transition: all var(--transition-fast);
-    }
-
-    .dropdown-option:hover {
-        background-color: var(--bg-tertiary);
-        color: var(--text-primary);
-        padding-left: 24px;
-    }
-
-    .dropdown-option.active {
-        background-color: var(--primary-glow);
-        color: var(--primary);
-        font-weight: 600;
-    }
-
-    @keyframes dropdownFadeIn {
-        0% { opacity: 0; transform: translateY(-8px); }
-        100% { opacity: 1; transform: translateY(0); }
-    }
+    /* Custom dropdown styling inherited from styles.css */
 
     /* Modal Overlay (Form submission) */
     .modal-overlay {
@@ -964,11 +875,11 @@
         background: linear-gradient(135deg, rgba(20, 168, 0, 0.08) 0%, rgba(16, 185, 129, 0.04) 100%);
         border: 1px solid rgba(20, 168, 0, 0.25);
         border-radius: var(--radius-sm);
-        padding: 12px 16px;
+        padding: 14px 18px;
         margin: 12px 0;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
     }
 
     .ai-match-header {
@@ -977,6 +888,14 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 8px;
+    }
+
+    .ai-match-reason {
+        font-size: 0.81rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+        margin: 6px 0 8px 0;
+        font-style: italic;
     }
 
     .ai-match-badge-pill {
@@ -1010,17 +929,18 @@
 
     .ai-skill-breakdown {
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 12px;
+        flex-direction: column;
+        gap: 8px;
         font-size: 0.78rem;
+        margin-top: 2px;
     }
 
     .ai-skill-group {
-        display: inline-flex;
+        display: flex;
         align-items: center;
         flex-wrap: wrap;
         gap: 6px;
+        width: 100%;
     }
 
     .ai-skill-pill-match {
@@ -1415,25 +1335,15 @@
         }
 
         .ai-match-header {
-            flex-direction: column;
-            align-items: stretch;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             gap: 10px;
         }
 
-        .ai-match-header > div:first-child,
-        .ai-match-info {
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 6px !important;
-            width: 100% !important;
-        }
-
         .ai-match-header .ai-tool-btn {
-            width: 100% !important;
-            justify-content: center !important;
-            padding: 9px 14px !important;
-            font-size: 0.84rem !important;
+            font-size: 0.8rem !important;
+            padding: 5px 12px !important;
         }
 
         .ai-match-badge-pill {
@@ -2105,20 +2015,22 @@
                                 <!-- AI Match Breakdown Card -->
                                 <div class="ai-match-card-block">
                                     <div class="ai-match-header">
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <span class="ai-match-badge-pill {% if project.ai_match.match_percentage >= 80 %}high{% elif project.ai_match.match_percentage >= 60 %}medium{% else %}low{% endif %}">
-                                                <i class="bi bi-stars"></i> AI Match: {{ project.ai_match.match_percentage }}%
-                                            </span>
-                                            <span class="ai-match-reason" style="font-size: 0.78rem; color: var(--text-secondary); font-style: italic;">{{ project.ai_match.reason }}</span>
-                                        </div>
+                                        <span class="ai-match-badge-pill {% if project.ai_match.match_percentage >= 80 %}high{% elif project.ai_match.match_percentage >= 60 %}medium{% else %}low{% endif %}">
+                                            <i class="bi bi-stars"></i> AI Match: {{ project.ai_match.match_percentage }}%
+                                        </span>
                                         <button type="button" class="ai-tool-btn" onclick="aiAnalyzeProject({{ project.id }}, '{{ project.title|escapejs }}')">
                                             <i class="bi bi-cpu"></i> AI Analyze
                                         </button>
                                     </div>
+                                    {% if project.ai_match.reason %}
+                                        <div class="ai-match-reason">
+                                            {{ project.ai_match.reason }}
+                                        </div>
+                                    {% endif %}
                                     <div class="ai-skill-breakdown">
                                         {% if project.ai_match.matched_skills %}
                                             <div class="ai-skill-group">
-                                                <span style="color: var(--text-muted); font-size: 0.75rem;">Matched:</span>
+                                                <span style="color: var(--text-muted); font-size: 0.75rem; font-weight: 600; min-width: 62px;">Matched:</span>
                                                 {% for ms in project.ai_match.matched_skills %}
                                                     <span class="ai-skill-pill-match">&check; {{ ms }}</span>
                                                 {% endfor %}
@@ -2126,7 +2038,7 @@
                                         {% endif %}
                                         {% if project.ai_match.missing_skills %}
                                             <div class="ai-skill-group">
-                                                <span style="color: var(--text-muted); font-size: 0.75rem;">Missing:</span>
+                                                <span style="color: var(--text-muted); font-size: 0.75rem; font-weight: 600; min-width: 62px;">Missing:</span>
                                                 {% for ms in project.ai_match.missing_skills %}
                                                     <span class="ai-skill-pill-miss">&bull; {{ ms }}</span>
                                                 {% endfor %}
@@ -2198,17 +2110,17 @@
                     <div class="custom-dropdown" id="job-category-custom-dropdown">
                         <div class="dropdown-trigger">
                             <span class="selected-option" data-value="all">
-                                <i class="bi bi-grid-fill" style="margin-right: 8px; color: var(--secondary);"></i> All Fields
+                                <i class="bi bi-grid-fill" style="margin-right: 8px; color: var(--primary);"></i> All Fields
                             </span>
                             <i class="bi bi-chevron-down dropdown-arrow"></i>
                         </div>
                         <div class="dropdown-options">
-                            <div class="dropdown-option active" data-value="all"><i class="bi bi-grid-fill" style="margin-right: 10px; color: var(--secondary);"></i> All Fields</div>
-                            <div class="dropdown-option" data-value="blockchain"><i class="bi bi-shield-lock" style="margin-right: 10px; color: var(--secondary);"></i> Blockchain & Smart Contracts</div>
-                            <div class="dropdown-option" data-value="ai"><i class="bi bi-cpu" style="margin-right: 10px; color: var(--secondary);"></i> AI & Machine Learning</div>
-                            <div class="dropdown-option" data-value="web"><i class="bi bi-code-slash" style="margin-right: 10px; color: var(--secondary);"></i> Web Development</div>
-                            <div class="dropdown-option" data-value="mobile"><i class="bi bi-phone" style="margin-right: 10px; color: var(--secondary);"></i> Mobile Applications</div>
-                            <div class="dropdown-option" data-value="design"><i class="bi bi-palette" style="margin-right: 10px; color: var(--secondary);"></i> Design & UI/UX</div>
+                            <div class="dropdown-option active" data-value="all"><i class="bi bi-grid-fill" style="margin-right: 10px; color: var(--primary);"></i> All Fields</div>
+                            <div class="dropdown-option" data-value="blockchain"><i class="bi bi-shield-lock" style="margin-right: 10px; color: var(--primary);"></i> Blockchain & Smart Contracts</div>
+                            <div class="dropdown-option" data-value="ai"><i class="bi bi-cpu" style="margin-right: 10px; color: var(--primary);"></i> AI & Machine Learning</div>
+                            <div class="dropdown-option" data-value="web"><i class="bi bi-code-slash" style="margin-right: 10px; color: var(--primary);"></i> Web Development</div>
+                            <div class="dropdown-option" data-value="mobile"><i class="bi bi-phone" style="margin-right: 10px; color: var(--primary);"></i> Mobile Applications</div>
+                            <div class="dropdown-option" data-value="design"><i class="bi bi-palette" style="margin-right: 10px; color: var(--primary);"></i> Design & UI/UX</div>
                         </div>
                     </div>
                     <select id="job-category-filter" style="display: none;" onchange="filterJobs();">
@@ -2240,20 +2152,22 @@
                             <!-- AI Match Breakdown Card -->
                             <div class="ai-match-card-block">
                                 <div class="ai-match-header">
-                                    <div class="ai-match-info" style="display: flex; align-items: center; gap: 8px;">
-                                        <span class="ai-match-badge-pill {% if project.ai_match.match_percentage >= 80 %}high{% elif project.ai_match.match_percentage >= 60 %}medium{% else %}low{% endif %}">
-                                            <i class="bi bi-stars"></i> AI Match: {{ project.ai_match.match_percentage }}%
-                                        </span>
-                                        <span class="ai-match-reason" style="font-size: 0.78rem; color: var(--text-secondary); font-style: italic;">{{ project.ai_match.reason }}</span>
-                                    </div>
+                                    <span class="ai-match-badge-pill {% if project.ai_match.match_percentage >= 80 %}high{% elif project.ai_match.match_percentage >= 60 %}medium{% else %}low{% endif %}">
+                                        <i class="bi bi-stars"></i> AI Match: {{ project.ai_match.match_percentage }}%
+                                    </span>
                                     <button type="button" class="ai-tool-btn" onclick="aiAnalyzeProject({{ project.id }}, '{{ project.title|escapejs }}')">
                                         <i class="bi bi-cpu"></i> AI Analyze
                                     </button>
                                 </div>
+                                {% if project.ai_match.reason %}
+                                    <div class="ai-match-reason">
+                                        {{ project.ai_match.reason }}
+                                    </div>
+                                {% endif %}
                                 <div class="ai-skill-breakdown">
                                     {% if project.ai_match.matched_skills %}
                                         <div class="ai-skill-group">
-                                            <span style="color: var(--text-muted); font-size: 0.75rem;">Matched:</span>
+                                            <span style="color: var(--text-muted); font-size: 0.75rem; font-weight: 600; min-width: 62px;">Matched:</span>
                                             {% for ms in project.ai_match.matched_skills %}
                                                 <span class="ai-skill-pill-match">&check; {{ ms }}</span>
                                             {% endfor %}
@@ -2261,7 +2175,7 @@
                                     {% endif %}
                                     {% if project.ai_match.missing_skills %}
                                         <div class="ai-skill-group">
-                                            <span style="color: var(--text-muted); font-size: 0.75rem;">Missing:</span>
+                                            <span style="color: var(--text-muted); font-size: 0.75rem; font-weight: 600; min-width: 62px;">Missing:</span>
                                             {% for ms in project.ai_match.missing_skills %}
                                                 <span class="ai-skill-pill-miss">&bull; {{ ms }}</span>
                                             {% endfor %}
@@ -2348,10 +2262,33 @@
                                 <td>₹{{ proposal.project.budget|floatformat:2 }}</td>
                                 <td>₹{{ proposal.bid_amount|floatformat:2 }}</td>
                                 <td>{{ proposal.created_at|date:"M d, Y" }}</td>
-                                <td>
-                                  <span class="status-badge {% if proposal.status == 'accepted' %}hired{% elif proposal.status == 'rejected' %}closed{% elif proposal.status == 'under_review' %}pending{% else %}active{% endif %}">
-                                    <span style="width:6px; height:6px; background-color:{% if proposal.status == 'accepted' %}var(--primary){% elif proposal.status == 'rejected' %}var(--danger){% elif proposal.status == 'under_review' %}var(--warning){% else %}var(--success){% endif %}; border-radius:50%;"></span> {{ proposal.get_status_display }}
-                                  </span>
+                                <td id="proposal-status-cell-{{ proposal.id }}">
+                                  {% if proposal.status == 'accepted' and proposal.project.status == 'completed' %}
+                                    <span class="status-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                                      <i class="bi bi-check-circle-fill"></i> Completed
+                                    </span>
+                                  {% elif proposal.status == 'accepted' %}
+                                    <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start;">
+                                      <span class="status-badge hired" style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
+                                        <i class="bi bi-check-circle-fill"></i> Accepted / In Progress
+                                      </span>
+                                      <button type="button" class="btn btn-sm btn-primary" id="btn-complete-proj-{{ proposal.project.id }}" onclick="markProjectComplete({{ proposal.project.id }}, '{{ proposal.project.title|escapejs }}', {{ proposal.id }})" style="padding: 4px 10px; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 8px rgba(29, 185, 84, 0.25);">
+                                        <i class="bi bi-check2-circle"></i> Complete Project
+                                      </button>
+                                    </div>
+                                  {% elif proposal.status == 'rejected' %}
+                                    <span class="status-badge closed">
+                                      <span style="width:6px; height:6px; background-color:var(--danger); border-radius:50%;"></span> {{ proposal.get_status_display }}
+                                    </span>
+                                  {% elif proposal.status == 'under_review' %}
+                                    <span class="status-badge pending">
+                                      <span style="width:6px; height:6px; background-color:var(--warning); border-radius:50%;"></span> {{ proposal.get_status_display }}
+                                    </span>
+                                  {% else %}
+                                    <span class="status-badge active">
+                                      <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> {{ proposal.get_status_display }}
+                                    </span>
+                                  {% endif %}
                                 </td>
                               </tr>
                             {% endfor %}
@@ -2990,9 +2927,19 @@
             </button>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; margin-bottom: 14px;">
-            <button type="button" class="ai-tool-btn" style="background: rgba(29,185,84,0.12); border-color: rgba(29,185,84,0.35); color: var(--primary);" onclick="aiPricingEstimate()">
-                <i class="bi bi-calculator"></i> 💰 Suggest Bid &amp; Timeline with AI
+        <!-- AI Pricing & Timeline Suggestion Banner -->
+        <div class="ai-pricing-banner" style="background: linear-gradient(135deg, rgba(29,185,84,0.08) 0%, rgba(20,168,0,0.03) 100%); border: 1px solid rgba(29,185,84,0.25); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(29,185,84,0.15); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.1rem; flex-shrink: 0;">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <div>
+                    <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">Smart Pricing &amp; Timeline Assistant</div>
+                    <div style="font-size: 0.77rem; color: var(--text-secondary); line-height: 1.3;">Analyze project scope and budget to auto-calculate optimal bid rate &amp; duration.</div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-suggest-bid-timeline" onclick="aiPricingEstimate()" style="background: var(--primary); color: #fff; font-weight: 600; font-size: 0.82rem; padding: 7px 16px; border-radius: 6px; border: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.2s; white-space: nowrap;">
+                <i class="bi bi-calculator"></i> Suggest Bid &amp; Timeline with AI
             </button>
         </div>
         
@@ -3041,19 +2988,16 @@
                 <!-- AI Proposal Action Toolbar -->
                 <div class="ai-toolbar" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; background: rgba(255,255,255,0.02); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.06);">
                     <button type="button" class="ai-tool-btn" id="btn-ai-gen-proposal" onclick="aiGenerateProposal()" title="Generate tailored proposal from your profile & project requirements">
-                        <i class="bi bi-stars"></i> ✨ Draft with AI
+                        <i class="bi bi-stars"></i> Draft with AI
                     </button>
                     <button type="button" class="ai-tool-btn" onclick="aiImproveProposal('improve')" title="Enhance persuasiveness and clarity">
-                        <i class="bi bi-lightning-charge"></i> ⚡ Enhance
+                        <i class="bi bi-lightning-charge"></i> Enhance
                     </button>
                     <button type="button" class="ai-tool-btn" onclick="aiImproveProposal('shorten')" title="Make more concise and punchy">
-                        <i class="bi bi-scissors"></i> ✂️ Shorten
+                        <i class="bi bi-scissors"></i> Shorten
                     </button>
                     <button type="button" class="ai-tool-btn" onclick="aiImproveProposal('professional')" title="Polish tone to high-end enterprise grade">
-                        <i class="bi bi-briefcase"></i> 👔 Professional
-                    </button>
-                    <button type="button" class="ai-tool-btn" onclick="aiCopyProposalPitch()" title="Copy proposal text to clipboard">
-                        <i class="bi bi-clipboard"></i> 📋 Copy
+                        <i class="bi bi-briefcase"></i> Professional
                     </button>
                 </div>
 
@@ -3574,6 +3518,57 @@
         }
     }
 
+    // Mark Project as Completed by Freelancer
+    async function markProjectComplete(projectId, projectTitle, proposalId) {
+        if (!confirm(`Are you sure you want to mark "${projectTitle}" as Completed? This will update the project status for the client.`)) {
+            return;
+        }
+
+        const btn = document.getElementById(`btn-complete-proj-${projectId}`);
+        const originalHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Completing...';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch(`/projects/api/${projectId}/complete/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const data = await response.json();
+            if (response.ok && data.status === 'success') {
+                showApexToast(data.message || 'Project marked as Completed!', 'success', 'Project Completed');
+                const cell = document.getElementById(`proposal-status-cell-${proposalId}`);
+                if (cell) {
+                    cell.innerHTML = `
+                        <span class="status-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                            <i class="bi bi-check-circle-fill"></i> Completed
+                        </span>
+                    `;
+                }
+            } else {
+                showApexToast(data.message || 'Failed to complete project.', 'error', 'Error');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }
+        } catch (err) {
+            console.error('Error completing project:', err);
+            showApexToast('An unexpected error occurred while completing the project.', 'error', 'Error');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+    }
+
     // ==========================================
     // APEX AI FREELANCER ENGINE CLIENT HANDLERS
     // ==========================================
@@ -3663,7 +3658,7 @@
                     }
                 }
 
-                showApexToast(`Suggested Bid: ₹${Math.round(suggestedBid || 0).toLocaleString()} | Timeline: ${suggestedTimeline || '2 to 4 weeks'}`, "success", "💰 AI Pricing Suggestion");
+                showApexToast(`Suggested Bid: ₹${Math.round(suggestedBid || 0).toLocaleString()} | Timeline: ${suggestedTimeline || '2 to 4 weeks'}`, "success", "AI Pricing Suggestion");
             } else {
                 showApexToast(data.message || "Unable to generate suggestions. Please try again.", "error", "Pricing Estimate");
             }
@@ -3714,7 +3709,7 @@
                 const generatedPitch = data.proposal.pitch || data.pitch || data.proposal.cover_letter || '';
                 pitchEl.value = generatedPitch;
                 updatePitchCharCount(pitchEl.value);
-                showApexToast("Tailored proposal draft generated based on your verified skills & experience!", "success", "✨ Pitch Generated");
+                showApexToast("Tailored proposal draft generated based on your verified skills & experience!", "success", "Pitch Generated");
             } else {
                 showApexToast(data.message || "Unable to generate proposal. Please try again.", "error", "AI Error");
             }
@@ -3772,11 +3767,11 @@
                 pitchEl.value = data.improved_pitch;
                 updatePitchCharCount(pitchEl.value);
                 const modeSuccessTitles = {
-                    'improve': '⚡ Proposal Enhanced',
-                    'shorten': '✂️ Proposal Shortened',
-                    'professional': '👔 Professional Tone Applied'
+                    'improve': 'Proposal Enhanced',
+                    'shorten': 'Proposal Shortened',
+                    'professional': 'Professional Tone Applied'
                 };
-                showApexToast(`Proposal successfully updated!`, "success", modeSuccessTitles[mode] || "✨ AI Refined");
+                showApexToast(`Proposal successfully updated!`, "success", modeSuccessTitles[mode] || "AI Refined");
             } else {
                 showApexToast(data.message || "Unable to refine proposal. Please try again.", "error", "Refinement Notice");
             }
@@ -3946,19 +3941,36 @@
                 
                 let questionsListHtml = '';
                 data.questions.forEach((q, idx) => {
-                    const categoryPill = `<span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); font-weight:600;">${q.category || 'Technical'}</span>`;
+                    const categoryPill = `<span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); font-weight:600;">${q.category || 'Technical Architecture'}</span>`;
+                    const strongAnswer = q.sample_strong_answer || q.ideal_answer || q.model_answer || (Array.isArray(q.ideal_key_points) ? q.ideal_key_points.join('. ') : q.ideal_key_points) || 'I design a decoupled, modular architecture with robust error boundaries and automated validation.';
+                    const whyAsked = q.why_asked || q.intent || 'To evaluate your technical problem-solving and production experience.';
+                    const keyPoints = Array.isArray(q.ideal_key_points) ? q.ideal_key_points : (Array.isArray(q.key_talking_points) ? q.key_talking_points : []);
+                    const keyPointsHtml = keyPoints.length > 0 ? `
+                        <div style="margin-top: 6px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px;">
+                            ${keyPoints.map(kp => `<span style="font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; background: rgba(59,130,246,0.1); color: #60a5fa; border: 1px solid rgba(59,130,246,0.2);">&bull; ${kp}</span>`).join('')}
+                        </div>
+                    ` : '';
+
                     questionsListHtml += `
                         <div style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 12px;">
-                            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 10px;">
                                 <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Q${idx+1}. ${q.question}</div>
-                                ${categoryPill}
+                                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                                    ${categoryPill}
+                                    <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.72rem; padding: 2px 8px; border-color: rgba(168,85,247,0.3); color: #c084fc; cursor: pointer;" onclick="selectInterviewPracticeQuestion(${idx})">
+                                        <i class="bi bi-pencil-square"></i> Practice
+                                    </button>
+                                </div>
                             </div>
-                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">
-                                <strong style="color: #60a5fa;">Why client asks this:</strong> ${q.why_asked || q.intent || 'To test practical competence with the stack.'}
+                            <div style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 6px;">
+                                <strong style="color: #60a5fa;">Why client asks this:</strong> ${whyAsked}
                             </div>
-                            <details style="background: var(--bg-primary); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.85rem;">
+                            ${keyPointsHtml}
+                            <details style="background: var(--bg-primary); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.85rem; margin-top: 6px; border: 1px solid var(--border-color);">
                                 <summary style="color: var(--secondary); cursor: pointer; font-weight: 600;">View Recommended High-Scoring Answer</summary>
-                                <p style="color: var(--text-secondary); margin-top: 8px; margin-bottom: 0; line-height: 1.4;">${q.ideal_answer || q.key_talking_points || 'Emphasize past experience, clean architecture, automated testing, and escrow milestone deliverable validation.'}</p>
+                                <div style="color: var(--text-secondary); margin-top: 8px; margin-bottom: 0; line-height: 1.5; font-size: 0.84rem;">
+                                    ${strongAnswer}
+                                </div>
                             </details>
                         </div>
                     `;
@@ -4007,6 +4019,21 @@
         }
     }
 
+    function selectInterviewPracticeQuestion(idx) {
+        if (!currentInterviewQuestions || !currentInterviewQuestions[idx]) return;
+        const qObj = currentInterviewQuestions[idx];
+        const qInput = document.getElementById('ai-practice-q-text');
+        const aInput = document.getElementById('ai-practice-a-text');
+        if (qInput) {
+            qInput.value = qObj.question || '';
+            qInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (aInput) {
+            aInput.value = '';
+            aInput.focus();
+        }
+    }
+
     async function aiSubmitInterviewAnswer() {
         const qText = document.getElementById('ai-practice-q-text')?.value?.trim();
         const aText = document.getElementById('ai-practice-a-text')?.value?.trim();
@@ -4042,16 +4069,43 @@
             const data = await response.json();
             if (response.ok && data.status === 'success' && data.evaluation) {
                 const ev = data.evaluation;
-                const score = ev.score || 8;
-                const strengthsHtml = (ev.strengths || []).map(s => `<li style="color:#34d399; margin-bottom:4px;">&check; ${s}</li>`).join('') || '<li>Good clarity</li>';
-                const weaknessesHtml = (ev.weaknesses || ev.areas_for_improvement || []).map(w => `<li style="color:#f87171; margin-bottom:4px;">&bull; ${w}</li>`).join('') || '<li>Could add specific metrics or numbers</li>';
+                const rawScore = (ev.score !== undefined && ev.score !== null) ? Number(ev.score) : 1;
+                const score = rawScore > 10 ? Math.round(rawScore / 10) : Math.max(1, Math.min(10, Math.round(rawScore)));
+
+                let badgeColor = '#34d399';
+                let badgeBg = 'rgba(16,185,129,0.15)';
+                let badgeBorder = 'rgba(16,185,129,0.3)';
+
+                if (score <= 3) {
+                    badgeColor = '#f87171';
+                    badgeBg = 'rgba(239,68,68,0.15)';
+                    badgeBorder = 'rgba(239,68,68,0.3)';
+                } else if (score <= 6) {
+                    badgeColor = '#f59e0b';
+                    badgeBg = 'rgba(245,158,11,0.15)';
+                    badgeBorder = 'rgba(245,158,11,0.3)';
+                }
+
+                const strengthsList = Array.isArray(ev.strengths) ? ev.strengths : [];
+                const weaknessesList = Array.isArray(ev.areas_for_improvement) ? ev.areas_for_improvement 
+                    : (Array.isArray(ev.missing_concepts) ? ev.missing_concepts 
+                    : (Array.isArray(ev.weaknesses) ? ev.weaknesses : []));
+                const modelAnswer = ev.model_answer || ev.stronger_example_answer || ev.sample_strong_answer || '';
+
+                const strengthsHtml = strengthsList.length > 0 
+                    ? strengthsList.map(s => `<li style="color:#34d399; margin-bottom:4px;">&check; ${s}</li>`).join('') 
+                    : '<li style="color:var(--text-muted);">&bull; No clear strengths identified in this response.</li>';
+                
+                const weaknessesHtml = weaknessesList.length > 0 
+                    ? weaknessesList.map(w => `<li style="color:#f87171; margin-bottom:4px;">&bull; ${w}</li>`).join('') 
+                    : '<li style="color:var(--text-muted);">&bull; Address edge cases and automated testing.</li>';
 
                 feedbackDiv.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                         <span style="font-weight: 700; color: var(--text-primary);">AI Evaluation Result</span>
-                        <span class="status-badge" style="background: rgba(16,185,129,0.15); color: #34d399; font-size: 0.85rem; font-weight: 700;">Score: ${score}/10</span>
+                        <span class="status-badge" style="background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder}; font-size: 0.85rem; font-weight: 700;">Score: ${score}/10</span>
                     </div>
-                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">${ev.feedback || ''}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.4;">${ev.feedback || ''}</div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.82rem; margin-bottom: 10px;">
                         <div>
                             <strong style="color: #34d399;">Strengths:</strong>
@@ -4062,14 +4116,15 @@
                             <ul style="padding-left: 16px; margin: 4px 0 0 0;">${weaknessesHtml}</ul>
                         </div>
                     </div>
-                    ${ev.model_answer ? `
-                        <div style="margin-top: 8px; padding: 8px 12px; background: var(--bg-secondary); border-radius: var(--radius-sm); font-size: 0.82rem; color: var(--text-secondary);">
-                            <strong style="color: #60a5fa;">Suggested Polish:</strong> ${ev.model_answer}
+                    ${modelAnswer ? `
+                        <div style="margin-top: 8px; padding: 10px 12px; background: var(--bg-secondary); border-radius: var(--radius-sm); font-size: 0.82rem; color: var(--text-secondary); border: 1px solid var(--border-color);">
+                            <strong style="color: #60a5fa; display: block; margin-bottom: 4px;">Recommended High-Scoring Model Answer:</strong>
+                            <div style="line-height: 1.45;">${modelAnswer}</div>
                         </div>
                     ` : ''}
                 `;
                 feedbackDiv.style.display = 'block';
-                showApexToast(`Evaluation complete! Score: ${score}/10`, "success", "Interview Feedback");
+                showApexToast(`Evaluation complete! Score: ${score}/10`, score >= 7 ? "success" : (score >= 4 ? "warning" : "error"), "Interview Feedback");
             } else {
                 showApexToast(data.message || "Failed to evaluate answer.", "error", "Evaluation Error");
             }

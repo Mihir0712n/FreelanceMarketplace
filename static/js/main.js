@@ -42,50 +42,278 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Custom Dropdown Sync Handler
-    const customDropdown = document.getElementById("sim-role-dropdown");
-    if (customDropdown) {
-        const trigger = customDropdown.querySelector(".dropdown-trigger");
-        const selectedText = customDropdown.querySelector(".selected-option");
-        const optionsList = customDropdown.querySelector(".dropdown-options");
-        const options = customDropdown.querySelectorAll(".dropdown-option");
-        const hiddenSelect = document.getElementById("sim-role");
+    // ==========================================================
+    // Universal Custom Select & Dropdown Engine (Theme Emerald UI)
+    // ==========================================================
+    function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
 
-        // Toggle dropdown open state
-        trigger.addEventListener("click", (e) => {
-            e.stopPropagation();
-            customDropdown.classList.toggle("open");
-        });
+    function getIconForOption(text, value, customIcon) {
+        if (customIcon) return customIcon;
+        const lower = (String(text || '') + ' ' + String(value || '')).toLowerCase();
 
-        // Close dropdown when clicking outside
-        document.addEventListener("click", () => {
-            customDropdown.classList.remove("open");
-        });
+        // 1. Categories & Specialties
+        if (lower.includes('all field') || lower.includes('all level') || lower.includes('all cat') || lower.includes('all role') || lower === 'all') {
+            return 'bi-grid-fill';
+        }
+        if (lower.includes('blockchain') || lower.includes('smart contract') || lower.includes('solidity') || lower.includes('web3') || lower.includes('crypto')) {
+            return 'bi-shield-lock';
+        }
+        if (lower.includes('ai &') || lower.includes('machine learning') || lower.includes('artificial') || lower.includes('deep learning') || lower.includes('neural') || lower.includes('nlp')) {
+            return 'bi-cpu';
+        }
+        if (lower.includes('full-stack') || lower.includes('architect') || lower.includes('mern') || lower.includes('stack')) {
+            return 'bi-layers';
+        }
+        if (lower.includes('frontend') || lower.includes('front-end') || lower.includes('react') || lower.includes('next.js') || lower.includes('vue') || lower.includes('web development') || lower.includes('web developer') || lower === 'web') {
+            return 'bi-code-slash';
+        }
+        if (lower.includes('backend') || lower.includes('back-end') || lower.includes('microservice') || lower.includes('python') || lower.includes('django') || lower.includes('node') || lower.includes('api')) {
+            return 'bi-hdd-network';
+        }
+        if (lower.includes('mobile') || lower.includes('ios') || lower.includes('android') || lower.includes('flutter') || lower.includes('react native') || lower.includes('app')) {
+            return 'bi-phone';
+        }
+        if (lower.includes('design') || lower.includes('ui/ux') || lower.includes('figma') || lower.includes('graphic') || lower.includes('creative') || lower.includes('wireframe')) {
+            return 'bi-palette';
+        }
 
-        // Option click handling
-        options.forEach(option => {
-            option.addEventListener("click", () => {
-                const val = option.dataset.value;
-                const txt = option.textContent;
+        // 2. Business & Onboarding
+        if (lower.includes('startup')) return 'bi-rocket-takeoff';
+        if (lower.includes('small business') || lower.includes('shop')) return 'bi-shop';
+        if (lower.includes('enterprise') || lower.includes('corporation')) return 'bi-building';
+        if (lower.includes('agency')) return 'bi-briefcase';
+        if (lower.includes('individual') || lower.includes('just me') || lower.includes('first time')) return 'bi-person';
+        if (lower.includes('technology') || lower.includes('software') || lower.includes('it')) return 'bi-laptop';
+        if (lower.includes('finance') || lower.includes('banking')) return 'bi-cash-coin';
+        if (lower.includes('healthcare') || lower.includes('medical')) return 'bi-heart-pulse';
+        if (lower.includes('education') || lower.includes('learning')) return 'bi-mortarboard';
+        if (lower.includes('e-commerce') || lower.includes('store')) return 'bi-cart-check';
+        if (lower.includes('marketing') || lower.includes('advertising')) return 'bi-megaphone';
+        if (lower.includes('real estate')) return 'bi-buildings';
+        if (lower.includes('travel') || lower.includes('hospitality')) return 'bi-airplane';
+        if (lower.includes('consulting')) return 'bi-chat-dots';
+        if (lower.includes('media')) return 'bi-play-circle';
 
-                // Update trigger text & data-value
-                selectedText.textContent = txt;
-                selectedText.dataset.value = val;
+        // 3. Experience & Skills
+        if (lower.includes('entry') || lower.includes('junior') || lower.includes('less than 1')) return 'bi-reception-1';
+        if (lower.includes('intermediate') || lower.includes('1-2') || lower.includes('2-5')) return 'bi-reception-3';
+        if (lower.includes('expert') || lower.includes('senior') || lower.includes('5-10') || lower.includes('10+')) return 'bi-stars';
+        if (lower.includes('fluent') || lower.includes('native') || lower.includes('conversational') || lower.includes('basic') || lower.includes('language')) return 'bi-translate';
 
-                // Update active class on option elements
-                options.forEach(opt => opt.classList.remove("active"));
-                option.classList.add("active");
+        // 4. Time & Duration
+        if (lower.includes('less than 1 week') || lower.includes('less than 1 month')) return 'bi-lightning-charge';
+        if (lower.includes('week') || lower.includes('month') || lower.includes('year') || lower.includes('timeline') || lower.includes('calendar')) return 'bi-calendar-event';
+        if (lower.includes('minute') || lower.includes('hour') || lower.includes('time') || lower.includes('duration') || lower.includes('frequency') || lower.includes('monthly')) return 'bi-clock-history';
 
-                // Sync with the hidden select element
-                if (hiddenSelect) {
-                    hiddenSelect.value = val;
+        // 5. Payment, Currency & Escrow
+        if (lower.includes('inr') || lower.includes('₹') || lower.includes('rupee')) return 'bi-currency-rupee';
+        if (lower.includes('usd') || lower.includes('$') || lower.includes('dollar')) return 'bi-currency-dollar';
+        if (lower.includes('gbp') || lower.includes('£') || lower.includes('pound')) return 'bi-currency-pound';
+        if (lower.includes('eur') || lower.includes('€') || lower.includes('euro')) return 'bi-currency-euro';
+        if (lower.includes('wallet') || lower.includes('deposit') || lower.includes('balance')) return 'bi-wallet2';
+        if (lower.includes('escrow') || lower.includes('milestone') || lower.includes('contract')) return 'bi-shield-check';
+        if (lower.includes('fixed') || lower.includes('budget') || lower.includes('rate') || lower.includes('cost')) return 'bi-cash';
+
+        // 6. Geography
+        if (lower.includes('india') || lower === 'in') return 'bi-geo-alt-fill';
+        if (lower.includes('united states') || lower === 'us' || lower.includes('united kingdom') || lower === 'gb' || lower.includes('europe') || lower === 'eu' || lower.includes('country')) return 'bi-geo-alt';
+
+        return 'bi-check2-circle';
+    }
+
+    function initManualCustomDropdown(dropdown) {
+        if (!dropdown || dropdown.dataset.initialized === 'true') return;
+        dropdown.dataset.initialized = 'true';
+
+        const trigger = dropdown.querySelector('.dropdown-trigger');
+        const selectedText = dropdown.querySelector('.selected-option');
+        const options = dropdown.querySelectorAll('.dropdown-option');
+        const parent = dropdown.closest('.form-group') || dropdown.parentElement;
+        const hiddenSelect = parent ? parent.querySelector('select') : null;
+
+        if (trigger) {
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const wasOpen = dropdown.classList.contains('open');
+                document.querySelectorAll('.custom-dropdown.open').forEach(d => {
+                    if (d !== dropdown) d.classList.remove('open');
+                });
+                dropdown.classList.toggle('open', !wasOpen);
+            });
+        }
+
+        options.forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const val = opt.dataset.value;
+
+                if (selectedText) {
+                    selectedText.innerHTML = opt.innerHTML;
+                    selectedText.dataset.value = val;
                 }
 
-                // Close dropdown
-                customDropdown.classList.remove("open");
+                options.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                dropdown.classList.remove('open');
+
+                if (hiddenSelect) {
+                    hiddenSelect.value = val;
+                    hiddenSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                    hiddenSelect.dispatchEvent(new Event('input', { bubbles: true }));
+                    if (typeof hiddenSelect.onchange === 'function') {
+                        hiddenSelect.onchange();
+                    }
+                }
             });
         });
     }
+
+    function enhanceNativeSelect(selectEl) {
+        if (!selectEl || selectEl.dataset.customEnhanced === 'true') return;
+        if (selectEl.dataset.noCustom === 'true') return;
+
+        // Skip if already hidden and preceded by a custom-dropdown
+        const prev = selectEl.previousElementSibling;
+        if (prev && prev.classList.contains('custom-dropdown')) {
+            initManualCustomDropdown(prev);
+            return;
+        }
+
+        const parent = selectEl.closest('.form-group') || selectEl.parentElement;
+        if (parent) {
+            const siblingDropdown = parent.querySelector('.custom-dropdown');
+            if (siblingDropdown && siblingDropdown !== selectEl) {
+                initManualCustomDropdown(siblingDropdown);
+                return;
+            }
+        }
+
+        selectEl.dataset.customEnhanced = 'true';
+
+        const customDropdown = document.createElement('div');
+        customDropdown.className = 'custom-dropdown apex-enhanced-select';
+        if (selectEl.id) {
+            customDropdown.id = selectEl.id + '-custom-dropdown';
+        }
+
+        function renderOptions() {
+            const selectedOpt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+            const selVal = selectedOpt ? selectedOpt.value : '';
+            const selText = selectedOpt ? selectedOpt.text : 'Select...';
+            const selCustomIcon = selectedOpt ? selectedOpt.dataset.icon : null;
+            const selIcon = getIconForOption(selText, selVal, selCustomIcon);
+
+            let optionsMarkup = '';
+            Array.from(selectEl.options).forEach((opt, idx) => {
+                const val = opt.value;
+                const txt = opt.text;
+                const icon = getIconForOption(txt, val, opt.dataset.icon);
+                const isActive = (val === selVal) || (idx === selectEl.selectedIndex);
+
+                optionsMarkup += `
+                    <div class="dropdown-option ${isActive ? 'active' : ''}" data-value="${escapeHtml(val)}">
+                        <i class="bi ${icon}" style="margin-right: 10px; color: var(--primary);"></i>
+                        <span>${escapeHtml(txt)}</span>
+                    </div>
+                `;
+            });
+
+            customDropdown.innerHTML = `
+                <div class="dropdown-trigger">
+                    <span class="selected-option" data-value="${escapeHtml(selVal)}">
+                        <i class="bi ${selIcon}" style="margin-right: 8px; color: var(--primary);"></i>
+                        <span>${escapeHtml(selText)}</span>
+                    </span>
+                    <i class="bi bi-chevron-down dropdown-arrow"></i>
+                </div>
+                <div class="dropdown-options">
+                    ${optionsMarkup}
+                </div>
+            `;
+
+            initManualCustomDropdown(customDropdown);
+        }
+
+        // Hide native select cleanly
+        selectEl.style.display = 'none';
+        selectEl.parentNode.insertBefore(customDropdown, selectEl.nextSibling);
+
+        renderOptions();
+
+        // Listen for programmatically dispatched change events on the select
+        selectEl.addEventListener('change', () => {
+            const curVal = selectEl.value;
+            const triggerSel = customDropdown.querySelector('.selected-option');
+            const opts = customDropdown.querySelectorAll('.dropdown-option');
+            let matched = false;
+
+            opts.forEach(opt => {
+                if (opt.dataset.value === curVal) {
+                    opt.classList.add('active');
+                    if (triggerSel) {
+                        triggerSel.innerHTML = opt.innerHTML;
+                        triggerSel.dataset.value = curVal;
+                    }
+                    matched = true;
+                } else {
+                    opt.classList.remove('active');
+                }
+            });
+
+            if (!matched && selectEl.options[selectEl.selectedIndex]) {
+                const opt = selectEl.options[selectEl.selectedIndex];
+                const icon = getIconForOption(opt.text, opt.value, opt.dataset.icon);
+                if (triggerSel) {
+                    triggerSel.innerHTML = `<i class="bi ${icon}" style="margin-right: 8px; color: var(--primary);"></i> <span>${escapeHtml(opt.text)}</span>`;
+                    triggerSel.dataset.value = opt.value;
+                }
+            }
+        });
+
+        // Watch for dynamically added / removed options (e.g. project list fetch)
+        const observer = new MutationObserver(() => {
+            renderOptions();
+        });
+        observer.observe(selectEl, { childList: true });
+    }
+
+    function initAllApexDropdowns() {
+        // 1. Initialize hardcoded custom dropdowns
+        document.querySelectorAll('.custom-dropdown').forEach(d => {
+            initManualCustomDropdown(d);
+        });
+
+        // 2. Enhance standard visible <select> elements across all forms
+        document.querySelectorAll('select').forEach(sel => {
+            if (sel.dataset.noCustom !== 'true') {
+                enhanceNativeSelect(sel);
+            }
+        });
+    }
+
+    // Run custom select initialization
+    initAllApexDropdowns();
+    window.initApexCustomDropdowns = initAllApexDropdowns;
+
+    // Global listener to close dropdowns on outside click
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.custom-dropdown.open').forEach(d => d.classList.remove('open'));
+    });
+
+    // Global listener to close dropdowns on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.custom-dropdown.open').forEach(d => d.classList.remove('open'));
+        }
+    });
 
     // 3. Mobile Menu Toggle
     const mobileToggle = document.querySelector(".mobile-toggle");
@@ -262,44 +490,94 @@ document.addEventListener("DOMContentLoaded", () => {
                 statusEl.textContent = "Organizing project milestones and timeline...";
             }, 2400);
 
-            // Complete simulation and show results
+            // Complete simulation and show results (Real Web Application Freelancers from DB)
             setTimeout(() => {
-                const data = simulationData[selectedRole];
-                
+                let realWebProfiles = [];
+                const jsonEl = document.getElementById("web-sim-profiles-json");
+                if (jsonEl) {
+                    try {
+                        realWebProfiles = JSON.parse(jsonEl.textContent || "[]");
+                    } catch (e) {
+                        console.error("Error parsing real web profiles:", e);
+                    }
+                }
+
+                let profileIndex = parseInt(selectedRole);
+                if (isNaN(profileIndex) || profileIndex < 0 || profileIndex >= realWebProfiles.length) {
+                    profileIndex = 0;
+                }
+
+                const realFl = realWebProfiles[profileIndex] || {
+                    name: "Rohit Sharma",
+                    title: "Senior Full-Stack Web Application Architect",
+                    initials: "RS",
+                    skills: ["React.js", "Django", "PostgreSQL", "Web Application Architecture"],
+                    rate: "₹95",
+                    rating: 4.7,
+                    reviews_count: 3,
+                    profile_url: "/accounts/profile/rohit_sharma/"
+                };
+
+                const scopeText = `// PROJECT SCOPE OF WORK & MILESTONES (WEB APPLICATION)
+// PROJECT: ${projectDescription}
+// ASSIGNED ARCHITECT: ${realFl.name} (${realFl.title})
+// CLIENT ESCROW BUDGET: ${realFl.rate}/hr Milestone Deployment
+
+1. ARCHITECTURAL SETUP & DB SCHEMA (Milestone 1 - 4 Days)
+   - Plan normalized relational schemas and data models.
+   - Configure RESTful/GraphQL endpoint routes with JWT auth lifecycle.
+
+2. WEB APPLICATION CORE MODULES (Milestone 2 - 7 Days)
+   - Build responsive frontend pages and state stores with clean component boundaries.
+   - Connect backend business logic and query caching.
+
+3. TESTING, AUTOMATION & SECURITY (Milestone 3 - 4 Days)
+   - Implement end-to-end integration test suites and security audit validation.
+   - Verify escrow milestones and deploy production staging preview.
+
+4. CLIENT SIGN-OFF & ESCROW RELEASE
+   - Funds securely disbursed upon client milestone validation.`;
+
                 outputScreen.innerHTML = `
                     <h5 style="margin-bottom: 12px; font-weight: 600; display:flex; align-items:center; gap:8px;">
-                        <i class="bi bi-people-fill" style="color:var(--secondary);"></i> Match Result
+                        <i class="bi bi-people-fill" style="color:var(--secondary);"></i> Verified Web Application Match
                     </h5>
                     
-                    <div class="matched-freelancer-card">
-                        <img src="${data.avatar}" alt="${data.name}" class="freelancer-avatar">
-                        <div class="freelancer-details">
-                            <h4>${data.name} <span class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 6px;">VERIFIED</span></h4>
-                            <p>${data.title}</p>
-                            <div class="skill-tags">
-                                ${data.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join("")}
+                    <div class="matched-freelancer-card" style="display: flex; gap: 16px; align-items: center; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px;">
+                        <div style="width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, var(--bg-primary), #1a231d); border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.3rem; color: var(--primary); flex-shrink: 0;">
+                            ${realFl.initials || realFl.name.substring(0, 2).toUpperCase()}
+                        </div>
+                        <div class="freelancer-details" style="flex: 1; min-width: 0;">
+                            <h4 style="margin: 0 0 4px 0; font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">${realFl.name} <span class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 6px; background: rgba(29, 185, 84, 0.15); color: var(--primary); border: 1px solid rgba(29, 185, 84, 0.3);">VERIFIED WEB DEVELOPER</span></h4>
+                            <p style="margin: 0 0 8px 0; font-size: 0.85rem; color: var(--text-secondary);">${realFl.title}</p>
+                            <div class="skill-tags" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                ${realFl.skills.map(skill => `<span class="skill-tag" style="font-size: 0.72rem; padding: 2px 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-secondary);">${skill}</span>`).join("")}
                             </div>
                         </div>
-                        <div class="freelancer-meta">
-                            <span class="match-score" style="color: var(--primary);">${data.match} Match</span>
-                            <span class="hourly-rate">${data.rate}<span>/hr</span></span>
+                        <div class="freelancer-meta" style="text-align: right; flex-shrink: 0;">
+                            <div style="color: #f59e0b; font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; gap: 4px;">
+                                <i class="bi bi-star-fill"></i> ${realFl.rating} <span style="color: var(--text-muted); font-size: 0.75rem;">(${realFl.reviews_count || 0})</span>
+                            </div>
+                            <span class="match-score" style="color: var(--primary); font-weight: 600; font-size: 0.82rem; display: block; margin: 4px 0;">99.2% Match</span>
+                            <span class="hourly-rate" style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">${realFl.rate}<span>/hr</span></span>
                         </div>
                     </div>
                     
                     <h5 style="margin-top: 20px; margin-bottom: 12px; font-weight: 600; display:flex; align-items:center; gap:8px;">
-                        <i class="bi bi-file-earmark-text" style="color:var(--primary);"></i> Scope of Work & Milestones
+                        <i class="bi bi-file-earmark-text" style="color:var(--primary);"></i> Web Application Scope & Milestones
                     </h5>
                     
-                    <div class="scope-document" id="scope-doc-text"></div>
+                    <div class="scope-document" id="scope-doc-text" style="font-family: monospace; font-size: 0.82rem; background: #0c0f0d; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; white-space: pre-wrap; color: #a3e635; max-height: 220px; overflow-y: auto;"></div>
                     
-                    <div style="margin-top: 16px; display:flex; justify-content:flex-end;">
-                        <a href="/accounts/register/" class="btn btn-primary btn-sm">Hire ${data.name.split(" ")[0]} Now</a>
+                    <div style="margin-top: 16px; display:flex; gap: 10px; justify-content:flex-end; align-items: center;">
+                        <a href="${realFl.profile_url}" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); font-weight: 600;"><i class="bi bi-person-circle"></i> View Real Profile</a>
+                        <a href="${realFl.profile_url}" class="btn btn-primary btn-sm" style="font-weight: 600;"><i class="bi bi-check-circle-fill"></i> Hire ${realFl.name.split(" ")[0]} Now</a>
                     </div>
                 `;
 
                 // Typewriter effect for Scope Document
                 const scopeDocText = document.getElementById("scope-doc-text");
-                const text = data.scope;
+                const text = scopeText;
                 let index = 0;
                 
                 function type() {
